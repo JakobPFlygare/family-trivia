@@ -45,6 +45,10 @@
     writePairs: { en: "Write the winning letter for each duel, e.g.", sv: "Skriv vinnarens bokstav i varje duell, t.ex.", es: "Escribe la letra ganadora de cada duelo, p. ej." },
     writeMatch: { en: "Write number + letter, e.g.", sv: "Skriv siffra + bokstav, t.ex.", es: "Escribe número + letra, p. ej." },
     writePair: { en: "Write the two letters.", sv: "Skriv de två bokstäverna.", es: "Escribe las dos letras." },
+    writeMapName: { en: "Write a name for each number.", sv: "Skriv ett namn för varje siffra.", es: "Escribe un nombre para cada número." },
+    writeMapColor: { en: "Write the letter of the right answer.", sv: "Skriv bokstaven för rätt svar.", es: "Escribe la letra de la respuesta correcta." },
+    mapLoading: { en: "Loading map…", sv: "Laddar karta…", es: "Cargando mapa…" },
+    mapFail: { en: "The map needs internet the first time. Tap to try again.", sv: "Kartan behöver internet första gången. Tryck för att försöka igen.", es: "El mapa necesita internet la primera vez. Toca para reintentar." },
     types: {
       order: { en: "Put in order", sv: "Sortera", es: "Ordena" },
       group: { en: "Sort into groups", sv: "Dela in i grupper", es: "Agrupa" },
@@ -54,6 +58,9 @@
       duel: { en: "Head to head", sv: "Duell", es: "Cara a cara" },
       match: { en: "Match up", sv: "Para ihop", es: "Relaciona" },
       pair: { en: "Find the pair", sv: "Hitta paret", es: "Encuentra la pareja" },
+      mapname: { en: "Name the pins", sv: "Namnge nålarna", es: "Nombra los puntos" },
+      mapplace: { en: "Place on the map", sv: "Placera på kartan", es: "Ubica en el mapa" },
+      mapcolor: { en: "Map colours", sv: "Kartfärger", es: "Colores del mapa" },
     },
   };
 
@@ -135,6 +142,14 @@
       for (const l of left) l.answer = right.find((r) => r === l.right || r.label === l.right.label).letter;
       return { left, right };
     }
+    if (q.type === "mapname") {
+      return { pins: q.pins.map((p, i) => ({ ...p, letter: String(i + 1) })) };
+    }
+    if (q.type === "mapplace") {
+      const pins = shuffle(q.pins, rnd).map((p, i) => ({ ...p, letter: L(i) }));
+      const names = shuffle(pins, rnd).map((p, i) => ({ ...p, answer: p.letter, letter: String(i + 1) }));
+      return { pins, names };
+    }
     let items = shuffle(q.items || [], rnd);
     // An order question must never be shown already sorted.
     if (q.type === "order" && items.every((it, i) => i === 0 || cmp(q, items[i - 1], it) <= 0)) items.push(items.shift());
@@ -170,6 +185,27 @@
     } else if (!el.textContent.trim()) {
       el.classList.add("noimg");
     }
+  }
+
+  // ---------- maps ----------
+  // A map is a placeholder in the HTML; the SVG goes in once the world data has loaded.
+  function mapBlock(q, d, revealed) {
+    return `<div class="map" data-map="${q.id}" data-rev="${revealed ? 1 : 0}"><div class="map-msg">${t(UI.mapLoading)}</div></div>`;
+  }
+  function hydrateMaps() {
+    const els = document.querySelectorAll("[data-map]");
+    if (!els.length) return;
+    window.WorldMap.load().then(
+      () => els.forEach((el) => {
+        const q = byId(el.dataset.map);
+        const d = layout(q);
+        const rev = el.dataset.rev === "1";
+        const pins = (d.pins || []).map((p) => ({ ...p, tag: p.letter, label: rev ? t(p.label) : null, cls: rev ? "rev" : "" }));
+        const highlight = [...(q.highlight || []), ...(q.pins || []).filter((p) => p.country).map((p) => p.country)];
+        el.innerHTML = window.WorldMap.svg({ view: q.view, highlight, pins, boxW: el.clientWidth || 800, boxH: window.innerHeight * 0.64 });
+      }),
+      () => els.forEach((el) => (el.innerHTML = `<button class="map-msg" data-act="retryMap">${t(UI.mapFail)}</button>`))
+    );
   }
 
   // ---------- keep the screen awake while playing ----------
@@ -237,6 +273,7 @@
     const q = S.current && !S.paused && byId(S.current.id);
     app.innerHTML = (q ? questionView(q) : homeView()) + (showBoard ? boardView() : "");
     hydrateImages();
+    hydrateMaps();
   }
 
   function homeView() {
@@ -303,6 +340,9 @@
       case "duel": return `${t(UI.writePairs)} <b>1A 2B 3B</b>`;
       case "match": return `${t(UI.writeMatch)} <b>1C 2A …</b>`;
       case "pair": return t(UI.writePair);
+      case "mapname": return t(UI.writeMapName);
+      case "mapplace": return `${t(UI.writeMatch)} <b>1C 2A …</b>`;
+      case "mapcolor": return t(UI.writeMapColor);
       default: return "";
     }
   }
@@ -315,6 +355,9 @@
       case "match": return `<div class="match">
           <div class="order-list">${d.left.map((it) => itemCard(it, "compact")).join("")}</div>
           <div class="order-list">${d.right.map((it) => itemCard(it, "compact")).join("")}</div></div>`;
+      case "mapname": return mapBlock(q, d, false);
+      case "mapplace": return mapBlock(q, d, false) + `<div class="items names">${d.names.map((n) => itemCard({ label: n.label, letter: n.letter }, "compact")).join("")}</div>`;
+      case "mapcolor": return mapBlock(q, d, false) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>`;
       case "estimate": return q.wiki || q.emoji ? `<div class="items one">${itemCard({ label: "", wiki: q.wiki, emoji: q.emoji }, "pic", false, null)}</div>` : "";
       default: return `<div class="items">${d.items.map((it) => itemCard(it)).join("")}</div>`;
     }
@@ -383,6 +426,17 @@
             <div class="order-list">${members.map((it) => itemCard(it, "", true)).join("")}</div></div>`;
         })
         .join("")}</div>`;
+    } else if (q.type === "mapname") {
+      body = mapBlock(q, d, true) + `<div class="items names">${d.pins.map((p) => itemCard({ label: p.label, letter: p.letter }, "compact")).join("")}</div>`;
+    } else if (q.type === "mapplace") {
+      key = d.names.map((n) => `${n.letter}${n.answer}`).join(" · ");
+      body = mapBlock(q, d, true) + `<div class="items names">${d.names
+        .map((n) => itemCard({ label: n.label, letter: n.letter, show: `→ ${n.answer}` }, "compact", true))
+        .join("")}</div>`;
+    } else if (q.type === "mapcolor") {
+      const right = d.items.find((i) => i.odd);
+      key = `${right.letter} · ${esc(t(right.label))}`;
+      body = mapBlock(q, d, true) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact " + (it.odd ? "odd" : "dim"))).join("")}</div>`;
     } else if (q.type === "odd" || q.type === "pair") {
       const hits = d.items.filter((i) => (q.type === "odd" ? i.odd : i.pair));
       key = hits.map((h) => `${h.letter} · ${esc(t(h.label))}`).join(" + ");
@@ -453,6 +507,7 @@
       case "skip": return finishQuestion(false);
       case "board": showBoard = true; break;
       case "closeBoard": showBoard = false; break;
+      case "retryMap": break;
       case "adj": {
         const p = S.players.find((x) => x.id === el.dataset.p);
         p.score = Math.max(0, p.score + Number(v));

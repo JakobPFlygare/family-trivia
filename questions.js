@@ -36,6 +36,7 @@ window.CATEGORIES = {
   sport: { icon: "⚽", name: { en: "Sport", sv: "Sport", es: "Deporte" } },
   food: { icon: "🍽️", name: { en: "Food & drink", sv: "Mat & dryck", es: "Comida y bebida" } },
   words: { icon: "🔤", name: { en: "Language", sv: "Språk", es: "Idiomas" } },
+  maps: { icon: "🗺️", name: { en: "Maps", sv: "Kartor", es: "Mapas" } },
   mixed: { icon: "🎲", name: { en: "Mixed bag", sv: "Blandat", es: "De todo un poco" } },
 };
 

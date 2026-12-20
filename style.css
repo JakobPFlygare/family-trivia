@@ -283,6 +283,23 @@ button.chip:active { background: rgba(255, 255, 255, 0.2); }
 .match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
 .match .order-list { align-content: start; }
 
+/* ---------- maps ---------- */
+.map {
+  background: #0b2219; border: 1px solid var(--line); border-radius: var(--radius);
+  overflow: hidden; margin: 6px 0 16px;
+}
+.map svg { display: block; width: 100%; height: auto; max-height: 64vh; }
+.map .sea { fill: #0b2219; }
+.map path { fill: #3d6152; stroke: #0b2219; stroke-width: 0.7px; vector-effect: non-scaling-stroke; }
+.map path.hl { fill: var(--gold); }
+.map .pin circle { fill: var(--red); stroke: #fff; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.map .pin.rev circle { fill: var(--green); }
+.map .pin text { fill: #fff; font-weight: 800; font-family: inherit; }
+.map .pin-label { fill: var(--light); paint-order: stroke; stroke: #0b2219; stroke-linejoin: round; }
+.map-msg { display: block; width: 100%; padding: 60px 16px; text-align: center; color: rgba(244,239,228,0.6); background: none; }
+.items.names { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); margin-top: 0; }
+.answer .map { margin-top: 0; }
+
 /* ---------- touch devices ---------- */
 button, .chip, .seg button { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
 input, button { -webkit-appearance: none; appearance: none; }

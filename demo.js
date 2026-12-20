@@ -108,4 +108,42 @@ window.DEMO_QUESTIONS = [
       { label: { en: "Blueberry", sv: "Blåbär", es: "Arándano" }, emoji: "🫐", show: { en: "blue", sv: "blå", es: "azul" } },
     ],
   },
+  {
+    id: "demo-mapname",
+    cat: "demo",
+    type: "mapname",
+    prompt: { en: "Name the pinned continents", sv: "Vilka kontinenter är markerade?", es: "¿Qué continentes están marcados?" },
+    view: [-170, -57, 180, 80],
+    pins: [
+      { lat: 5, lon: 20, label: { en: "Africa", sv: "Afrika", es: "África" } },
+      { lat: -12, lon: -58, label: { en: "South America", sv: "Sydamerika", es: "Sudamérica" } },
+      { lat: -25, lon: 134, label: { en: "Australia", sv: "Australien", es: "Australia" } },
+    ],
+  },
+  {
+    id: "demo-mapplace",
+    cat: "demo",
+    type: "mapplace",
+    prompt: { en: "Which pin is which ocean?", sv: "Vilken nål är vilket hav?", es: "¿Qué punto es cada océano?" },
+    view: [-170, -57, 180, 80],
+    pins: [
+      { lat: 15, lon: -38, label: { en: "Atlantic", sv: "Atlanten", es: "Atlántico" } },
+      { lat: -25, lon: 78, label: { en: "Indian Ocean", sv: "Indiska oceanen", es: "Índico" } },
+      { lat: 5, lon: -140, label: { en: "Pacific", sv: "Stilla havet", es: "Pacífico" } },
+    ],
+  },
+  {
+    id: "demo-mapcolor",
+    cat: "demo",
+    type: "mapcolor",
+    prompt: { en: "What is the coloured country?", sv: "Vilket är det färgade landet?", es: "¿Cuál es el país coloreado?" },
+    view: [-85, -56, -33, 13],
+    highlight: ["Brazil"],
+    items: [
+      { label: { en: "The biggest country in South America", sv: "Sydamerikas största land", es: "El país más grande de Sudamérica" }, odd: true },
+      { label: { en: "A country in Africa", sv: "Ett land i Afrika", es: "Un país de África" } },
+      { label: { en: "An island", sv: "En ö", es: "Una isla" } },
+      { label: { en: "The smallest country in the world", sv: "Världens minsta land", es: "El país más pequeño del mundo" } },
+    ],
+  },
 ];

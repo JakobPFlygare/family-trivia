@@ -30,9 +30,14 @@ list, so it never spoils or uses up real questions. The samples live in `demo.js
 ## Adding questions
 
 Questions live in `questions.js` (which also lists the categories) plus
-`questions-nature.js`, `questions-world.js` and `questions-culture.js`, which add to
-the same list. The comment at the top of `questions.js` describes the eight question
-types and their fields. Every text is `{ en, sv, es }` or a plain string.
+`questions-nature.js`, `questions-world.js`, `questions-culture.js` and
+`questions-maps.js`, which add to the same list. The comment at the top of
+`questions.js` describes the eight card-based types; `questions-maps.js` describes the
+three map types. Every text is `{ en, sv, es }` or a plain string.
+
+Maps use Natural Earth 1:110m country outlines from the `world-atlas` package on
+jsDelivr, drawn by `map.js`. They need internet the first time and are then kept on
+the device.
 
 ## Hosting on GitHub Pages
 
