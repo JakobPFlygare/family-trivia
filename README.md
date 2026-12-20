@@ -12,6 +12,26 @@ one out, or guess a number where the closest wins.
   device remembers what you've already played across sessions.
 - Photos come from Wikipedia thumbnails (needs internet; falls back to emoji or no picture).
 
+## Board game
+
+The main mode, for teams. A 3×3 board of themes (half categories, half question types)
+is built from unplayed questions. The picking team chooses a tile and everyone plays a
+run of three questions worth 1, 2 and 3 points, easiest first. The team that wins the
+run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand final.
+
+- **Double or nothing:** before a run's last question, teams write D on their paper.
+  The host taps D next to those teams; right doubles the question, wrong loses the
+  run's points.
+- **Joker:** once per game, a team can double everything it scores in one run.
+- **Golden questions:** about one in eight board questions is worth double, announced
+  when the question opens.
+- **Steal tile:** one tile secretly lets the team that picked it take 3 points from
+  the leader if it gets the last question right.
+- **Grand final:** each team bets 0, ¼, ½ or all of its score on one hard question.
+
+Difficulty per question (1–3) lives in `levels.js`. **Free play** is the original mode:
+one random question after another.
+
 ## Run locally
 
 ```bash
@@ -33,7 +53,8 @@ Questions live in `questions.js` (which also lists the categories) plus
 `questions-nature.js`, `questions-world.js`, `questions-culture.js` and
 `questions-maps.js`, which add to the same list. The comment at the top of
 `questions.js` describes the eight card-based types; `questions-maps.js` describes the
-three map types. Every text is `{ en, sv, es }` or a plain string.
+three map types. Every text is `{ en, sv, es }` or a plain string. Give each new
+question a difficulty in `levels.js` (missing ones count as medium).
 
 Maps use Natural Earth 1:110m country outlines from the `world-atlas` package on
 jsDelivr, drawn by `map.js`. They need internet the first time and are then kept on
