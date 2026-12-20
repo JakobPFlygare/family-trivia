@@ -64,9 +64,9 @@
     freePlay: { en: "Free play", sv: "Fritt spel", es: "Juego libre" },
     rulesTitle: { en: "Rules", sv: "Regler", es: "Reglas" },
     rules: {
-      en: ["Each run is three questions on one theme, worth 1, 2 and 3 points.", "Double or nothing: before the third question, write D on your paper to go all in. Right doubles that question, wrong loses everything your team won in the run.", "🃏 Joker: once per game, a team can play its joker when a run starts. Everything it scores in that run counts double.", "✨ Golden questions turn up at random and are worth double.", "🦹 One tile hides a steal: if the team that picked it gets the last question right, it takes 3 points from the leader.", "🏁 Grand final: one last question. Each team bets 0, ¼, ½ or all of its score."],
-      sv: ["Varje runda är tre frågor på ett tema, värda 1, 2 och 3 poäng.", "Dubbelt eller inget: före tredje frågan skriver man D på lappen för att satsa allt. Rätt dubblar frågan, fel kostar allt laget vann i rundan.", "🃏 Joker: en gång per spel kan ett lag spela sin joker när en runda börjar. Allt laget får i den rundan räknas dubbelt.", "✨ Gyllene frågor dyker upp slumpvis och ger dubbla poäng.", "🦹 En ruta döljer en stöld: om laget som valde den svarar rätt på sista frågan tar det 3 poäng från ledaren.", "🏁 Final: en sista fråga. Varje lag satsar 0, ¼, ½ eller alla sina poäng."],
-      es: ["Cada ronda son tres preguntas de un tema, de 1, 2 y 3 puntos.", "Doble o nada: antes de la tercera pregunta, escribe D en tu papel para ir con todo. Si aciertas, esa pregunta vale doble; si fallas, pierdes todo lo ganado en la ronda.", "🃏 Comodín: una vez por juego, un equipo puede jugar su comodín al empezar una ronda. Todo lo que gane en esa ronda vale doble.", "✨ Las preguntas doradas aparecen al azar y valen doble.", "🦹 Una casilla esconde un robo: si el equipo que la eligió acierta la última pregunta, le quita 3 puntos al líder.", "🏁 Gran final: una última pregunta. Cada equipo apuesta 0, ¼, ½ o todos sus puntos."],
+      en: ["Each run is three questions on one theme, worth 1, 2 and 3 points.", "Double or nothing: before the third question, write D on your paper to go all in. Right doubles that question, wrong loses everything your team won in the run.", "Joker: once per game, a team can play its joker when a run starts. Everything it scores in that run counts double.", "Golden questions turn up at random and are worth double.", "One tile hides a steal: if the team that picked it gets the last question right, it takes 3 points from the leader.", "Grand final: one last question. Each team bets 0, ¼, ½ or all of its score."],
+      sv: ["Varje runda är tre frågor på ett tema, värda 1, 2 och 3 poäng.", "Dubbelt eller inget: före tredje frågan skriver man D på lappen för att satsa allt. Rätt dubblar frågan, fel kostar allt laget vann i rundan.", "Joker: en gång per spel kan ett lag spela sin joker när en runda börjar. Allt laget får i den rundan räknas dubbelt.", "Gyllene frågor dyker upp slumpvis och ger dubbla poäng.", "En ruta döljer en stöld: om laget som valde den svarar rätt på sista frågan tar det 3 poäng från ledaren.", "Final: en sista fråga. Varje lag satsar 0, ¼, ½ eller alla sina poäng."],
+      es: ["Cada ronda son tres preguntas de un tema, de 1, 2 y 3 puntos.", "Doble o nada: antes de la tercera pregunta, escribe D en tu papel para ir con todo. Si aciertas, esa pregunta vale doble; si fallas, pierdes todo lo ganado en la ronda.", "Comodín: una vez por juego, un equipo puede jugar su comodín al empezar una ronda. Todo lo que gane en esa ronda vale doble.", "Las preguntas doradas aparecen al azar y valen doble.", "Una casilla esconde un robo: si el equipo que la eligió acierta la última pregunta, le quita 3 puntos al líder.", "Gran final: una última pregunta. Cada equipo apuesta 0, ¼, ½ o todos sus puntos."],
     },
     run: { en: "Run", sv: "Runda", es: "Ronda" },
     of: { en: "of", sv: "av", es: "de" },
@@ -75,6 +75,7 @@
     pickedBy: { en: "Picked by", sv: "Vald av", es: "Elegida por" },
     stealTile: { en: "Steal tile! If {t} gets the last question right, it takes 3 points from the leader.", sv: "Stöldruta! Om {t} svarar rätt på sista frågan tar laget 3 poäng från ledaren.", es: "¡Casilla de robo! Si {t} acierta la última pregunta, le quita 3 puntos al líder." },
     jokerQ: { en: "Play your joker on this run? Everything you score in it counts double. One per game.", sv: "Spela jokern i den här rundan? Allt ni får i den räknas dubbelt. En per spel.", es: "¿Jugáis el comodín en esta ronda? Todo lo que ganéis vale doble. Uno por juego." },
+    joker: { en: "Joker", sv: "Joker", es: "Comodín" },
     jokerUsed: { en: "used", sv: "använd", es: "usado" },
     startRun: { en: "Start · 1, 2 and 3 points", sv: "Starta · 1, 2 och 3 poäng", es: "Empezar · 1, 2 y 3 puntos" },
     lastQ: { en: "Last question · 3 points", sv: "Sista frågan · 3 poäng", es: "Última pregunta · 3 puntos" },
@@ -147,6 +148,46 @@
   const byId = (id) => QUESTIONS.find((q) => q.id === id);
   const uid = () => Math.random().toString(36).slice(2, 9);
   const fmt = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".0", ""));
+
+  // Line icons (24×24, stroked), keyed by category, board theme or UI use.
+  const ICON = {
+    history: "M3 21h18 M5 21V10 M9 21V10 M15 21V10 M19 21V10 M2 10l10-7 10 7z",
+    geo: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M2 12h20 M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z",
+    science: "M9 3h6 M10 3v6L4 20a1 1 0 0 0 1 1.5h14A1 1 0 0 0 20 20L14 9V3 M7 15h10",
+    screen: "M3 3h18v18H3z M7 3v18 M17 3v18 M3 8h4 M3 16h4 M17 8h4 M17 16h4",
+    music: "M9 18V5l12-2v13 M9 18a3 3 0 1 1-6 0a3 3 0 1 1 6 0 M21 16a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
+    f1: "M4 22V3 M4 3h15l-3 5 3 5H4",
+    culture: "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21.2l8.8-8.8a5.5 5.5 0 0 0 0-7.8z",
+    nature: "M11 20A7 7 0 0 1 4 13c0-6 6-9 16-9 0 10-3 16-9 16z M4 20c4-4 7-7 10-10",
+    space: "M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22.4 22.4 0 0 1-4 2z M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0 M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5",
+    sport: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M12 7l4 3-1.5 5h-5L8 10z M12 7V2 M16 10l5-2 M14.5 15l3 4.5 M9.5 15l-3 4.5 M8 10L3 8",
+    food: "M7 2v20 M4 2v6a3 3 0 0 0 6 0V2 M17 2c-2 0-3 3-3 7s1 5 3 5v8",
+    words: "M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z M8 9h8 M8 13h5",
+    maps: "M9 4L3 6v14l6-2 6 2 6-2V4l-6 2z M9 4v14 M15 6v14",
+    mixed: "M3 3h18v18H3z M8 8h.01 M16 8h.01 M12 12h.01 M8 16h.01 M16 16h.01",
+    demo: "M9 3h6 M10 3v6L4 20a1 1 0 0 0 1 1.5h14A1 1 0 0 0 20 20L14 9V3 M7 15h10",
+    order: "M4 20v-6 M10 20V9 M16 20V4 M2 20h20",
+    timeline: "M6 2h12M6 22h12M7 2v3l5 7-5 7v3M17 2v3l-5 7 5 7v3",
+    duel: "M4 4l16 16 M20 4L4 20",
+    match: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
+    odd: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M12 8v5 M12 16.5h.01",
+    estimate: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M18 12a6 6 0 1 1-12 0a6 6 0 1 1 12 0M14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0",
+    pins: "M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z M14.5 10a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0",
+    colors: "M12 2a10 10 0 1 0 0 20c1.4 0 2-1 2-2 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .9-1.8 2-1.8H17a5 5 0 0 0 5-5c0-4.7-4.5-8.5-10-8.5z M7.5 11h.01 M10 7h.01 M15 7h.01",
+    menu: "M4 6h16 M4 12h16 M4 18h16",
+    trophy: "M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M17 5h3v2a3 3 0 0 1-3 3 M7 5H4v2a3 3 0 0 0 3 3",
+    eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
+    sparkle: "M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z",
+    mask: "M2 10c3-3 17-3 20 0 0 4-3 7-6 7-2 0-3-2-4-2s-2 2-4 2c-3 0-6-3-6-7z M7.5 11h3 M13.5 11h3",
+    joker: "M6 3h12v18H6z M12 8l2 4-2 4-2-4z",
+    medal: "M7 2l5 8 5-8 M12 10a6 6 0 1 1 0 12a6 6 0 1 1 0-12 M12 13.5v5",
+    dice: "M3 3h18v18H3z M8 8h.01 M16 8h.01 M12 12h.01 M8 16h.01 M16 16h.01",
+    flask: "M9 3h6 M10 3v6L4 20a1 1 0 0 0 1 1.5h14A1 1 0 0 0 20 20L14 9V3 M7 15h10",
+  };
+  const ic = (k, size = 20) =>
+    `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${ICON[k] || ICON.mixed}"/></svg>`;
+  // Board tiles store an icon key; games saved before icons existed kept an emoji.
+  const tileIcon = (tl, size) => (tl.ik ? ic(tl.ik, size) : tl.icon || "");
 
   // Deterministic randomness per question, so letters stay the same after a reload.
   function seeded(seedStr) {
@@ -322,14 +363,14 @@
   //   final: null | { id, phase "wager"|"q"|"done", tier: { teamId: 0|0.25|0.5|1 }, delta } }
   const level = (q) => q.level || (window.LEVELS || {})[q.id] || 2;
   const TYPE_THEMES = [
-    { icon: "🔢", types: ["order"], name: { en: "Put in order", sv: "Sortera", es: "Ordena" } },
-    { icon: "⏳", types: ["timeline"], name: { en: "Timelines", sv: "Tidslinjer", es: "Líneas del tiempo" } },
-    { icon: "⚔️", types: ["duel"], name: UI.types.duel },
-    { icon: "🔗", types: ["match", "pair"], name: { en: "Match & pair", sv: "Para ihop", es: "Relaciona" } },
-    { icon: "🧩", types: ["odd", "group"], name: { en: "Odd ones & groups", sv: "Udda & grupper", es: "Intrusos y grupos" } },
-    { icon: "🎯", types: ["estimate"], name: UI.types.estimate },
-    { icon: "📍", types: ["mapname", "mapplace"], name: { en: "Map pins", sv: "Kartnålar", es: "Puntos en el mapa" } },
-    { icon: "🎨", types: ["mapcolor"], name: UI.types.mapcolor },
+    { ik: "order", types: ["order"], name: { en: "Put in order", sv: "Sortera", es: "Ordena" } },
+    { ik: "timeline", types: ["timeline"], name: { en: "Timelines", sv: "Tidslinjer", es: "Líneas del tiempo" } },
+    { ik: "duel", types: ["duel"], name: UI.types.duel },
+    { ik: "match", types: ["match", "pair"], name: { en: "Match & pair", sv: "Para ihop", es: "Relaciona" } },
+    { ik: "odd", types: ["odd", "group"], name: { en: "Odd ones & groups", sv: "Udda & grupper", es: "Intrusos y grupos" } },
+    { ik: "estimate", types: ["estimate"], name: UI.types.estimate },
+    { ik: "pins", types: ["mapname", "mapplace"], name: { en: "Map pins", sv: "Kartnålar", es: "Puntos en el mapa" } },
+    { ik: "colors", types: ["mapcolor"], name: UI.types.mapcolor },
   ];
   const team = (id) => S.players.find((p) => p.id === id);
   const teamName = (id) => esc(team(id)?.name || "?");
@@ -354,7 +395,7 @@
       return chosen.map((q) => q.id);
     };
     const cats = shuffle(Object.entries(CATEGORIES), Math.random)
-      .map(([k, c]) => ({ icon: c.icon, name: c.name, test: (q) => q.cat === k }));
+      .map(([k, c]) => ({ ik: k, name: c.name, test: (q) => q.cat === k }));
     // The demo has one question per type, so its tiles just take any three.
     const types = shuffle(TYPE_THEMES, Math.random).map((th) => ({ ...th, test: (q) => DEMO || th.types.includes(q.type) }));
     const order = [];
@@ -366,7 +407,7 @@
     for (const th of order) {
       if (tiles.length === 9) break;
       const qs = pick3(avail.filter(th.test));
-      if (qs) tiles.push({ icon: th.icon, name: th.name, qs, done: false, winner: null });
+      if (qs) tiles.push({ ik: th.ik, name: th.name, qs, done: false, winner: null });
     }
     return shuffle(tiles, Math.random);
   }
@@ -508,7 +549,7 @@
          <div class="small-links"><button data-act="endGame">${t(UI.endGame)}</button></div>`
       : S.current
         ? `<button class="btn" data-act="resume">▶ ${t(UI.resume)}</button>`
-        : `<div class="panel"><h2>🎲 ${t(UI.boardGame)}</h2><p class="hint">${t(UI.boardPitch)}</p>
+        : `<div class="panel"><h2>${ic("dice")} ${t(UI.boardGame)}</h2><p class="hint">${t(UI.boardPitch)}</p>
             <div class="runs"><span>${t(UI.runsLabel)}</span><div class="seg">${[3, 4, 5, 6]
               .map((n) => `<button data-act="runs" data-v="${n}" class="${S.runs === n ? "on" : ""}">${n}</button>`).join("")}</div></div>
             ${rules}
@@ -516,8 +557,8 @@
           <button class="btn secondary" data-act="start" ${left ? "" : "disabled"}>${t(UI.freePlay)} · ${left} ${t(UI.left)}</button>`;
     return `
       <div class="topbar"><div class="spacer"></div>${langSwitch()}</div>
-      <div class="hero"><h1>🧠 Family Trivia</h1><p>${t(UI.subtitle)}</p></div>
-      ${DEMO ? `<div class="demo-banner">🧪 ${t(UI.demoOn)} <a href="./">${t(UI.demoExit)}</a></div>` : ""}
+      <div class="hero"><div class="kicker">${ic("sparkle", 18)} Pass the iPad</div><h1>Family Trivia</h1><p>${t(UI.subtitle)}</p></div>
+      ${DEMO ? `<div class="demo-banner">${ic("flask", 18)} ${t(UI.demoOn)} <a href="./">${t(UI.demoExit)}</a></div>` : ""}
 
       <div class="panel">
         <h2>${t(UI.teams)}</h2>
@@ -533,27 +574,27 @@
       <div class="panel">
         <h2>${t(UI.categories)}</h2>
         <div class="cats">
-          ${Object.entries(CATEGORIES).map(([k, c]) => `<button data-act="cat" data-v="${k}" class="${S.cats.includes(k) ? "on" : ""}">${c.icon} ${t(c.name)}<span class="count">${counts[k] || 0}</span></button>`).join("")}
+          ${Object.entries(CATEGORIES).map(([k, c]) => `<button data-act="cat" data-v="${k}" class="${S.cats.includes(k) ? "on" : ""}">${ic(k, 18)} ${t(c.name)}<span class="count">${counts[k] || 0}</span></button>`).join("")}
         </div>
       </div>
 
       ${main}
       <div class="row" style="margin-top:10px">
-        <button class="btn secondary" data-act="board">🏆 ${t(UI.scores)}</button>
+        <button class="btn secondary" data-act="board">${ic("trophy")} ${t(UI.scores)}</button>
       </div>
       <div class="small-links">
         <button data-act="resetScores">${t(UI.resetScores)}</button>
         <button data-act="resetUsed">${t(UI.resetUsed)} (${S.used.length})</button>
       </div>
-      ${DEMO ? "" : `<div class="small-links"><a href="?demo">🧪 ${t(UI.demoTry)}</a></div>`}`;
+      ${DEMO ? "" : `<div class="small-links"><a href="?demo">${t(UI.demoTry)}</a></div>`}`;
   }
 
   function gameTopbar(label) {
     return `<div class="topbar">
-        <button class="chip" data-act="home">☰ <span class="hide-xs">${t(UI.home)}</span></button>
-        <span class="chip">${DEMO ? "🧪 " : ""}${label}</span>
+        <button class="chip" data-act="home">${ic("menu", 18)} <span class="hide-xs">${t(UI.home)}</span></button>
+        <span class="chip run-chip">${DEMO ? ic("flask", 16) + " " : ""}${label}</span>
         <div class="spacer"></div>
-        <button class="chip" data-act="board" aria-label="${t(UI.scores)}">🏆</button>
+        <button class="chip" data-act="board" aria-label="${t(UI.scores)}">${ic("trophy")}</button>
         ${langSwitch()}
       </div>`;
   }
@@ -572,11 +613,10 @@
     const f = g.final;
     if (f?.phase === "done") {
       const ranked = [...S.players].sort((a, b) => b.score - a.score);
-      const medal = ["🥇", "🥈", "🥉"];
       return `${gameTopbar(t(UI.final))}
-        <div class="stage"><div class="stage-icon">🏆</div><h1>${esc(ranked[0].name)} ${t(UI.wins)}</h1></div>
+        <div class="stage"><div class="stage-icon">${ic("trophy", 64)}</div><h1>${esc(ranked[0].name)} ${t(UI.wins)}</h1></div>
         <div class="panel podium">${ranked
-          .map((p, i) => `<div class="board-row"><span class="rank">${medal[i] || i + 1}</span><span class="name">${esc(p.name)}</span>
+          .map((p, i) => `<div class="board-row"><span class="rank">${i + 1}</span><span class="name">${esc(p.name)}</span>
             <span class="delta ${f.delta[p.id] < 0 ? "neg" : ""}">${f.delta[p.id] > 0 ? "+" : ""}${fmt(f.delta[p.id] || 0)}</span><span class="pts">${fmt(p.score)}</span></div>`)
           .join("")}</div>
         <button class="btn gold" data-act="newGame">${t(UI.newGame)}</button>
@@ -585,7 +625,7 @@
     if (f) {
       const tiers = [[0, "0"], [0.25, "¼"], [0.5, "½"], [1, t(UI.all)]];
       return `${gameTopbar(t(UI.final))}
-        <div class="stage"><div class="stage-icon">🏁</div><h1>${t(UI.final)}</h1><p>${t(UI.finalText)}</p></div>
+        <div class="stage"><div class="stage-icon">${ic("f1", 64)}</div><h1>${t(UI.final)}</h1><p>${t(UI.finalText)}</p></div>
         <div class="panel"><div class="bet-table">
           <div class="bet-row head"><span></span><span>${t(UI.scores)}</span>${tiers.slice(1).map(([, l]) => `<span>${l}</span>`).join("")}</div>
           ${[...S.players].sort((a, b) => b.score - a.score)
@@ -598,21 +638,21 @@
       return `${gameTopbar(runLabel(g))}
         <div class="stage small"><h1>${t(UI.pickTile)}</h1>${picker}</div>
         <div class="grid">${g.tiles
-          .map((tl, i) => `<button class="tile ${tl.done ? "done" : ""}" data-act="tile" data-v="${i}" ${tl.done ? "disabled" : ""}>
-            <span class="ticon">${tl.icon}</span><span class="tname">${esc(t(tl.name))}</span>
-            ${tl.done ? `<span class="twin">${tl.winner ? "🏅 " + teamName(tl.winner) : "–"}</span>` : ""}</button>`)
+          .map((tl, i) => `<button class="tile c${i % 5} ${tl.done ? "done" : ""}" data-act="tile" data-v="${i}" ${tl.done ? "disabled" : ""}>
+            <span class="ticon">${tileIcon(tl, 40)}</span><span class="tname">${esc(t(tl.name))}</span>
+            ${tl.done ? `<span class="twin">${tl.winner ? ic("medal", 16) + " " + teamName(tl.winner) : "–"}</span>` : ""}</button>`)
           .join("")}</div>
-        ${teamStrip((p) => (g.jokers[p.id] ? "" : `<span class="joker-dot" title="Joker">🃏</span>`))}`;
+        ${teamStrip((p) => (g.jokers[p.id] ? "" : `<span class="joker-dot">${ic("joker", 14)} ${t(UI.joker)}</span>`))}`;
     }
     const tile = g.tiles[r.tile];
-    const head = `<div class="stage"><div class="stage-icon">${tile.icon}</div><h1>${esc(t(tile.name))}</h1>`;
+    const head = `<div class="stage"><div class="stage-icon">${tileIcon(tile, 64)}</div><h1>${esc(t(tile.name))}</h1>`;
     if (r.phase === "intro") {
-      const steal = r.tile === g.steal ? `<div class="surprise">🦹 ${fill(t(UI.stealTile), { t: teamName(g.picker) })}</div>` : "";
+      const steal = r.tile === g.steal ? `<div class="surprise">${ic("mask", 22)} ${fill(t(UI.stealTile), { t: teamName(g.picker) })}</div>` : "";
       const jokers = S.players
         .map((p) => {
           const on = r.joker.includes(p.id);
           const used = g.jokers[p.id] && !on;
-          return `<button class="joker ${on ? "on" : ""}" data-act="joker" data-v="${p.id}" ${used ? "disabled" : ""}>🃏 ${esc(p.name)}${used ? ` · ${t(UI.jokerUsed)}` : ""}</button>`;
+          return `<button class="joker ${on ? "on" : ""}" data-act="joker" data-v="${p.id}" ${used ? "disabled" : ""}>${ic("joker", 18)} ${esc(p.name)}${used ? ` · ${t(UI.jokerUsed)}` : ""}</button>`;
         })
         .join("");
       return `${gameTopbar(runLabel(g))}${head}<p>${t(UI.pickedBy)} <b>${teamName(g.picker)}</b></p></div>${steal}
@@ -627,17 +667,17 @@
     // summary
     const winner = tile.winner;
     const steal = r.tile === g.steal
-      ? `<div class="surprise">🦹 ${r.stole ? fill(t(UI.stole), { t: teamName(g.picker), n: fmt(r.stole.n), v: teamName(r.stole.from) }) : t(UI.stealMissed)}</div>`
+      ? `<div class="surprise">${ic("mask", 22)} ${r.stole ? fill(t(UI.stole), { t: teamName(g.picker), n: fmt(r.stole.n), v: teamName(r.stole.from) }) : t(UI.stealMissed)}</div>`
       : "";
     const rows = [...S.players]
       .sort((a, b) => (r.pts[b.id] || 0) - (r.pts[a.id] || 0))
-      .map((p) => `<div class="board-row"><span class="name">${esc(p.name)}${r.joker.includes(p.id) ? " 🃏" : ""}${r.dbl[p.id] ? " D" : ""}
+      .map((p) => `<div class="board-row"><span class="name">${esc(p.name)}${r.joker.includes(p.id) ? " " + ic("joker", 16) : ""}${r.dbl[p.id] ? ` <span class="dtag">D</span>` : ""}
           ${r.lost[p.id] ? `<span class="dimtxt"> · ${t(UI.lostAll)}</span>` : ""}</span>
           <span class="delta">+${fmt(r.pts[p.id] || 0)}</span><span class="pts">${fmt(p.score)}</span></div>`)
       .join("");
     const last = g.done >= g.rounds || g.tiles.every((tl) => tl.done);
     return `${gameTopbar(`${t(UI.run)} ${g.done} ${t(UI.of)} ${g.rounds}`)}${head}
-        <h2 class="sub-h">${winner ? `🏅 ${teamName(winner)} ${t(UI.winsRun)}` : ""}</h2></div>${steal}
+        <h2 class="sub-h">${winner ? `${ic("medal", 28)} ${teamName(winner)} ${t(UI.winsRun)}` : ""}</h2></div>${steal}
         <div class="panel">${rows}</div>
         <button class="btn gold" data-act="${last ? "toFinal" : "toBoard"}">${t(last ? UI.toFinal : UI.toBoard)}</button>
         ${last ? "" : `<p class="center-note"><b>${teamName(g.picker)}</b> ${t(UI.picks)}</p>`}`;
@@ -723,17 +763,17 @@
       ? gameTopbar(g.final ? t(UI.final) : `${runLabel(g)} · ${g.run.step + 1}/3`)
       : gameTopbar(`${t(UI.question)} ${S.count}`);
     return `${top}
-      ${golden ? `<div class="golden-banner">✨ ${t(UI.golden)} ✨</div>` : ""}
+      ${golden ? `<div class="golden-banner">${ic("sparkle", 22)} ${t(UI.golden)} ${ic("sparkle", 22)}</div>` : ""}
       <div class="qhead">
         <div class="qmeta">
           <span class="badge">${t(UI.types[q.type])}</span>
-          <span class="badge cat">${g?.run ? g.tiles[g.run.tile].icon + " " + esc(t(g.tiles[g.run.tile].name)) : cat.icon + " " + t(cat.name)}</span>
+          <span class="badge cat">${g?.run ? tileIcon(g.tiles[g.run.tile], 14) + " " + esc(t(g.tiles[g.run.tile].name)) : ic(q.cat, 14) + " " + t(cat.name)}</span>
           ${pts != null ? `<span class="badge pts ${golden ? "gold" : ""}">${pts} ${t(pts === 1 ? UI.pt : UI.pts)}</span>` : ""}
         </div>
         <h1 class="prompt">${esc(t(q.prompt))}</h1>
         <div class="instr">${instruction(q, d)}</div>
       </div>
-      ${rev ? answerView(q, d) + scoringView() : questionBody(q, d) + `<button class="btn gold reveal-btn" data-act="reveal">👀 ${t(UI.reveal)}</button>`}
+      ${rev ? answerView(q, d) + scoringView() : questionBody(q, d) + `<button class="btn gold reveal-btn" data-act="reveal">${ic("eye", 22)} ${t(UI.reveal)}</button>`}
     `;
   }
 
@@ -806,7 +846,7 @@
       }
       return "";
     };
-    const tags = (p) => (r?.joker.includes(p.id) ? " 🃏" : "");
+    const tags = (p) => (r?.joker.includes(p.id) ? " " + ic("joker", 16) : "");
     return `<div class="answer"><h3>${t(UI.whoRight)}</h3>
       <div class="score-list">${S.players
         .map((p) => `<div class="score-row ${f ? "final" : ""}"><span class="name">${esc(p.name)}${tags(p)}</span><span class="tot">${fmt(p.score)}</span>
@@ -819,7 +859,7 @@
   function boardView() {
     const ranked = [...S.players].sort((a, b) => b.score - a.score);
     return `<div class="modal-bg" data-act="closeBoard"><div class="modal" data-stop>
-      <h2>🏆 ${t(UI.scores)}</h2>
+      <h2>${ic("trophy", 24)} ${t(UI.scores)}</h2>
       ${ranked
         .map((p, i) => `<div class="board-row"><span class="rank">${i + 1}</span><span class="name">${esc(p.name)}</span>
           <span class="adj"><button data-act="adj" data-p="${p.id}" data-v="-0.5">−</button><button data-act="adj" data-p="${p.id}" data-v="0.5">+</button></span>
