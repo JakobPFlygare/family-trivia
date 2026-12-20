@@ -16,12 +16,14 @@
     addPlayer: { en: "Add a player…", sv: "Lägg till spelare…", es: "Añadir jugador…" },
     add: { en: "Add", sv: "Lägg till", es: "Añadir" },
     categories: { en: "Categories", sv: "Kategorier", es: "Categorías" },
-    left: { en: "questions left", sv: "frågor kvar", es: "preguntas restantes" },
+    left: { en: "new", sv: "nya", es: "nuevas" },
+    reroll: { en: "Other question", sv: "Annan fråga", es: "Otra pregunta" },
+    noReroll: { en: "No other question fits here.", sv: "Ingen annan fråga passar här.", es: "No hay otra pregunta que encaje aquí." },
     start: { en: "Start", sv: "Starta", es: "Empezar" },
     resume: { en: "Back to the question", sv: "Tillbaka till frågan", es: "Volver a la pregunta" },
     scores: { en: "Scores", sv: "Poäng", es: "Puntos" },
     reset: { en: "Reset", sv: "Börja om", es: "Reiniciar" },
-    confirmReset: { en: "Start over? This ends any game, sets every score to 0 and makes all questions available again. Teams are kept.", sv: "Börja om? Det avslutar spelet, nollställer alla poäng och gör alla frågor tillgängliga igen. Lagen sparas.", es: "¿Empezar de nuevo? Termina el juego, pone todos los puntos a 0 y vuelve a habilitar todas las preguntas. Los equipos se mantienen." },
+    confirmReset: { en: "Start over? This ends any game and sets every score to 0. Teams are kept, and questions you have played come up last.", sv: "Börja om? Det avslutar spelet och nollställer alla poäng. Lagen sparas, och frågor ni redan spelat kommer sist.", es: "¿Empezar de nuevo? Termina el juego y pone todos los puntos a 0. Los equipos se mantienen y las preguntas ya jugadas salen al final." },
     reveal: { en: "Show answer", sv: "Visa svar", es: "Mostrar respuesta" },
     answer: { en: "Answer", sv: "Svar", es: "Respuesta" },
     whoRight: { en: "Who got it?", sv: "Vem hade rätt?", es: "¿Quién acertó?" },
@@ -29,7 +31,7 @@
     skip: { en: "Skip", sv: "Hoppa över", es: "Saltar" },
     home: { en: "Menu", sv: "Meny", es: "Menú" },
     close: { en: "Close", sv: "Stäng", es: "Cerrar" },
-    noneLeft: { en: "No questions left in these categories. Pick more, or forget played questions.", sv: "Inga frågor kvar i de här kategorierna. Välj fler eller glöm spelade frågor.", es: "No quedan preguntas en estas categorías. Elige más u olvida las preguntas jugadas." },
+    noneLeft: { en: "Pick at least one category first.", sv: "Välj minst en kategori först.", es: "Elige al menos una categoría primero." },
     question: { en: "Question", sv: "Fråga", es: "Pregunta" },
     pt: { en: "pt", sv: "p", es: "pt" },
     pts: { en: "pts", sv: "p", es: "pts" },
@@ -93,7 +95,7 @@
     all: { en: "All", sv: "Allt", es: "Todo" },
     wins: { en: "wins!", sv: "vinner!", es: "¡gana!" },
     newGame: { en: "New board game", sv: "Nytt brädspel", es: "Nuevo juego" },
-    noBoard: { en: "Not enough unplayed questions for a board. Pick more categories, or tap Reset.", sv: "För få ospelade frågor för ett bräde. Välj fler kategorier eller tryck på Börja om.", es: "No hay suficientes preguntas sin jugar para un tablero. Elige más categorías o pulsa Reiniciar." },
+    noBoard: { en: "Too few questions in these categories for a board. Pick more categories.", sv: "För få frågor i de här kategorierna för ett bräde. Välj fler kategorier.", es: "Muy pocas preguntas en estas categorías para un tablero. Elige más categorías." },
     types: {
       order: { en: "Put in order", sv: "Sortera", es: "Ordena" },
       group: { en: "Sort into groups", sv: "Dela in i grupper", es: "Agrupa" },
@@ -113,7 +115,8 @@
   const defaults = {
     lang: "en",
     players: [],
-    used: [],
+    seen: {}, // question id -> play number; never-played questions come first
+    tick: 0,
     cats: Object.keys(CATEGORIES),
     current: null, // { id, revealed, marks: {playerId: 0|0.5|1} }
     paused: false, // true while the menu is open on top of a question
@@ -128,6 +131,14 @@
   function load() {
     try {
       const s = { ...defaults, ...JSON.parse(localStorage.getItem(STORE) || "{}") };
+      // Older saves kept a list of played ids that emptied the pool; turn it into play history.
+      s.seen = { ...s.seen };
+      if (Array.isArray(s.used)) {
+        s.used.forEach((id) => (s.seen[id] ??= ++s.tick));
+        delete s.used;
+      }
+      s.cats = s.cats.filter((k) => CATEGORIES[k]);
+      if (!s.cats.length) s.cats = Object.keys(CATEGORIES);
       if (s.current && !QUESTIONS.some((q) => q.id === s.current.id)) s.current = null;
       if (s.game && !s.game.tiles.every((tl) => tl.qs.every((id) => QUESTIONS.some((q) => q.id === id)))) s.game = null;
       return s;
@@ -310,8 +321,24 @@
   document.addEventListener("visibilitychange", () => S.current && keepAwake());
 
   // ---------- picking ----------
+  // Play history: questions are never used up. Unplayed ones come first, then the ones
+  // played longest ago, so the pool never runs dry and repeats are as rare as they can be.
+  const seenAt = (id) => S.seen[id] || 0;
+  function markSeen(id) {
+    S.tick = (S.tick || 0) + 1;
+    S.seen[id] = S.tick;
+  }
+  // The unplayed questions in a list, or else the least recently played third of it.
+  function freshest(list) {
+    const unseen = list.filter((q) => !seenAt(q.id));
+    if (unseen.length) return unseen;
+    const old = [...list].sort((a, b) => seenAt(a.id) - seenAt(b.id));
+    return old.slice(0, Math.max(1, Math.ceil(old.length / 3)));
+  }
+  // Shuffled, then least recently played first.
+  const byFreshness = (qs) => shuffle(qs, Math.random).sort((a, b) => seenAt(a.id) - seenAt(b.id));
   function pool() {
-    return QUESTIONS.filter((q) => S.cats.includes(q.cat) && !S.used.includes(q.id));
+    return QUESTIONS.filter((q) => S.cats.includes(q.cat));
   }
   function nextQuestion() {
     keepAwake();
@@ -325,11 +352,12 @@
     }
     // Avoid repeating the last category or question type when possible.
     // The demo goes through its questions in order, one per type.
-    let from = DEMO ? [p[0]] : null;
+    const f = freshest(p);
+    let from = DEMO ? [f[0]] : null;
     if (!from)
-      from = p.filter((q) => q.cat !== S.lastCat && q.type !== S.lastType);
-    if (!from.length) from = p.filter((q) => q.cat !== S.lastCat);
-    if (!from.length) from = p;
+      from = f.filter((q) => q.cat !== S.lastCat && q.type !== S.lastType);
+    if (!from.length) from = f.filter((q) => q.cat !== S.lastCat);
+    if (!from.length) from = f;
     const q = from[Math.floor(Math.random() * from.length)];
     S.current = { id: q.id, revealed: false, marks: {} };
     S.count += 1;
@@ -348,7 +376,7 @@
     if (score) {
       for (const p of S.players) p.score += (S.current.marks[p.id] || 0) * (q.points || 1);
     }
-    if (!S.used.includes(q.id)) S.used.push(q.id);
+    markSeen(q.id);
     S.lastCat = q.cat;
     S.lastType = q.type;
     nextQuestion();
@@ -377,10 +405,10 @@
   // Nine themes (about half categories, half question types), three unplayed
   // questions each: one easy, one medium, one hard when there are.
   function buildBoard() {
-    const avail = QUESTIONS.filter((q) => (DEMO || S.cats.includes(q.cat)) && !S.used.includes(q.id));
+    const avail = QUESTIONS.filter((q) => DEMO || S.cats.includes(q.cat));
     const taken = new Set();
     const pick3 = (qs) => {
-      const free = shuffle(DEMO ? qs : qs.filter((q) => !taken.has(q.id)), Math.random);
+      const free = byFreshness(DEMO ? qs : qs.filter((q) => !taken.has(q.id)));
       if (free.length < 3) return null;
       const chosen = [];
       for (const lv of [1, 2, 3]) {
@@ -440,6 +468,37 @@
     S.current = { id: g.tiles[g.run.tile].qs[g.run.step], revealed: false, marks: {} };
   }
 
+  // Which questions belong on a board tile: its category, or its question types.
+  function tileFits(tl, old) {
+    if (DEMO) return () => true;
+    if (CATEGORIES[tl.ik]) return (q) => q.cat === tl.ik;
+    const th = TYPE_THEMES.find((x) => x.ik === tl.ik);
+    if (th) return (q) => th.types.includes(q.type);
+    return (q) => q.cat === old.cat || q.type === old.type; // games saved before tiles had a key
+  }
+
+  // Swap the question on screen (before the reveal) for another that fits the same spot:
+  // same category in free play, same tile theme on the board, any hard one in the final.
+  // Prefers the same difficulty, and the question that was swapped out counts as played.
+  function reroll() {
+    const g = S.game;
+    const old = byId(S.current.id);
+    const onBoard = new Set(g ? [...g.tiles.flatMap((tl) => tl.qs), g.final?.id] : []);
+    const fits = g?.final ? () => true : g?.run ? tileFits(g.tiles[g.run.tile], old) : (q) => q.cat === old.cat;
+    const cands = QUESTIONS.filter((q) => q.id !== old.id && (DEMO || !onBoard.has(q.id)) && fits(q));
+    if (!cands.length) return alert(t(UI.noReroll));
+    const same = cands.filter((q) => level(q) === level(old));
+    const from = freshest(same.length ? same : cands);
+    const q = from[Math.floor(Math.random() * from.length)];
+    markSeen(old.id);
+    if (g?.final) g.final.id = q.id;
+    else if (g?.run) {
+      g.tiles[g.run.tile].qs[g.run.step] = q.id;
+      g.golden = g.golden.map((id) => (id === old.id ? q.id : id));
+    }
+    S.current = { id: q.id, revealed: false, marks: {} };
+  }
+
   // Points for the question on screen, before marks, jokers and doubles.
   function stepValue() {
     const g = S.game;
@@ -450,7 +509,7 @@
   function gameFinish(score) {
     const g = S.game;
     const id = S.current.id;
-    if (!S.used.includes(id)) S.used.push(id);
+    markSeen(id);
     if (g.final) return finishFinal(score);
     const r = g.run;
     const value = stepValue();
@@ -500,9 +559,10 @@
   function startFinal() {
     const g = S.game;
     const onBoard = new Set(g.tiles.flatMap((tl) => tl.qs));
-    const avail = QUESTIONS.filter((q) => (DEMO || S.cats.includes(q.cat)) && !S.used.includes(q.id));
-    const fresh = avail.filter((q) => !onBoard.has(q.id) || DEMO);
-    const from = [fresh.filter((q) => level(q) === 3), fresh.filter((q) => level(q) === 2), fresh, avail, QUESTIONS].find((l) => l.length);
+    const avail = QUESTIONS.filter((q) => DEMO || S.cats.includes(q.cat));
+    const off = avail.filter((q) => !onBoard.has(q.id) || DEMO);
+    const list = [off.filter((q) => level(q) === 3), off, avail, QUESTIONS].find((l) => l.length);
+    const from = freshest(list);
     g.run = null;
     g.final = { id: from[Math.floor(Math.random() * from.length)].id, phase: "wager", tier: {}, delta: {} };
   }
@@ -539,9 +599,9 @@
   }
 
   function homeView() {
-    const left = pool().length;
+    const left = pool().filter((q) => !seenAt(q.id)).length;
     const counts = {};
-    for (const q of QUESTIONS) if (!S.used.includes(q.id)) counts[q.cat] = (counts[q.cat] || 0) + 1;
+    for (const q of QUESTIONS) if (!seenAt(q.id)) counts[q.cat] = (counts[q.cat] || 0) + 1;
     const rules = `<details class="rules"><summary>${t(UI.rulesTitle)}</summary><ul>${t(UI.rules).map((r) => `<li>${esc(r)}</li>`).join("")}</ul></details>`;
     const main = S.game
       ? `<button class="btn gold" data-act="resume">▶ ${t(UI.continueGame)}</button>${rules}
@@ -553,7 +613,7 @@
               .map((n) => `<button data-act="runs" data-v="${n}" class="${S.runs === n ? "on" : ""}">${n}</button>`).join("")}</div></div>
             ${rules}
             <button class="btn gold" data-act="newGame">${t(UI.startGame)}</button></div>
-          <button class="btn secondary" data-act="start" ${left ? "" : "disabled"}>${t(UI.freePlay)} · ${left} ${t(UI.left)}</button>`;
+          <button class="btn secondary" data-act="start" ${pool().length ? "" : "disabled"}>${t(UI.freePlay)}${left ? ` · ${left} ${t(UI.left)}` : ""}</button>`;
     return `
       <div class="topbar"><div class="spacer"></div>${langSwitch()}</div>
       <div class="hero"><h1>Family Trivia</h1></div>
@@ -771,7 +831,8 @@
         <h1 class="prompt">${esc(t(q.prompt))}</h1>
         <div class="instr">${instruction(q, d)}</div>
       </div>
-      ${rev ? answerView(q, d) + scoringView() : questionBody(q, d) + `<button class="btn gold reveal-btn" data-act="reveal">${ic("eye", 22)} ${t(UI.reveal)}</button>`}
+      ${rev ? answerView(q, d) + scoringView() : questionBody(q, d) + `<button class="btn gold reveal-btn" data-act="reveal">${ic("eye", 22)} ${t(UI.reveal)}</button>
+        <div class="small-links"><button class="reroll" data-act="reroll">${ic("dice", 18)} ${t(UI.reroll)}</button></div>`}
     `;
   }
 
@@ -882,6 +943,7 @@
       case "resume": S.paused = false; keepAwake(); top = true; break;
       case "home": S.paused = true; top = true; break;
       case "reveal": S.current.revealed = true; break;
+      case "reroll": reroll(); top = true; break;
       case "mark": S.current.marks[el.dataset.p] = Number(v); break;
       case "next": return finishQuestion(true);
       case "skip": return finishQuestion(false);
@@ -914,7 +976,7 @@
       }
       case "reset":
         if (confirm(t(UI.confirmReset))) {
-          Object.assign(S, { game: null, current: null, paused: false, used: [], count: 0, seed: uid() });
+          Object.assign(S, { game: null, current: null, paused: false, count: 0, seed: uid(), cats: Object.keys(CATEGORIES) });
           S.players.forEach((p) => (p.score = 0));
         }
         break;

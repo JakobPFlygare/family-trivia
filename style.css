@@ -398,6 +398,7 @@ h1, h2, .prompt, .badge, .answer .key, .answer .big, .btn, .chip.run-chip, .tile
 }
 .hero { margin: 12px 0 18px; }
 .hero h1 { font-size: 3rem; font-weight: 800; letter-spacing: -0.03em; }
+.small-links button.reroll { display: inline-flex; align-items: center; gap: 8px; text-decoration: none; min-height: 44px; padding: 0 18px; border-radius: 14px; background: var(--panel); color: var(--soft); font-weight: 700; font-size: 0.95rem; }
 .small-links button.reset { text-decoration: none; min-height: 44px; padding: 0 22px; border-radius: 14px; border: 1px solid rgba(255, 107, 107, 0.55); color: var(--red); font-weight: 700; font-size: 0.95rem; }
 .panel, .answer { background: var(--panel); border-color: transparent; border-radius: 22px; }
 .panel h2 { display: flex; align-items: center; gap: 8px; letter-spacing: 0.14em; }
