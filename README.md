@@ -1,6 +1,6 @@
-# Christmas Trivia
+# Family Trivia
 
-A pass-the-iPad trivia game for the holidays. The device shows the question, everyone
+A pass-the-iPad trivia game for family evenings. The device shows the question, everyone
 writes their answer on paper, the host taps **Show answer** and marks who got it right.
 
 Questions are rarely plain Q&A: put things in order, sort them into groups, find the odd
@@ -15,7 +15,7 @@ one out, or guess a number where the closest wins.
 ## Run locally
 
 ```bash
-cd ~/gitrepos-personal/christmas-trivia
+cd ~/gitrepos-personal/family-trivia
 python3 -m http.server 8935
 ```
 

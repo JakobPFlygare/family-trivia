@@ -1,9 +1,9 @@
-/* Christmas Trivia – vanilla JS, no build step. State lives in localStorage. */
+/* Family Trivia – vanilla JS, no build step. State lives in localStorage. */
 (() => {
   // ?demo swaps in throwaway sample questions with their own saved state,
   // so trying the app never spoils or uses up real questions.
   const DEMO = new URLSearchParams(location.search).has("demo");
-  const STORE = DEMO ? "xmasTrivia.demo" : "xmasTrivia.v1";
+  const STORE = DEMO ? "familyTrivia.demo" : "familyTrivia.v1";
   const QUESTIONS = DEMO ? window.DEMO_QUESTIONS : window.QUESTIONS;
   const CATEGORIES = DEMO ? window.DEMO_CATEGORIES : window.CATEGORIES;
 
@@ -142,7 +142,7 @@
   }
 
   // ---------- images (Wikipedia thumbnails, cached) ----------
-  const IMG_KEY = "xmasTrivia.img";
+  const IMG_KEY = "familyTrivia.img";
   let imgCache = {};
   try { imgCache = JSON.parse(localStorage.getItem(IMG_KEY) || "{}"); } catch { /* ignore */ }
   const pending = {};
@@ -248,7 +248,7 @@
       : `<button class="btn" data-act="start" ${left ? "" : "disabled"}>${t(UI.start)} · ${left} ${t(UI.left)}</button>`;
     return `
       <div class="topbar"><div class="spacer"></div>${langSwitch()}</div>
-      <div class="hero"><h1>🎄 Christmas Trivia 🌮</h1><p>${t(UI.subtitle)}</p></div>
+      <div class="hero"><h1>🧠 Family Trivia</h1><p>${t(UI.subtitle)}</p></div>
       ${DEMO ? `<div class="demo-banner">🧪 ${t(UI.demoOn)} <a href="./">${t(UI.demoExit)}</a></div>` : ""}
 
       <div class="panel">
