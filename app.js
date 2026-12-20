@@ -13,7 +13,7 @@
     categories: { en: "Categories", sv: "Kategorier", es: "Categorías" },
     left: { en: "questions left", sv: "frågor kvar", es: "preguntas restantes" },
     start: { en: "Start", sv: "Starta", es: "Empezar" },
-    resume: { en: "Continue question", sv: "Fortsätt fråga", es: "Continuar pregunta" },
+    resume: { en: "Back to the question", sv: "Tillbaka till frågan", es: "Volver a la pregunta" },
     scores: { en: "Scores", sv: "Poäng", es: "Puntos" },
     resetScores: { en: "Reset scores", sv: "Nollställ poäng", es: "Reiniciar puntos" },
     resetUsed: { en: "Forget played questions", sv: "Glöm spelade frågor", es: "Olvidar preguntas jugadas" },
@@ -30,15 +30,24 @@
     question: { en: "Question", sv: "Fråga", es: "Pregunta" },
     pt: { en: "pt", sv: "p", es: "pt" },
     pts: { en: "pts", sv: "p", es: "pts" },
+    vs: { en: "vs", sv: "mot", es: "vs" },
     writeAs: { en: "Write your answer as letters, e.g.", sv: "Skriv svaret som bokstäver, t.ex.", es: "Escribe la respuesta con letras, p. ej." },
     writeGroups: { en: "Write the letters under each group.", sv: "Skriv bokstäverna under varje grupp.", es: "Escribe las letras debajo de cada grupo." },
     writeOdd: { en: "Write the letter of the odd one out.", sv: "Skriv bokstaven för den som inte hör hemma.", es: "Escribe la letra del que no encaja." },
     writeEstimate: { en: "Write a number. Closest wins.", sv: "Skriv ett tal. Närmast vinner.", es: "Escribe un número. Gana el más cercano." },
+    writeTimeline: { en: "Write the gap letter for each numbered event, e.g.", sv: "Skriv luckans bokstav för varje numrerad händelse, t.ex.", es: "Escribe la letra del hueco para cada evento numerado, p. ej." },
+    writePairs: { en: "Write the winning letter for each duel, e.g.", sv: "Skriv vinnarens bokstav i varje duell, t.ex.", es: "Escribe la letra ganadora de cada duelo, p. ej." },
+    writeMatch: { en: "Write number + letter, e.g.", sv: "Skriv siffra + bokstav, t.ex.", es: "Escribe número + letra, p. ej." },
+    writePair: { en: "Write the two letters.", sv: "Skriv de två bokstäverna.", es: "Escribe las dos letras." },
     types: {
       order: { en: "Put in order", sv: "Sortera", es: "Ordena" },
       group: { en: "Sort into groups", sv: "Dela in i grupper", es: "Agrupa" },
       odd: { en: "Odd one out", sv: "Udda ut", es: "El intruso" },
       estimate: { en: "Closest wins", sv: "Närmast vinner", es: "Gana el más cercano" },
+      timeline: { en: "Timeline", sv: "Tidslinje", es: "Línea del tiempo" },
+      duel: { en: "Head to head", sv: "Duell", es: "Cara a cara" },
+      match: { en: "Match up", sv: "Para ihop", es: "Relaciona" },
+      pair: { en: "Find the pair", sv: "Hitta paret", es: "Encuentra la pareja" },
     },
   };
 
@@ -49,6 +58,7 @@
     used: [],
     cats: Object.keys(CATEGORIES),
     current: null, // { id, revealed, marks: {playerId: 0|0.5|1} }
+    paused: false, // true while the menu is open on top of a question
     count: 0,
   };
   let S = load();
@@ -56,12 +66,16 @@
 
   function load() {
     try {
-      return { ...defaults, ...JSON.parse(localStorage.getItem(STORE) || "{}") };
+      const s = { ...defaults, ...JSON.parse(localStorage.getItem(STORE) || "{}") };
+      if (s.current && !QUESTIONS.some((q) => q.id === s.current.id)) s.current = null;
+      return s;
     } catch {
       return { ...defaults };
     }
   }
-  function save() { localStorage.setItem(STORE, JSON.stringify(S)); }
+  function save() {
+    try { localStorage.setItem(STORE, JSON.stringify(S)); } catch { /* private mode: play without saving */ }
+  }
 
   // ---------- helpers ----------
   const t = (x) => (x == null ? "" : typeof x === "string" ? x : x[S.lang] ?? x.en);
@@ -69,8 +83,9 @@
   const L = (i) => String.fromCharCode(65 + i);
   const byId = (id) => QUESTIONS.find((q) => q.id === id);
   const uid = () => Math.random().toString(36).slice(2, 9);
+  const fmt = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".0", ""));
 
-  // Deterministic shuffle so a question shows the same letters after a reload.
+  // Deterministic randomness per question, so letters stay the same after a reload.
   function seeded(seedStr) {
     let h = 2166136261;
     for (const c of seedStr) h = Math.imul(h ^ c.charCodeAt(0), 16777619);
@@ -81,37 +96,64 @@
       return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
     };
   }
-  function displayItems(q) {
-    const rnd = seeded(q.id);
-    const arr = q.items.map((it, i) => ({ ...it, _i: i }));
-    for (let i = arr.length - 1; i > 0; i--) {
+  function shuffle(arr, rnd) {
+    const a = [...arr];
+    for (let i = a.length - 1; i > 0; i--) {
       const j = Math.floor(rnd() * (i + 1));
-      [arr[i], arr[j]] = [arr[j], arr[i]];
+      [a[i], a[j]] = [a[j], a[i]];
     }
-    // An order question must never be shown already sorted.
-    if (q.type === "order") {
-      const sorted = arr.every((it, i) => i === 0 || cmp(q, arr[i - 1], it) <= 0);
-      if (sorted) arr.push(arr.shift());
-    }
-    return arr.map((it, i) => ({ ...it, letter: L(i) }));
+    return a;
   }
   const cmp = (q, a, b) => (q.desc ? b.value - a.value : a.value - b.value);
 
+  // Builds what a question shows: letters, numbers and slots, stable per question.
+  function layout(q) {
+    const rnd = seeded(q.id);
+    if (q.type === "timeline") {
+      const anchors = [...q.anchors].sort((a, b) => a.value - b.value);
+      const slot = (v) => L(anchors.filter((a) => a.value < v).length);
+      const items = shuffle(q.items, rnd).map((it, i) => ({ ...it, letter: String(i + 1), slot: slot(it.value) }));
+      return { anchors, items };
+    }
+    if (q.type === "duel") {
+      const duels = q.pairs.map((p, i) => {
+        const [a, b] = rnd() < 0.5 ? [p[0], p[1]] : [p[1], p[0]];
+        const better = q.lower ? (a.value < b.value ? "A" : "B") : a.value > b.value ? "A" : "B";
+        return { n: i + 1, a: { ...a, letter: "A" }, b: { ...b, letter: "B" }, win: better };
+      });
+      return { duels };
+    }
+    if (q.type === "match") {
+      const left = shuffle(q.pairs, rnd).map((p, i) => ({ ...p.left, letter: String(i + 1), right: p.right }));
+      const right = shuffle(q.pairs.map((p) => p.right), rnd).map((r, i) => ({ ...r, letter: L(i) }));
+      for (const l of left) l.answer = right.find((r) => r === l.right || r.label === l.right.label).letter;
+      return { left, right };
+    }
+    let items = shuffle(q.items || [], rnd);
+    // An order question must never be shown already sorted.
+    if (q.type === "order" && items.every((it, i) => i === 0 || cmp(q, items[i - 1], it) <= 0)) items.push(items.shift());
+    return { items: items.map((it, i) => ({ ...it, letter: L(i) })) };
+  }
+
   // ---------- images (Wikipedia thumbnails, cached) ----------
   const IMG_KEY = "xmasTrivia.img";
-  const imgCache = JSON.parse(localStorage.getItem(IMG_KEY) || "{}");
+  let imgCache = {};
+  try { imgCache = JSON.parse(localStorage.getItem(IMG_KEY) || "{}"); } catch { /* ignore */ }
+  const pending = {};
   function hydrateImages() {
     document.querySelectorAll("[data-wiki]").forEach(async (el) => {
       const title = el.dataset.wiki;
-      if (imgCache[title] !== undefined) return setImg(el, imgCache[title]);
-      try {
-        const r = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`);
-        const j = await r.json();
-        imgCache[title] = j.thumbnail?.source || null;
-      } catch {
-        imgCache[title] = null;
+      if (imgCache[title] === undefined) {
+        pending[title] ??= fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`)
+          .then((r) => (r.ok ? r.json() : {}))
+          .then((j) => j.thumbnail?.source || null)
+          .catch(() => undefined); // offline: try again next time
+        const url = await pending[title];
+        if (url !== undefined) {
+          imgCache[title] = url;
+          try { localStorage.setItem(IMG_KEY, JSON.stringify(imgCache)); } catch { /* ignore */ }
+        }
       }
-      localStorage.setItem(IMG_KEY, JSON.stringify(imgCache));
       setImg(el, imgCache[title]);
     });
   }
@@ -119,16 +161,30 @@
     if (url) {
       el.style.backgroundImage = `url("${url}")`;
       el.textContent = "";
-    } else if (!el.textContent) {
+    } else if (!el.textContent.trim()) {
       el.classList.add("noimg");
     }
   }
+
+  // ---------- keep the screen awake while playing ----------
+  let wakeLock = null;
+  async function keepAwake() {
+    try {
+      if ("wakeLock" in navigator && !wakeLock && document.visibilityState === "visible") {
+        wakeLock = await navigator.wakeLock.request("screen");
+        wakeLock.addEventListener("release", () => (wakeLock = null));
+      }
+    } catch { /* not supported or refused */ }
+  }
+  document.addEventListener("visibilitychange", () => S.current && keepAwake());
 
   // ---------- picking ----------
   function pool() {
     return QUESTIONS.filter((q) => S.cats.includes(q.cat) && !S.used.includes(q.id));
   }
   function nextQuestion() {
+    keepAwake();
+    S.paused = false;
     const p = pool();
     if (!p.length) {
       S.current = null;
@@ -136,10 +192,10 @@
       alert(t(UI.noneLeft));
       return render();
     }
-    // Avoid two in a row from the same category when possible.
-    const last = S.lastCat;
-    const fresh = p.filter((q) => q.cat !== last);
-    const from = fresh.length ? fresh : p;
+    // Avoid repeating the last category or question type when possible.
+    let from = p.filter((q) => q.cat !== S.lastCat && q.type !== S.lastType);
+    if (!from.length) from = p.filter((q) => q.cat !== S.lastCat);
+    if (!from.length) from = p;
     const q = from[Math.floor(Math.random() * from.length)];
     S.current = { id: q.id, revealed: false, marks: {} };
     S.count += 1;
@@ -154,6 +210,7 @@
     }
     if (!S.used.includes(q.id)) S.used.push(q.id);
     S.lastCat = q.cat;
+    S.lastType = q.type;
     nextQuestion();
   }
 
@@ -168,7 +225,7 @@
 
   function render() {
     document.documentElement.lang = S.lang;
-    const q = S.current && byId(S.current.id);
+    const q = S.current && !S.paused && byId(S.current.id);
     app.innerHTML = (q ? questionView(q) : homeView()) + (showBoard ? boardView() : "");
     hydrateImages();
   }
@@ -177,6 +234,9 @@
     const left = pool().length;
     const counts = {};
     for (const q of QUESTIONS) if (!S.used.includes(q.id)) counts[q.cat] = (counts[q.cat] || 0) + 1;
+    const main = S.current
+      ? `<button class="btn" data-act="resume">▶ ${t(UI.resume)}</button>`
+      : `<button class="btn" data-act="start" ${left ? "" : "disabled"}>${t(UI.start)} · ${left} ${t(UI.left)}</button>`;
     return `
       <div class="topbar"><div class="spacer"></div>${langSwitch()}</div>
       <div class="hero"><h1>🎄 Christmas Trivia 🌮</h1><p>${t(UI.subtitle)}</p></div>
@@ -184,10 +244,10 @@
       <div class="panel">
         <h2>${t(UI.players)}</h2>
         <div class="players">
-          ${S.players.map((p) => `<span class="player-tag">${esc(p.name)} · ${fmt(p.score)}<button class="x" data-act="delPlayer" data-v="${p.id}">×</button></span>`).join("")}
+          ${S.players.map((p) => `<span class="player-tag">${esc(p.name)} · ${fmt(p.score)}<button class="x" data-act="delPlayer" data-v="${p.id}" aria-label="remove">×</button></span>`).join("")}
         </div>
-        <form class="add-row" data-act="addPlayer">
-          <input name="name" placeholder="${t(UI.addPlayer)}" autocomplete="off">
+        <form class="add-row">
+          <input name="name" placeholder="${t(UI.addPlayer)}" autocomplete="off" autocapitalize="words" enterkeyhint="done">
           <button class="chip" type="submit">${t(UI.add)}</button>
         </form>
       </div>
@@ -199,7 +259,7 @@
         </div>
       </div>
 
-      <button class="btn" data-act="start" ${left ? "" : "disabled"}>${t(UI.start)} · ${left} ${t(UI.left)}</button>
+      ${main}
       <div class="row" style="margin-top:10px">
         <button class="btn secondary" data-act="board">🏆 ${t(UI.scores)}</button>
       </div>
@@ -209,41 +269,80 @@
       </div>`;
   }
 
-  function itemCard(it, extra = "", showVal = false) {
+  function itemCard(it, extra = "", showVal = false, letter = it.letter) {
     const img = it.wiki
       ? `<div class="img" data-wiki="${esc(it.wiki)}">${it.emoji || ""}</div>`
       : it.emoji
         ? `<div class="img">${it.emoji}</div>`
         : `<div class="img noimg"></div>`;
     return `<div class="item ${extra}">${img}
-      <div class="body"><div class="letter">${it.letter}</div>
-        <div><div class="label">${esc(t(it.label))}</div>${it.sub ? `<div class="sub">${esc(t(it.sub))}</div>` : ""}</div>
+      <div class="body">${letter != null ? `<div class="letter">${letter}</div>` : ""}
+        <div class="txt"><div class="label">${esc(t(it.label))}</div>${it.sub ? `<div class="sub">${esc(t(it.sub))}</div>` : ""}</div>
         ${showVal && it.show != null ? `<div class="val">${esc(t(it.show))}</div>` : ""}
       </div></div>`;
   }
 
-  function instruction(q, items) {
-    if (q.type === "order") {
-      const ex = items.slice(0, 3).map((i) => i.letter).reverse().join(" ");
-      return `${t(UI.writeAs)} <b>${ex} …</b>`;
+  function instruction(q, d) {
+    switch (q.type) {
+      case "order": return `${t(UI.writeAs)} <b>${d.items.slice(0, 3).map((i) => i.letter).reverse().join(" ")} …</b>`;
+      case "group": return t(UI.writeGroups) + " " + q.groups.map((g) => `<b>${esc(t(g.label))}</b>`).join(" / ");
+      case "odd": return t(UI.writeOdd);
+      case "estimate": return t(UI.writeEstimate);
+      case "timeline": return `${t(UI.writeTimeline)} <b>1C 2A</b>`;
+      case "duel": return `${t(UI.writePairs)} <b>1A 2B 3B</b>`;
+      case "match": return `${t(UI.writeMatch)} <b>1C 2A …</b>`;
+      case "pair": return t(UI.writePair);
+      default: return "";
     }
-    if (q.type === "group") return t(UI.writeGroups) + " " + q.groups.map((g) => `<b>${esc(t(g.label))}</b>`).join(" / ");
-    if (q.type === "odd") return t(UI.writeOdd);
-    if (q.type === "estimate") return t(UI.writeEstimate);
-    return "";
+  }
+
+  // The board shown before the answer.
+  function questionBody(q, d) {
+    switch (q.type) {
+      case "timeline": return timelineBlock(d, false);
+      case "duel": return duelBlock(d, false);
+      case "match": return `<div class="match">
+          <div class="order-list">${d.left.map((it) => itemCard(it, "compact")).join("")}</div>
+          <div class="order-list">${d.right.map((it) => itemCard(it, "compact")).join("")}</div></div>`;
+      case "estimate": return q.wiki || q.emoji ? `<div class="items one">${itemCard({ label: "", wiki: q.wiki, emoji: q.emoji }, "pic", false, null)}</div>` : "";
+      default: return `<div class="items">${d.items.map((it) => itemCard(it)).join("")}</div>`;
+    }
+  }
+
+  function timelineBlock(d, revealed) {
+    const slot = (letter) => {
+      const placed = revealed ? d.items.filter((i) => i.slot === letter).sort((a, b) => a.value - b.value) : [];
+      return `<div class="slot ${placed.length ? "filled" : ""}"><span class="slot-letter">${letter}</span>
+        ${placed.map((it) => itemCard(it, "odd compact", true)).join("")}</div>`;
+    };
+    let html = "";
+    d.anchors.forEach((a, i) => (html += slot(L(i)) + itemCard(a, "anchor compact", true, null)));
+    html += slot(L(d.anchors.length));
+    return `${revealed ? "" : `<div class="items mystery">${d.items.map((it) => itemCard(it)).join("")}</div>`}
+      <div class="timeline">${html}</div>`;
+  }
+
+  function duelBlock(d, revealed) {
+    return `<div class="duels">${d.duels
+      .map((p) => {
+        const cls = (l) => (revealed ? (p.win === l ? "odd" : "dim") : "");
+        return `<div class="duel"><div class="duel-n">${p.n}</div>
+          ${itemCard(p.a, "compact " + cls("A"), revealed)}<div class="vs">${t(UI.vs)}</div>${itemCard(p.b, "compact " + cls("B"), revealed)}</div>`;
+      })
+      .join("")}</div>`;
   }
 
   function questionView(q) {
-    const items = q.items ? displayItems(q) : [];
+    const d = layout(q);
     const cat = CATEGORIES[q.cat];
     const rev = S.current.revealed;
     const pts = q.points || 1;
     return `
       <div class="topbar">
-        <button class="chip" data-act="home">☰ ${t(UI.home)}</button>
+        <button class="chip" data-act="home">☰ <span class="hide-xs">${t(UI.home)}</span></button>
         <span class="chip">${t(UI.question)} ${S.count}</span>
         <div class="spacer"></div>
-        <button class="chip" data-act="board">🏆</button>
+        <button class="chip" data-act="board" aria-label="${t(UI.scores)}">🏆</button>
         ${langSwitch()}
       </div>
       <div class="qhead">
@@ -253,38 +352,48 @@
           <span class="badge pts">${pts} ${t(pts === 1 ? UI.pt : UI.pts)}</span>
         </div>
         <h1 class="prompt">${esc(t(q.prompt))}</h1>
-        <div class="instr">${instruction(q, items)}</div>
+        <div class="instr">${instruction(q, d)}</div>
       </div>
-      ${rev ? "" : items.length ? `<div class="items">${items.map((it) => itemCard(it)).join("")}</div>` : ""}
-      ${rev ? answerView(q, items) + scoringView(q) : `<button class="btn gold reveal-btn" data-act="reveal">👀 ${t(UI.reveal)}</button>`}
+      ${rev ? answerView(q, d) + scoringView() : questionBody(q, d) + `<button class="btn gold reveal-btn" data-act="reveal">👀 ${t(UI.reveal)}</button>`}
     `;
   }
 
-  function answerView(q, items) {
-    let body = "";
+  function answerView(q, d) {
+    let key = "", body = "";
     if (q.type === "order") {
-      const sorted = [...items].sort((a, b) => cmp(q, a, b));
-      body = `<div class="key">${sorted.map((i) => i.letter).join(" → ")}</div>
-        <div class="order-list">${sorted.map((it) => itemCard(it, "", true)).join("")}</div>`;
+      const sorted = [...d.items].sort((a, b) => cmp(q, a, b));
+      key = sorted.map((i) => i.letter).join(" → ");
+      body = `<div class="order-list">${sorted.map((it) => itemCard(it, "", true)).join("")}</div>`;
     } else if (q.type === "group") {
       body = `<div class="groups">${q.groups
         .map((g) => {
-          const members = items.filter((i) => i.group === g.key);
-          return `<div class="group"><h4>${esc(t(g.label))} <span style="opacity:.6">${members.map((m) => m.letter).join(" ")}</span></h4>
+          const members = d.items.filter((i) => i.group === g.key);
+          return `<div class="group"><h4>${esc(t(g.label))} <span class="dimtxt">${members.map((m) => m.letter).join(" ")}</span></h4>
             <div class="order-list">${members.map((it) => itemCard(it, "", true)).join("")}</div></div>`;
         })
         .join("")}</div>`;
-    } else if (q.type === "odd") {
-      const odd = items.find((i) => i.odd);
-      body = `<div class="key">${odd.letter} · ${esc(t(odd.label))}</div>
-        <div class="items">${items.map((it) => itemCard(it, it.odd ? "odd" : "dim", true)).join("")}</div>`;
+    } else if (q.type === "odd" || q.type === "pair") {
+      const hits = d.items.filter((i) => (q.type === "odd" ? i.odd : i.pair));
+      key = hits.map((h) => `${h.letter} · ${esc(t(h.label))}`).join(" + ");
+      body = `<div class="items">${d.items.map((it) => itemCard(it, hits.includes(it) ? "odd" : "dim", true)).join("")}</div>`;
     } else if (q.type === "estimate") {
-      body = `<div class="big">${esc(t(q.answer))}</div>`;
+      key = `<span class="big">${esc(t(q.answer))}</span>`;
+    } else if (q.type === "timeline") {
+      key = [...d.items].sort((a, b) => a.letter - b.letter).map((i) => `${i.letter}${i.slot}`).join(" · ");
+      body = timelineBlock(d, true);
+    } else if (q.type === "duel") {
+      key = d.duels.map((p) => `${p.n}${p.win}`).join(" · ");
+      body = duelBlock(d, true);
+    } else if (q.type === "match") {
+      key = d.left.map((l) => `${l.letter}${l.answer}`).join(" · ");
+      body = `<div class="order-list">${d.left
+        .map((l) => `<div class="match-row">${itemCard(l, "compact")}<div class="vs">→</div>${itemCard(d.right.find((r) => r.letter === l.answer), "compact odd", true)}</div>`)
+        .join("")}</div>`;
     }
-    return `<div class="answer"><h3>${t(UI.answer)}</h3>${body}${q.note ? `<div class="note">${esc(t(q.note))}</div>` : ""}</div>`;
+    return `<div class="answer"><h3>${t(UI.answer)}</h3>${key ? `<div class="key">${key}</div>` : ""}${body}${q.note ? `<div class="note">${esc(t(q.note))}</div>` : ""}</div>`;
   }
 
-  function scoringView(q) {
+  function scoringView() {
     if (!S.players.length) {
       return `<div class="row"><button class="btn" data-act="next">${t(UI.next)}</button></div>`;
     }
@@ -313,20 +422,20 @@
     </div></div>`;
   }
 
-  const fmt = (n) => (Number.isInteger(n) ? String(n) : n.toFixed(1).replace(".0", ""));
-
   // ---------- events ----------
   app.addEventListener("click", (e) => {
     const el = e.target.closest("[data-act]");
     if (!el) return;
     if (el.dataset.act === "closeBoard" && e.target.closest("[data-stop]") && !e.target.closest("button")) return;
     const v = el.dataset.v;
+    let top = false;
     switch (el.dataset.act) {
       case "lang": S.lang = v; break;
       case "delPlayer": S.players = S.players.filter((p) => p.id !== v); break;
       case "cat": S.cats = S.cats.includes(v) ? S.cats.filter((c) => c !== v) : [...S.cats, v]; break;
       case "start": return nextQuestion();
-      case "home": S.current = null; break; // the question stays unplayed
+      case "resume": S.paused = false; keepAwake(); top = true; break;
+      case "home": S.paused = true; top = true; break;
       case "reveal": S.current.revealed = true; break;
       case "mark": S.current.marks[el.dataset.p] = Number(v); break;
       case "next": return finishQuestion(true);
@@ -344,6 +453,12 @@
     }
     save();
     render();
+    if (top) window.scrollTo(0, 0);
+    if (el.dataset.act === "reveal") {
+      const a = app.querySelector(".answer");
+      const bar = app.querySelector(".topbar").offsetHeight;
+      if (a) window.scrollTo({ top: a.getBoundingClientRect().top + window.scrollY - bar - 8, behavior: "smooth" });
+    }
   });
 
   app.addEventListener("submit", (e) => {

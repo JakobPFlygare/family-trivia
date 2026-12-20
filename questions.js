@@ -8,6 +8,14 @@
  *   group    – `groups: [{ key, label }]`; each item has `group: key`.
  *   odd      – exactly one item has `odd: true`; `note` explains.
  *   estimate – `answer` is the text shown; players write a number, closest wins.
+ *   timeline – `anchors` (dated events shown in order, with `value`/`show`)
+ *              and `items` (numbered mystery events with `value`/`show`).
+ *              Players write the gap letter for each mystery event.
+ *   duel     – `pairs: [[a, b], …]`, each side has `value`/`show`; the higher
+ *              value wins (`lower: true` flips it).
+ *   match    – `pairs: [{ left, right }]`; left is numbered, right is lettered
+ *              and shuffled.
+ *   pair     – like odd, but exactly two items have `pair: true`.
  *
  * Optional on items: `wiki` (English Wikipedia page title → photo), `emoji`
  * (fallback picture), `sub` (small subtitle). Optional on questions: `points`
@@ -440,6 +448,280 @@ window.QUESTIONS = [
       en: "41 wins from 161 starts, and 65 pole positions.",
       sv: "41 segrar på 161 starter, och 65 pole positions.",
       es: "41 victorias en 161 carreras, y 65 poles.",
+    },
+  },
+
+  // ───────────────────────── TIMELINE ─────────────────────────
+  {
+    id: "tl-world",
+    cat: "history",
+    type: "timeline",
+    points: 2,
+    prompt: { en: "Where do the numbered events fit on the timeline?", sv: "Var passar de numrerade händelserna in på tidslinjen?", es: "¿Dónde encajan los eventos numerados en la línea del tiempo?" },
+    anchors: [
+      { label: { en: "Columbus reaches the Americas", sv: "Columbus når Amerika", es: "Colón llega a América" }, value: 1492, show: "1492", wiki: "Voyages_of_Christopher_Columbus" },
+      { label: { en: "US Declaration of Independence", sv: "USA:s självständighetsförklaring", es: "Independencia de EE. UU." }, value: 1776, show: "1776", wiki: "United_States_Declaration_of_Independence" },
+      { label: { en: "Moon landing", sv: "Månlandningen", es: "Llegada a la Luna" }, value: 1969, show: "1969", wiki: "Apollo_11" },
+    ],
+    items: [
+      { label: { en: "The Mexican Revolution begins", sv: "Mexikanska revolutionen börjar", es: "Empieza la Revolución mexicana" }, value: 1910, show: "1910", wiki: "Mexican_Revolution" },
+      { label: { en: "Gutenberg's printing press", sv: "Gutenbergs tryckpress", es: "La imprenta de Gutenberg" }, value: 1450, show: "≈ 1450", wiki: "Printing_press" },
+      { label: { en: "Shakespeare writes Hamlet", sv: "Shakespeare skriver Hamlet", es: "Shakespeare escribe Hamlet" }, value: 1600, show: "≈ 1600", wiki: "Hamlet" },
+    ],
+  },
+  {
+    id: "tl-f1",
+    cat: "f1",
+    type: "timeline",
+    points: 2,
+    prompt: { en: "Where do the numbered events fit on the timeline?", sv: "Var passar de numrerade händelserna in på tidslinjen?", es: "¿Dónde encajan los eventos numerados en la línea del tiempo?" },
+    anchors: [
+      { label: { en: "First ever F1 championship race", sv: "Första F1-loppet i VM", es: "Primera carrera del Mundial de F1" }, value: 1950, show: "1950", emoji: "🏁" },
+      { label: { en: "Senna's first world title", sv: "Sennas första VM-titel", es: "Primer título de Senna" }, value: 1988, show: "1988", wiki: "Ayrton_Senna" },
+      { label: { en: "Hamilton's first world title", sv: "Hamiltons första VM-titel", es: "Primer título de Hamilton" }, value: 2008, show: "2008", wiki: "Lewis_Hamilton" },
+    ],
+    items: [
+      { label: { en: "First Mexican Grand Prix in F1", sv: "Första Mexikos Grand Prix i F1", es: "Primer Gran Premio de México en F1" }, value: 1963, show: "1963", wiki: "Mexican_Grand_Prix" },
+      { label: { en: "Checo Pérez's first F1 win", sv: "Checo Pérez första F1-seger", es: "Primera victoria de Checo Pérez" }, value: 2020, show: "2020", wiki: "Sergio_Pérez" },
+      { label: { en: "Schumacher's first world title", sv: "Schumachers första VM-titel", es: "Primer título de Schumacher" }, value: 1994, show: "1994", wiki: "Michael_Schumacher" },
+    ],
+  },
+  {
+    id: "tl-science",
+    cat: "science",
+    type: "timeline",
+    points: 2,
+    prompt: { en: "Where do the numbered discoveries fit on the timeline?", sv: "Var passar de numrerade upptäckterna in på tidslinjen?", es: "¿Dónde encajan los descubrimientos numerados en la línea del tiempo?" },
+    anchors: [
+      { label: { en: "Newton's laws of motion (Principia)", sv: "Newtons rörelselagar (Principia)", es: "Las leyes de Newton (Principia)" }, value: 1687, show: "1687", wiki: "Isaac_Newton" },
+      { label: { en: "Darwin's On the Origin of Species", sv: "Darwins Om arternas uppkomst", es: "El origen de las especies de Darwin" }, value: 1859, show: "1859", wiki: "On_the_Origin_of_Species" },
+      { label: { en: "Einstein's special relativity", sv: "Einsteins speciella relativitetsteori", es: "La relatividad especial de Einstein" }, value: 1905, show: "1905", wiki: "Albert_Einstein" },
+    ],
+    items: [
+      { label: { en: "Anders Celsius proposes his temperature scale", sv: "Anders Celsius föreslår sin temperaturskala", es: "Anders Celsius propone su escala de temperatura" }, value: 1742, show: "1742", wiki: "Anders_Celsius" },
+      { label: { en: "Penicillin is discovered", sv: "Penicillinet upptäcks", es: "Se descubre la penicilina" }, value: 1928, show: "1928", wiki: "Penicillin" },
+      { label: { en: "Galileo points a telescope at Jupiter's moons", sv: "Galileo ser Jupiters månar i teleskop", es: "Galileo observa las lunas de Júpiter con un telescopio" }, value: 1610, show: "1610", wiki: "Galileo_Galilei" },
+    ],
+  },
+  {
+    id: "tl-pop",
+    cat: "music",
+    type: "timeline",
+    points: 2,
+    prompt: { en: "Where do the numbered events fit on the timeline?", sv: "Var passar de numrerade händelserna in på tidslinjen?", es: "¿Dónde encajan los eventos numerados en la línea del tiempo?" },
+    anchors: [
+      { label: { en: "The first Star Wars film", sv: "Första Star Wars-filmen", es: "La primera película de Star Wars" }, value: 1977, show: "1977", wiki: "Star_Wars_(film)" },
+      { label: { en: "Titanic (the film)", sv: "Titanic (filmen)", es: "Titanic (la película)" }, value: 1997, show: "1997", wiki: "Titanic_(1997_film)" },
+      { label: { en: "The first iPhone", sv: "Första iPhonen", es: "El primer iPhone" }, value: 2007, show: "2007", wiki: "IPhone_(1st_generation)" },
+    ],
+    items: [
+      { label: { en: "ABBA win Eurovision with Waterloo", sv: "ABBA vinner Eurovision med Waterloo", es: "ABBA gana Eurovisión con Waterloo" }, value: 1974, show: "1974", wiki: "Waterloo_(ABBA_song)" },
+      { label: { en: "Pixar's Coco", sv: "Pixars Coco", es: "Coco de Pixar" }, value: 2017, show: "2017", wiki: "Coco_(2017_film)" },
+      { label: { en: "Michael Jackson's Thriller album", sv: "Michael Jacksons album Thriller", es: "El álbum Thriller de Michael Jackson" }, value: 1982, show: "1982", wiki: "Thriller_(album)" },
+    ],
+  },
+
+  // ───────────────────────── HEAD TO HEAD ─────────────────────────
+  {
+    id: "duel-area",
+    cat: "geo",
+    type: "duel",
+    prompt: { en: "Which is bigger (area)?", sv: "Vilken är störst (yta)?", es: "¿Cuál es más grande (superficie)?" },
+    pairs: [
+      [{ label: { en: "Sweden", sv: "Sverige", es: "Suecia" }, value: 450, show: "450 000 km²", emoji: "🇸🇪" }, { label: "California", value: 424, show: "424 000 km²", emoji: "🐻" }],
+      [{ label: { en: "Mexico", sv: "Mexiko", es: "México" }, value: 1964, show: "1 964 000 km²", emoji: "🇲🇽" }, { label: { en: "Greenland", sv: "Grönland", es: "Groenlandia" }, value: 2166, show: "2 166 000 km²", wiki: "Greenland" }],
+      [{ label: "Texas", value: 696, show: "696 000 km²", emoji: "🤠" }, { label: { en: "Spain", sv: "Spanien", es: "España" }, value: 506, show: "506 000 km²", emoji: "🇪🇸" }],
+      [{ label: { en: "Lake Vänern", sv: "Vänern", es: "Lago Vänern" }, value: 5650, show: "5 650 km²", wiki: "Vänern" }, { label: { en: "Lake Chapala", sv: "Chapalasjön", es: "Lago de Chapala" }, value: 1100, show: "≈ 1 100 km²", wiki: "Lake_Chapala" }],
+    ],
+    note: {
+      en: "Score tip: full points for all four, half for three.",
+      sv: "Poängtips: full pott för alla fyra, halv för tre.",
+      es: "Puntuación: completos con los cuatro, medio con tres.",
+    },
+  },
+  {
+    id: "duel-pop",
+    cat: "geo",
+    type: "duel",
+    prompt: { en: "Which has more people?", sv: "Vilken har flest invånare?", es: "¿Cuál tiene más habitantes?" },
+    pairs: [
+      [{ label: { en: "Sweden", sv: "Sverige", es: "Suecia" }, value: 10.6, show: "≈ 10.6 M", emoji: "🇸🇪" }, { label: { en: "Mexico City (the city itself)", sv: "Mexico City (själva staden)", es: "Ciudad de México (la ciudad)" }, value: 9.2, show: "≈ 9.2 M", wiki: "Mexico_City" }],
+      [{ label: { en: "Norway", sv: "Norge", es: "Noruega" }, value: 5.6, show: "≈ 5.6 M", emoji: "🇳🇴" }, { label: { en: "Jalisco (Mexican state)", sv: "Jalisco (mexikansk delstat)", es: "Jalisco" }, value: 8.3, show: "≈ 8.3 M", wiki: "Jalisco" }],
+      [{ label: { en: "Canada", sv: "Kanada", es: "Canadá" }, value: 41, show: "≈ 41 M", emoji: "🇨🇦" }, { label: "California", value: 39, show: "≈ 39 M", emoji: "🐻" }],
+    ],
+  },
+  {
+    id: "duel-hot",
+    cat: "science",
+    type: "duel",
+    prompt: { en: "Which is hotter?", sv: "Vilken är varmast?", es: "¿Cuál está más caliente?" },
+    pairs: [
+      [{ label: { en: "Surface of the Sun", sv: "Solens yta", es: "La superficie del Sol" }, value: 5500, show: "≈ 5 500 °C", wiki: "Sun" }, { label: { en: "A lightning bolt", sv: "En blixt", es: "Un rayo" }, value: 30000, show: "≈ 30 000 °C", wiki: "Lightning" }],
+      [{ label: { en: "Surface of Venus", sv: "Venus yta", es: "La superficie de Venus" }, value: 465, show: "≈ 465 °C", wiki: "Venus" }, { label: { en: "Mercury at midday", sv: "Merkurius mitt på dagen", es: "Mercurio a mediodía" }, value: 430, show: "≈ 430 °C", wiki: "Mercury_(planet)" }],
+      [{ label: { en: "Boiling water on top of Everest", sv: "Kokande vatten på Mount Everests topp", es: "Agua hirviendo en la cima del Everest" }, value: 70, show: "≈ 70 °C", wiki: "Mount_Everest" }, { label: { en: "Air in a typical sauna", sv: "Luften i en vanlig bastu", es: "El aire de un sauna típico" }, value: 85, show: "80–90 °C", wiki: "Sauna" }],
+    ],
+    note: {
+      en: "Venus is hotter than Mercury despite being farther from the Sun – its thick CO₂ atmosphere traps the heat.",
+      sv: "Venus är varmare än Merkurius trots att den ligger längre från solen – den tjocka koldioxidatmosfären stänger inne värmen.",
+      es: "Venus es más caliente que Mercurio aunque está más lejos del Sol: su densa atmósfera de CO₂ atrapa el calor.",
+    },
+  },
+  {
+    id: "duel-boxoffice",
+    cat: "screen",
+    type: "duel",
+    prompt: { en: "Which made more money at the box office (worldwide)?", sv: "Vilken drog in mest på bio (globalt)?", es: "¿Cuál recaudó más en taquilla (en todo el mundo)?" },
+    pairs: [
+      [{ label: "Titanic", value: 2264, show: "$2.26 bn", wiki: "Titanic_(1997_film)" }, { label: "Avengers: Endgame", value: 2799, show: "$2.80 bn", wiki: "Avengers:_Endgame" }],
+      [{ label: "Coco", value: 814, show: "$814 M", wiki: "Coco_(2017_film)" }, { label: "Frozen", value: 1280, show: "$1.28 bn", wiki: "Frozen_(2013_film)" }],
+      [{ label: "Jurassic Park", value: 1058, show: "$1.06 bn", wiki: "Jurassic_Park_(film)" }, { label: { en: "The Lion King (1994)", sv: "Lejonkungen (1994)", es: "El rey león (1994)" }, value: 968, show: "$968 M", wiki: "The_Lion_King" }],
+      [{ label: "Mamma Mia!", value: 611, show: "$611 M", wiki: "Mamma_Mia!_(film)" }, { label: { en: "The Shape of Water", sv: "The Shape of Water", es: "La forma del agua" }, value: 195, show: "$195 M", wiki: "The_Shape_of_Water" }],
+    ],
+  },
+  {
+    id: "duel-titles",
+    cat: "f1",
+    type: "duel",
+    prompt: { en: "Who won more F1 world titles?", sv: "Vem vann flest VM-titlar i F1?", es: "¿Quién ganó más títulos mundiales de F1?" },
+    pairs: [
+      [{ label: "Niki Lauda", value: 3, show: "3", wiki: "Niki_Lauda" }, { label: "Juan Manuel Fangio", value: 5, show: "5", wiki: "Juan_Manuel_Fangio" }],
+      [{ label: "Fernando Alonso", value: 2, show: "2", wiki: "Fernando_Alonso" }, { label: "Ayrton Senna", value: 3, show: "3", wiki: "Ayrton_Senna" }],
+      [{ label: "Jackie Stewart", value: 3, show: "3", wiki: "Jackie_Stewart" }, { label: "Jim Clark", value: 2, show: "2", wiki: "Jim_Clark" }],
+    ],
+  },
+
+  // ───────────────────────── MATCH UP ─────────────────────────
+  {
+    id: "match-nicknames",
+    cat: "f1",
+    type: "match",
+    points: 2,
+    prompt: { en: "Match the driver to the nickname", sv: "Para ihop föraren med smeknamnet", es: "Relaciona al piloto con su apodo" },
+    pairs: [
+      { left: { label: "Fernando Alonso", wiki: "Fernando_Alonso" }, right: { label: "El Nano" } },
+      { left: { label: "Sergio Pérez", wiki: "Sergio_Pérez" }, right: { label: "Checo" } },
+      { left: { label: "Kimi Räikkönen", wiki: "Kimi_Räikkönen" }, right: { label: "The Iceman" } },
+      { left: { label: "Alain Prost", wiki: "Alain_Prost" }, right: { label: "The Professor" } },
+      { left: { label: "Nigel Mansell", wiki: "Nigel_Mansell" }, right: { label: "Il Leone" } },
+    ],
+  },
+  {
+    id: "match-artists",
+    cat: "music",
+    type: "match",
+    points: 2,
+    prompt: { en: "Match the artist to the country they were born (or formed) in", sv: "Para ihop artisten med landet där de föddes (eller bildades)", es: "Relaciona al artista con el país donde nació (o se formó)" },
+    pairs: [
+      { left: { label: "ABBA", wiki: "ABBA" }, right: { label: { en: "Sweden", sv: "Sverige", es: "Suecia" }, emoji: "🇸🇪" } },
+      { left: { label: "Shakira", wiki: "Shakira" }, right: { label: "Colombia", emoji: "🇨🇴" } },
+      { left: { label: "Luis Miguel", wiki: "Luis_Miguel" }, right: { label: "Puerto Rico", emoji: "🇵🇷" } },
+      { left: { label: "Bob Marley", wiki: "Bob_Marley" }, right: { label: { en: "Jamaica", sv: "Jamaica", es: "Jamaica" }, emoji: "🇯🇲" } },
+      { left: { label: "Björk", wiki: "Björk" }, right: { label: { en: "Iceland", sv: "Island", es: "Islandia" }, emoji: "🇮🇸" } },
+    ],
+    note: {
+      en: "Luis Miguel, \"El Sol de México\", was born in San Juan, Puerto Rico.",
+      sv: "Luis Miguel, \"El Sol de México\", föddes i San Juan i Puerto Rico.",
+      es: "Luis Miguel, \"El Sol de México\", nació en San Juan, Puerto Rico.",
+    },
+  },
+  {
+    id: "match-units",
+    cat: "science",
+    type: "match",
+    prompt: { en: "Match the unit to what it measures", sv: "Para ihop enheten med vad den mäter", es: "Relaciona la unidad con lo que mide" },
+    pairs: [
+      { left: { label: { en: "newton", sv: "newton", es: "newton" } }, right: { label: { en: "Force", sv: "Kraft", es: "Fuerza" } } },
+      { left: { label: { en: "watt", sv: "watt", es: "vatio" } }, right: { label: { en: "Power", sv: "Effekt", es: "Potencia" } } },
+      { left: { label: { en: "ångström", sv: "ångström", es: "ångström" } }, right: { label: { en: "Length", sv: "Längd", es: "Longitud" } } },
+      { left: { label: { en: "hertz", sv: "hertz", es: "hercio" } }, right: { label: { en: "Frequency", sv: "Frekvens", es: "Frecuencia" } } },
+      { left: { label: { en: "pascal", sv: "pascal", es: "pascal" } }, right: { label: { en: "Pressure", sv: "Tryck", es: "Presión" } } },
+    ],
+    note: {
+      en: "The ångström (0.1 nanometres) is named after the Swedish physicist Anders Ångström.",
+      sv: "Ångström (0,1 nanometer) är uppkallad efter den svenske fysikern Anders Ångström.",
+      es: "El ångström (0,1 nanómetros) lleva el nombre del físico sueco Anders Ångström.",
+    },
+  },
+  {
+    id: "match-tvcities",
+    cat: "screen",
+    type: "match",
+    prompt: { en: "Match the TV show to the city it's set in", sv: "Para ihop tv-serien med staden den utspelar sig i", es: "Relaciona la serie con la ciudad donde ocurre" },
+    pairs: [
+      { left: { label: "Breaking Bad", wiki: "Breaking_Bad" }, right: { label: "Albuquerque" } },
+      { left: { label: "The Wire", wiki: "The_Wire" }, right: { label: "Baltimore" } },
+      { left: { label: "Grey's Anatomy", wiki: "Grey's_Anatomy" }, right: { label: "Seattle" } },
+      { left: { label: "Cheers", wiki: "Cheers" }, right: { label: "Boston" } },
+      { left: { label: "Friends", wiki: "Friends" }, right: { label: { en: "New York", sv: "New York", es: "Nueva York" } } },
+    ],
+  },
+
+  // ───────────────────────── FIND THE PAIR ─────────────────────────
+  {
+    id: "pair-1986",
+    cat: "history",
+    type: "pair",
+    prompt: { en: "Which two happened in the same year?", sv: "Vilka två hände samma år?", es: "¿Cuáles dos ocurrieron el mismo año?" },
+    items: [
+      { label: { en: "Olof Palme is assassinated", sv: "Olof Palme mördas", es: "Asesinan a Olof Palme" }, pair: true, show: "1986", wiki: "Assassination_of_Olof_Palme" },
+      { label: { en: "Mexico hosts the World Cup (Maradona's \"Hand of God\")", sv: "Mexiko arrangerar fotbolls-VM (Maradonas \"Guds hand\")", es: "México organiza el Mundial (la \"mano de Dios\")" }, pair: true, show: "1986", wiki: "1986_FIFA_World_Cup" },
+      { label: { en: "The Berlin Wall falls", sv: "Berlinmuren faller", es: "Cae el Muro de Berlín" }, show: "1989", wiki: "Fall_of_the_Berlin_Wall" },
+      { label: { en: "The great Mexico City earthquake", sv: "Den stora jordbävningen i Mexico City", es: "El gran sismo de la Ciudad de México" }, show: "1985", wiki: "1985_Mexico_City_earthquake" },
+      { label: { en: "Sweden joins the EU", sv: "Sverige går med i EU", es: "Suecia entra en la UE" }, show: "1995", emoji: "🇪🇺" },
+    ],
+  },
+  {
+    id: "pair-born",
+    cat: "music",
+    type: "pair",
+    prompt: { en: "Which two were born in the same year?", sv: "Vilka två föddes samma år?", es: "¿Cuáles dos nacieron el mismo año?" },
+    items: [
+      { label: "Avicii", pair: true, show: "1989", wiki: "Avicii" },
+      { label: "Lewis Hamilton", show: "1985", wiki: "Lewis_Hamilton" },
+      { label: "Taylor Swift", pair: true, show: "1989", wiki: "Taylor_Swift" },
+      { label: "Guillermo del Toro", show: "1964", wiki: "Guillermo_del_Toro" },
+      { label: "Gael García Bernal", show: "1978", wiki: "Gael_García_Bernal" },
+    ],
+  },
+  {
+    id: "pair-films",
+    cat: "screen",
+    type: "pair",
+    prompt: { en: "Which two films came out in the same year?", sv: "Vilka två filmer kom ut samma år?", es: "¿Cuáles dos películas se estrenaron el mismo año?" },
+    items: [
+      { label: { en: "Y tu mamá también", sv: "Y tu mamá también", es: "Y tu mamá también" }, pair: true, show: "2001", wiki: "Y_tu_mamá_también" },
+      { label: "Toy Story", show: "1995", wiki: "Toy_Story" },
+      { label: "Shrek", pair: true, show: "2001", wiki: "Shrek" },
+      { label: "The Matrix", show: "1999", wiki: "The_Matrix" },
+      { label: "Titanic", show: "1997", wiki: "Titanic_(1997_film)" },
+    ],
+  },
+
+  // ───────────────────────── MORE GROUPS ─────────────────────────
+  {
+    id: "geo-biggerthansweden",
+    cat: "geo",
+    type: "group",
+    points: 2,
+    prompt: { en: "Bigger or smaller than Sweden (area)?", sv: "Större eller mindre än Sverige (yta)?", es: "¿Más grande o más pequeño que Suecia (superficie)?" },
+    groups: [
+      { key: "big", label: { en: "Bigger", sv: "Större", es: "Más grande" } },
+      { key: "small", label: { en: "Smaller", sv: "Mindre", es: "Más pequeño" } },
+    ],
+    items: [
+      { label: { en: "Spain", sv: "Spanien", es: "España" }, group: "big", show: "506 000 km²", emoji: "🇪🇸" },
+      { label: { en: "Japan", sv: "Japan", es: "Japón" }, group: "small", show: "378 000 km²", emoji: "🇯🇵" },
+      { label: { en: "Thailand", sv: "Thailand", es: "Tailandia" }, group: "big", show: "513 000 km²", emoji: "🇹🇭" },
+      { label: { en: "Germany", sv: "Tyskland", es: "Alemania" }, group: "small", show: "358 000 km²", emoji: "🇩🇪" },
+      { label: { en: "Cameroon", sv: "Kamerun", es: "Camerún" }, group: "big", show: "475 000 km²", emoji: "🇨🇲" },
+      { label: "Paraguay", group: "small", show: "407 000 km²", emoji: "🇵🇾" },
+      { label: { en: "Iraq", sv: "Irak", es: "Irak" }, group: "small", show: "438 000 km²", emoji: "🇮🇶" },
+      { label: { en: "France (mainland)", sv: "Frankrike (fastlandet)", es: "Francia (continental)" }, group: "big", show: "551 000 km²", emoji: "🇫🇷" },
+    ],
+    note: {
+      en: "Sweden is about 450 000 km².",
+      sv: "Sverige är ungefär 450 000 km².",
+      es: "Suecia mide unos 450 000 km².",
     },
   },
 ];

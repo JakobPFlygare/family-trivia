@@ -150,7 +150,7 @@ button.chip:active { background: rgba(255, 255, 255, 0.2); }
 }
 .item .img {
   height: 130px;
-  background: #e7e0d0 center / cover no-repeat;
+  background: #e7e0d0 center 25% / cover no-repeat;
   display: flex; align-items: center; justify-content: center;
   font-size: 3rem;
 }
@@ -232,10 +232,107 @@ button.chip:active { background: rgba(255, 255, 255, 0.2); }
 .board-row .adj { display: flex; gap: 4px; }
 .board-row .adj button { background: rgba(255,255,255,0.1); color: var(--light); width: 34px; height: 34px; border-radius: 8px; }
 
+.dimtxt { opacity: 0.6; }
+
+/* ---------- compact cards (timeline, duels, match) ---------- */
+.item.compact { flex-direction: row; align-items: center; min-width: 0; }
+.item.compact .img { width: 64px; height: 64px; flex: none; font-size: 1.8rem; }
+.item.compact .img.noimg { display: none; }
+.item.compact .body { flex: 1; align-items: center; padding: 8px 12px; min-width: 0; }
+.item.compact .label { padding-top: 0; font-size: 1rem; }
+.item.compact .val { padding-top: 0; }
+.item .txt { min-width: 0; overflow-wrap: break-word; hyphens: auto; -webkit-hyphens: auto; }
+.item.odd.compact { transform: none; }
+
+/* ---------- timeline ---------- */
+.mystery { margin-top: 0; }
+.mystery .letter { background: var(--red); color: white; }
+.timeline { display: grid; gap: 6px; margin-bottom: 22px; }
+.timeline .anchor { background: #e9e2d2; }
+.slot {
+  border: 2px dashed rgba(244, 239, 228, 0.35);
+  border-radius: 12px;
+  min-height: 40px;
+  display: flex; align-items: center; gap: 10px;
+  padding: 4px 10px;
+}
+.slot.filled { border-color: var(--gold); flex-direction: column; align-items: stretch; padding: 6px; }
+.slot-letter { font-weight: 800; color: var(--gold); font-size: 1.1rem; }
+.slot.filled .slot-letter { padding-left: 4px; }
+
+/* ---------- duels ---------- */
+.duels { display: grid; gap: 10px; margin-bottom: 22px; }
+.duel, .match-row {
+  display: grid; grid-template-columns: auto 1fr auto 1fr; align-items: center; gap: 8px;
+}
+.match-row { grid-template-columns: 1fr auto 1fr; }
+.duel-n {
+  width: 34px; height: 34px; border-radius: 50%; background: var(--red); color: white;
+  font-weight: 800; display: flex; align-items: center; justify-content: center;
+}
+.vs { font-weight: 800; color: var(--gold); text-transform: uppercase; font-size: 0.8rem; }
+.answer .duels, .answer .timeline { margin-bottom: 0; }
+
+/* ---------- match ---------- */
+.match { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 22px; }
+.match .order-list { align-content: start; }
+
+/* ---------- touch devices ---------- */
+button, .chip, .seg button { touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+input, button { -webkit-appearance: none; appearance: none; }
+.items.one { grid-template-columns: minmax(0, 420px); justify-content: center; }
+.item.pic .img { height: 220px; }
+.item.pic .body { display: none; }
+
+/* iPad and bigger: this screen is shown to the whole table, so go big. */
+@media (min-width: 768px) {
+  :root { font-size: 20px; }
+  .prompt { font-size: 2.2rem; }
+  .items { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+  .item .img { height: 150px; }
+  .item.compact .img { width: 80px; height: 72px; }
+}
+/* iPad landscape: timeline runs left to right. */
+@media (min-width: 1000px) and (orientation: landscape) {
+  .timeline { display: flex; align-items: stretch; }
+  .timeline > .item { flex: 1 1 0; min-width: 0; }
+  .timeline .slot { flex: 0 0 56px; justify-content: center; min-height: 80px; }
+  .timeline .slot.filled { flex: 1.25 1 0; min-width: 0; justify-content: flex-start; }
+  .mystery .img { height: 110px; }
+  .timeline .item.compact { flex-direction: column; align-items: stretch; }
+  .timeline .item.compact .img { width: 100%; height: 90px; }
+  .timeline .item.compact .body { flex-wrap: wrap; }
+}
+
 @media (max-width: 600px) {
   :root { font-size: 16px; }
   .prompt { font-size: 1.5rem; }
   .items { grid-template-columns: repeat(2, 1fr); gap: 8px; }
   .item .img { height: 96px; }
+  .item .label { font-size: 0.95rem; }
+  .item .body { padding: 10px; gap: 8px; }
+  .item .letter { width: 28px; height: 28px; font-size: 0.9rem; }
+  .item.compact .img { width: 48px; height: 52px; }
+  .item.compact .body { padding: 6px 8px; }
+  .item.compact .label { font-size: 0.9rem; }
+  .item.compact .val { font-size: 0.85rem; }
+  .duel { gap: 5px; }
+  .duel .item.compact .img, .match .item.compact .img { display: none; }
+  .duel .item .letter, .match .item .letter { width: 24px; height: 24px; font-size: 0.8rem; }
+  .duel .item.compact .body { flex-wrap: wrap; gap: 6px; }
+  .duel .item.compact .val { flex-basis: 100%; text-align: right; }
+  .duel-n { width: 26px; height: 26px; font-size: 0.85rem; }
+  .vs { font-size: 0.65rem; }
   .hero h1 { font-size: 2rem; }
+  .langs button { padding: 6px 8px; }
+  .topbar { gap: 6px; }
+  .chip { padding: 8px 11px; }
+  .seg button { min-width: 44px; }
+  .answer { padding: 14px; }
+  .answer .key { font-size: 1.5rem; }
+  .answer .big { font-size: 2.4rem; }
+}
+@media (max-width: 380px) {
+  .hide-xs { display: none; }
+  .item.compact .img { display: none; }
 }
