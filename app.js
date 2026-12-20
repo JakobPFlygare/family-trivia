@@ -272,6 +272,8 @@
       return { pins, names };
     }
     let items = shuffle(q.items || [], rnd);
+    // A card without a picture among cards with one gives the answer away, so then none get one.
+    if (new Set(items.map((it) => (it.wiki ? "w" : it.emoji ? "e" : "-"))).size > 1) items = items.map(({ wiki, emoji, ...it }) => it);
     // An order question must never be shown already sorted.
     if (q.type === "order" && items.every((it, i) => i === 0 || cmp(q, items[i - 1], it) <= 0)) items.push(items.shift());
     return { items: items.map((it, i) => ({ ...it, letter: L(i) })) };
@@ -300,6 +302,11 @@
     });
   }
   function setImg(el, url) {
+    // A picture that fails to load would single its card out: drop the pictures of the whole set.
+    if (!url) {
+      const set = el.closest(".items, .order-list, .groups");
+      if (set && !set.classList.contains("textonly")) { set.classList.add("textonly"); fitGrids(); }
+    }
     if (url) {
       el.style.backgroundImage = `url("${url}")`;
       el.textContent = "";
@@ -725,7 +732,7 @@
       if (!FIT.matches) continue;
       const n = el.children.length;
       const W = el.clientWidth, H = el.clientHeight, gap = 12;
-      const pics = el.querySelector(".img:not(.noimg)");
+      const pics = !el.classList.contains("textonly") && el.querySelector(".img:not(.noimg)");
       const body = 76; // letter + one or two lines of label
       let best = null;
       for (let cols = 1; cols <= n; cols++) {

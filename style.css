@@ -640,3 +640,6 @@ input, button { -webkit-appearance: none; appearance: none; }
 .tune-title { font-family: var(--display); font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
 .tune-artist { color: var(--soft); font-weight: 600; margin-top: 4px; }
 .tune-sub { margin-top: 6px; color: var(--gold); font-weight: 700; display: flex; gap: 6px; align-items: center; }
+
+/* A set where any picture is missing shows none (see setImg). */
+.textonly .item .img { display: none !important; }

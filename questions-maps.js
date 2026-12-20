@@ -19,18 +19,19 @@
   window.QUESTIONS.push(
     // ───────────── NAME THE PINS ─────────────
     {
-      id: "map-name-eu-capitals",
+      id: "map-name-eu-capitals-2",
       cat: "maps",
       type: "mapname",
       points: 2,
+      level: 3,
       prompt: T("Name the pinned capitals", "Vilka huvudstäder är markerade?", "¿Qué capitales están marcadas?"),
-      view: [-12, 34, 32, 61],
+      view: [-5, 38, 34, 62],
       pins: [
-        { lat: 38.72, lon: -9.14, label: T("Lisbon", "Lissabon", "Lisboa") },
-        { lat: 48.21, lon: 16.37, label: T("Vienna", "Wien", "Viena") },
-        { lat: 52.23, lon: 21.01, label: T("Warsaw", "Warszawa", "Varsovia") },
-        { lat: 37.98, lon: 23.73, label: T("Athens", "Aten", "Atenas") },
-        { lat: 53.35, lon: -6.26, label: T("Dublin", "Dublin", "Dublín") },
+        { lat: 48.15, lon: 17.11, label: T("Bratislava", "Bratislava", "Bratislava") },
+        { lat: 46.05, lon: 14.51, label: T("Ljubljana", "Ljubljana", "Liubliana") },
+        { lat: 54.69, lon: 25.28, label: T("Vilnius", "Vilnius", "Vilna") },
+        { lat: 59.44, lon: 24.75, label: T("Tallinn", "Tallinn", "Tallin") },
+        { lat: 41.99, lon: 21.43, label: T("Skopje", "Skopje", "Skopie") },
       ],
       note: T("Score tip: half points for three or four right.", "Poängtips: halv pott för tre eller fyra rätt.", "Puntuación: medio punto con tres o cuatro aciertos."),
     },
@@ -44,8 +45,8 @@
       pins: [
         { lat: 9.1, lon: 8.7, label: T("Nigeria", "Nigeria", "Nigeria"), country: "Nigeria" },
         { lat: 0.2, lon: 37.9, label: T("Kenya", "Kenya", "Kenia"), country: "Kenya" },
-        { lat: -19.4, lon: 46.7, label: T("Madagascar", "Madagaskar", "Madagascar"), country: "Madagascar" },
-        { lat: 31.8, lon: -7.1, label: T("Morocco", "Marocko", "Marruecos"), country: "Morocco" },
+        { lat: -13.5, lon: 27.8, label: T("Zambia", "Zambia", "Zambia"), country: "Zambia" },
+        { lat: 17.4, lon: -3.5, label: T("Mali", "Mali", "Malí"), country: "Mali" },
         { lat: -12.3, lon: 17.5, label: T("Angola", "Angola", "Angola"), country: "Angola" },
       ],
     },
