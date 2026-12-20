@@ -9,7 +9,6 @@
 
   // ---------- UI strings ----------
   const UI = {
-    subtitle: { en: "Questions where you can reason your way to points", sv: "Frågor där man kan resonera sig fram till poäng", es: "Preguntas donde puedes razonar para ganar puntos" },
     demoOn: { en: "Demo mode: sample questions, one per type. Nothing here touches the real game.", sv: "Demoläge: exempelfrågor, en per typ. Inget här påverkar det riktiga spelet.", es: "Modo demo: preguntas de ejemplo, una por tipo. Nada aquí afecta al juego real." },
     demoTry: { en: "Try every question type (demo)", sv: "Testa alla frågetyper (demo)", es: "Prueba todos los tipos de pregunta (demo)" },
     demoExit: { en: "Leave demo", sv: "Lämna demo", es: "Salir del demo" },
@@ -21,10 +20,8 @@
     start: { en: "Start", sv: "Starta", es: "Empezar" },
     resume: { en: "Back to the question", sv: "Tillbaka till frågan", es: "Volver a la pregunta" },
     scores: { en: "Scores", sv: "Poäng", es: "Puntos" },
-    resetScores: { en: "Reset scores", sv: "Nollställ poäng", es: "Reiniciar puntos" },
-    resetUsed: { en: "Forget played questions", sv: "Glöm spelade frågor", es: "Olvidar preguntas jugadas" },
-    confirmScores: { en: "Set every score to 0?", sv: "Sätta alla poäng till 0?", es: "¿Poner todos los puntos a 0?" },
-    confirmUsed: { en: "Make all played questions available again?", sv: "Göra alla spelade frågor tillgängliga igen?", es: "¿Volver a habilitar todas las preguntas jugadas?" },
+    reset: { en: "Reset", sv: "Börja om", es: "Reiniciar" },
+    confirmReset: { en: "Start over? This ends any game, sets every score to 0 and makes all questions available again. Teams are kept.", sv: "Börja om? Det avslutar spelet, nollställer alla poäng och gör alla frågor tillgängliga igen. Lagen sparas.", es: "¿Empezar de nuevo? Termina el juego, pone todos los puntos a 0 y vuelve a habilitar todas las preguntas. Los equipos se mantienen." },
     reveal: { en: "Show answer", sv: "Visa svar", es: "Mostrar respuesta" },
     answer: { en: "Answer", sv: "Svar", es: "Respuesta" },
     whoRight: { en: "Who got it?", sv: "Vem hade rätt?", es: "¿Quién acertó?" },
@@ -96,7 +93,7 @@
     all: { en: "All", sv: "Allt", es: "Todo" },
     wins: { en: "wins!", sv: "vinner!", es: "¡gana!" },
     newGame: { en: "New board game", sv: "Nytt brädspel", es: "Nuevo juego" },
-    noBoard: { en: "Not enough unplayed questions for a board. Pick more categories, or forget played questions.", sv: "För få ospelade frågor för ett bräde. Välj fler kategorier eller glöm spelade frågor.", es: "No hay suficientes preguntas sin jugar para un tablero. Elige más categorías u olvida las preguntas jugadas." },
+    noBoard: { en: "Not enough unplayed questions for a board. Pick more categories, or tap Reset.", sv: "För få ospelade frågor för ett bräde. Välj fler kategorier eller tryck på Börja om.", es: "No hay suficientes preguntas sin jugar para un tablero. Elige más categorías o pulsa Reiniciar." },
     types: {
       order: { en: "Put in order", sv: "Sortera", es: "Ordena" },
       group: { en: "Sort into groups", sv: "Dela in i grupper", es: "Agrupa" },
@@ -123,6 +120,7 @@
     count: 0,
     runs: 4, // board game: runs before the grand final
     game: null, // the board game in progress, see newGame()
+    seed: "", // salt for question layouts; new on every game and reset
   };
   let S = load();
   let showBoard = false;
@@ -212,7 +210,7 @@
 
   // Builds what a question shows: letters, numbers and slots, stable per question.
   function layout(q) {
-    const rnd = seeded(q.id);
+    const rnd = seeded(S.seed + q.id);
     if (q.type === "timeline") {
       const anchors = [...q.anchors].sort((a, b) => a.value - b.value);
       const slot = (v) => L(anchors.filter((a) => a.value < v).length);
@@ -419,6 +417,7 @@
     if (tiles.length < 4) return alert(t(UI.noBoard));
     const odds = DEMO ? 0.3 : 0.12;
     S.players.forEach((p) => (p.score = 0));
+    S.seed = uid();
     S.game = {
       rounds: Math.min(S.runs, tiles.length),
       done: 0,
@@ -557,7 +556,7 @@
           <button class="btn secondary" data-act="start" ${left ? "" : "disabled"}>${t(UI.freePlay)} · ${left} ${t(UI.left)}</button>`;
     return `
       <div class="topbar"><div class="spacer"></div>${langSwitch()}</div>
-      <div class="hero"><div class="kicker">${ic("sparkle", 18)} Pass the iPad</div><h1>Family Trivia</h1><p>${t(UI.subtitle)}</p></div>
+      <div class="hero"><h1>Family Trivia</h1></div>
       ${DEMO ? `<div class="demo-banner">${ic("flask", 18)} ${t(UI.demoOn)} <a href="./">${t(UI.demoExit)}</a></div>` : ""}
 
       <div class="panel">
@@ -583,8 +582,7 @@
         <button class="btn secondary" data-act="board">${ic("trophy")} ${t(UI.scores)}</button>
       </div>
       <div class="small-links">
-        <button data-act="resetScores">${t(UI.resetScores)}</button>
-        <button data-act="resetUsed">${t(UI.resetUsed)} (${S.used.length})</button>
+        <button class="reset" data-act="reset">${t(UI.reset)}</button>
       </div>
       ${DEMO ? "" : `<div class="small-links"><a href="?demo">${t(UI.demoTry)}</a></div>`}`;
   }
@@ -914,8 +912,12 @@
         p.score = Math.max(0, p.score + Number(v));
         break;
       }
-      case "resetScores": if (confirm(t(UI.confirmScores))) { S.players.forEach((p) => (p.score = 0)); S.count = 0; } break;
-      case "resetUsed": if (confirm(t(UI.confirmUsed))) S.used = []; break;
+      case "reset":
+        if (confirm(t(UI.confirmReset))) {
+          Object.assign(S, { game: null, current: null, paused: false, used: [], count: 0, seed: uid() });
+          S.players.forEach((p) => (p.score = 0));
+        }
+        break;
       default: return;
     }
     save();
