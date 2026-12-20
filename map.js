@@ -87,23 +87,40 @@ window.WorldMap = (() => {
 
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+  // A lon/lat box as a projected outline; edges are sampled because the projection curves them.
+  function boxPath([w, s, e, n]) {
+    const pts = [];
+    for (let i = 0; i <= 24; i++) pts.push(project(w + ((e - w) * i) / 24, n));
+    for (let i = 0; i <= 24; i++) pts.push(project(e, n + ((s - n) * i) / 24));
+    for (let i = 0; i <= 24; i++) pts.push(project(e + ((w - e) * i) / 24, s));
+    for (let i = 0; i <= 24; i++) pts.push(project(w, s + ((n - s) * i) / 24));
+    return "M" + pts.map((p) => p.map((v) => v.toFixed(2)).join(",")).join("L") + "Z";
+  }
+
   /*
-   * opts: view, highlight (array of country names), pins: [{ lat, lon, tag, label, cls }]
-   * tag is drawn inside the pin; label (answer) is drawn beside it.
+   * opts: view, highlight (array of country names), pins: [{ lat, lon, tag, label, cls }],
+   * zones: [{ countries?: [names], box?: [lonW, latS, lonE, latN], cls }].
+   * tag is drawn inside the pin; label (answer) is drawn beside it. Zone countries get
+   * the zone's class (its colour); boxes are drawn as tinted outlines over the land.
    */
-  function svg({ view = [-170, -57, 180, 80], highlight = [], pins = [], boxW = 800, boxH = 600 }) {
+  function svg({ view = [-170, -57, 180, 80], highlight = [], pins = [], zones = [], boxW = 800, boxH = 600 }) {
     const [vx, vy, vw, vh] = viewBox(view);
     const hl = new Set(highlight);
+    const zoneOf = new Map(zones.flatMap((z) => (z.countries || []).map((c) => [c, z.cls])));
     // Pins keep a fixed on-screen size (≈13 px phone, ≈17 px iPad) whatever the zoom.
     const shownW = Math.min(boxW, (boxH * vw) / vh);
     const r = (vw / shownW) * (boxW >= 700 ? 17 : 13);
     const land = countries
-      .map((c) => `<path d="${c.d}" class="${hl.has(c.name) ? "hl" : ""}"><title>${esc(c.name)}</title></path>`)
+      .map((c) => `<path d="${c.d}" class="${hl.has(c.name) ? "hl" : zoneOf.get(c.name) || ""}"><title>${esc(c.name)}</title></path>`)
       .join("");
+    const boxes = zones.filter((z) => z.box).map((z) => `<path class="zbox ${z.cls}" d="${boxPath(z.box)}"/>`).join("");
     const pts = pins.map((p) => ({ ...p, xy: project(p.lon, p.lat) }));
     const marks = pts
-      .map(({ xy: [x, y], tag, cls }) => `<g class="pin ${cls || ""}"><circle cx="${x}" cy="${y}" r="${r}"/>
-          <text x="${x}" y="${y + r * 0.42}" font-size="${r * 1.15}" text-anchor="middle">${esc(tag)}</text></g>`)
+      .map(({ xy: [x, y], tag, cls }) => {
+        const pr = /zpin/.test(cls || "") ? r * 1.5 : r; // zone markers are bigger than pins
+        return `<g class="pin ${cls || ""}"><circle cx="${x}" cy="${y}" r="${pr}"/>
+          <text x="${x}" y="${y + pr * 0.42}" font-size="${pr * 1.15}" text-anchor="middle">${esc(tag)}</text></g>`;
+      })
       .join("");
 
     // Answer labels (only where there is room for them): try right, left, above,
@@ -111,14 +128,14 @@ window.WorldMap = (() => {
     let labels = "";
     if (boxW >= 600) {
       const fs = r * 1.25;
-      const taken = pts.map(({ xy: [x, y] }) => [x - r, y - r, x + r, y + r]);
+      const taken = pts.map(({ xy: [x, y], cls }) => { const pr = /zpin/.test(cls || "") ? r * 1.5 : r; return [x - pr, y - pr, x + pr, y + pr]; });
       const hit = (b) => taken.some((o) => b[0] < o[2] && b[2] > o[0] && b[1] < o[3] && b[3] > o[1]);
       const inside = (b) => b[0] >= vx && b[2] <= vx + vw && b[1] >= vy && b[3] <= vy + vh;
       for (const { xy: [x, y], label } of pts.filter((p) => p.label)) {
         const w = String(label).length * fs * 0.6, h = fs * 1.1;
         const spots = [
-          [x + r * 1.3, y - h / 2],
-          [x - r * 1.3 - w, y - h / 2],
+          [x + r * 1.9, y - h / 2],
+          [x - r * 1.9 - w, y - h / 2],
           [x - w / 2, y - r * 1.2 - h],
           [x - w / 2, y + r * 1.2],
         ];
@@ -129,7 +146,7 @@ window.WorldMap = (() => {
       }
     }
     return `<svg viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" role="img">
-      <rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="sea"/>${land}${marks}${labels}</svg>`;
+      <rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="sea"/>${land}${boxes}${marks}${labels}</svg>`;
   }
 
   const names = () => (countries || []).map((c) => c.name);

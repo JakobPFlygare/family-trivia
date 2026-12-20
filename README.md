@@ -55,9 +55,10 @@ list, so it never spoils or uses up real questions. The samples live in `demo.js
 
 Questions live in `questions.js` (which also lists the categories) plus
 `questions-nature.js`, `questions-world.js`, `questions-culture.js`,
-`questions-maps.js` and `questions-hard.js`, which add to the same list. The comment at the top of
-`questions.js` describes the eight card-based types; `questions-maps.js` describes the
-three map types. Every text is `{ en, sv, es }` or a plain string. Give each new
+`questions-maps.js`, `questions-hard.js` and `questions-zones.js`, which add to the same list.
+The comment at the top of `questions.js` describes the eight card-based types;
+`questions-maps.js` describes three map types and `questions-zones.js` the fourth, map
+zones (lettered groups of countries or lon/lat boxes to rank or pick from). Every text is `{ en, sv, es }` or a plain string. Give each new
 question a difficulty, either `level: 1–3` on the question or in `levels.js` (missing
 ones count as medium).
 

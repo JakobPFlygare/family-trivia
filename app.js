@@ -47,6 +47,7 @@
     writeMatch: { en: "Write number + letter, e.g.", sv: "Skriv siffra + bokstav, t.ex.", es: "Escribe número + letra, p. ej." },
     writePair: { en: "Write the two letters.", sv: "Skriv de två bokstäverna.", es: "Escribe las dos letras." },
     writeMapName: { en: "Write a name for each number.", sv: "Skriv ett namn för varje siffra.", es: "Escribe un nombre para cada número." },
+    writeZonePick: { en: "Write one letter.", sv: "Skriv en bokstav.", es: "Escribe una letra." },
     writeMapColor: { en: "Write the letter of the right answer.", sv: "Skriv bokstaven för rätt svar.", es: "Escribe la letra de la respuesta correcta." },
     mapLoading: { en: "Loading map…", sv: "Laddar karta…", es: "Cargando mapa…" },
     mapFail: { en: "The map needs internet the first time. Tap to try again.", sv: "Kartan behöver internet första gången. Tryck för att försöka igen.", es: "El mapa necesita internet la primera vez. Toca para reintentar." },
@@ -110,6 +111,7 @@
       mapname: { en: "Name the pins", sv: "Namnge nålarna", es: "Nombra los puntos" },
       mapplace: { en: "Place on the map", sv: "Placera på kartan", es: "Ubica en el mapa" },
       mapcolor: { en: "Map colours", sv: "Kartfärger", es: "Colores del mapa" },
+      mapzones: { en: "Map zones", sv: "Kartzoner", es: "Zonas del mapa" },
     },
   };
 
@@ -184,6 +186,7 @@
     odd: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M12 8v5 M12 16.5h.01",
     estimate: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M18 12a6 6 0 1 1-12 0a6 6 0 1 1 12 0M14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0",
     pins: "M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z M14.5 10a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0",
+    zones: "M3 3h18v18H3z M12 3v18 M3 12h18",
     colors: "M12 2a10 10 0 1 0 0 20c1.4 0 2-1 2-2 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .9-1.8 2-1.8H17a5 5 0 0 0 5-5c0-4.7-4.5-8.5-10-8.5z M7.5 11h.01 M10 7h.01 M15 7h.01",
     menu: "M4 6h16 M4 12h16 M4 18h16",
     trophy: "M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M17 5h3v2a3 3 0 0 1-3 3 M7 5H4v2a3 3 0 0 0 3 3",
@@ -244,6 +247,10 @@
       for (const l of left) l.answer = right.find((r) => r === l.right || r.label === l.right.label).letter;
       return { left, right };
     }
+    if (q.type === "mapzones") {
+      // Letters (and colours) are shuffled so the answer is not always the same.
+      return { zones: shuffle(q.zones, rnd).map((z, i) => ({ ...z, letter: L(i), idx: i })) };
+    }
     if (q.type === "mapname") {
       return { pins: q.pins.map((p, i) => ({ ...p, letter: String(i + 1) })) };
     }
@@ -303,8 +310,14 @@
         const d = layout(q);
         const rev = el.dataset.rev === "1";
         const pins = (d.pins || []).map((p) => ({ ...p, tag: p.letter, label: rev ? t(p.label) : null, cls: rev ? "rev" : "" }));
+        // Zones: coloured countries or boxes, each with a big lettered marker (its figure on reveal).
+        const zones = (d.zones || []).map((z) => ({ countries: z.countries, box: z.box, cls: `z${z.idx}` }));
+        for (const z of d.zones || []) {
+          const [lon, lat] = z.at || [(z.box[0] + z.box[2]) / 2, (z.box[1] + z.box[3]) / 2];
+          pins.push({ lon, lat, tag: z.letter, label: rev ? t(z.show) : null, cls: `zpin z${z.idx}` });
+        }
         const highlight = [...(q.highlight || []), ...(q.pins || []).filter((p) => p.country).map((p) => p.country)];
-        el.innerHTML = window.WorldMap.svg({ view: q.view, highlight, pins, boxW: el.clientWidth || 800, boxH: el.closest(".qbody") ? el.clientHeight : window.innerHeight * 0.64 });
+        el.innerHTML = window.WorldMap.svg({ view: q.view, highlight, pins, zones, boxW: el.clientWidth || 800, boxH: el.closest(".qbody") ? el.clientHeight : window.innerHeight * 0.64 });
       }),
       () => els.forEach((el) => (el.innerHTML = `<button class="map-msg" data-act="retryMap">${t(UI.mapFail)}</button>`))
     );
@@ -399,6 +412,7 @@
     { ik: "estimate", types: ["estimate"], name: UI.types.estimate },
     { ik: "pins", types: ["mapname", "mapplace"], name: { en: "Map pins", sv: "Kartnålar", es: "Puntos en el mapa" } },
     { ik: "colors", types: ["mapcolor"], name: UI.types.mapcolor },
+    { ik: "zones", types: ["mapzones"], name: UI.types.mapzones },
   ];
   const team = (id) => S.players.find((p) => p.id === id);
   const teamName = (id) => esc(team(id)?.name || "?");
@@ -814,6 +828,7 @@
       case "mapname": return t(UI.writeMapName);
       case "mapplace": return `${t(UI.writeMatch)} <b>1C 2A …</b>`;
       case "mapcolor": return t(UI.writeMapColor);
+      case "mapzones": return q.rank ? `${t(UI.writeAs)} <b>${d.zones.slice(0, 3).map((z) => z.letter).reverse().join(" ")} …</b>` : t(UI.writeZonePick);
       default: return "";
     }
   }
@@ -827,13 +842,15 @@
       case "mapname": return mapBlock(q, d, false);
       case "mapplace": return mapBlock(q, d, false) + `<div class="items names">${d.names.map((n) => itemCard({ label: n.label, letter: n.letter }, "compact")).join("")}</div>`;
       case "mapcolor": return mapBlock(q, d, false) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>`;
+      case "mapzones": return mapBlock(q, d, false) + `<div class="items names">${d.zones.map((z) => itemCard({ label: z.label, letter: z.letter }, `compact zchip z${z.idx}`)).join("")}</div>`;
       case "estimate": return q.wiki || q.emoji ? `<div class="items one">${itemCard({ label: "", wiki: q.wiki, emoji: q.emoji }, "pic", false, null)}</div>` : "";
       default: return `<div class="items fit">${d.items.map((it) => itemCard(it)).join("")}</div>`;
     }
   }
 
-  // A time axis: fixed dated events as markers, and lettered gaps between them where the
-  // numbered events go ("before 1492", "1492 – 1776", …). Horizontal on wide screens.
+  // A time axis: fixed events as markers, and lettered gaps between them where the numbered
+  // events go. Years stay hidden until the reveal, so the markers are clues, not answers;
+  // then the markers get their year and the gaps their range ("before 1492", "1492 – 1776").
   function timelineBlock(d, revealed) {
     const n = d.anchors.length;
     const yr = (a) => esc(t(a.show ?? String(a.value)));
@@ -844,16 +861,16 @@
     const zone = (i) => {
       const placed = revealed ? d.items.filter((it) => it.slot === L(i)).sort((a, b) => a.value - b.value) : [];
       return `<div class="tl-zone ${placed.length ? "filled" : ""}">
-        <div class="tl-zhead"><span class="tl-letter">${L(i)}</span><span class="tl-range">${range(i)}</span></div>
+        <div class="tl-zhead"><span class="tl-letter">${L(i)}</span>${revealed ? `<span class="tl-range">${range(i)}</span>` : ""}</div>
         ${placed.map((it) => `<div class="tl-chip"><span class="tl-n">${it.letter}</span><span class="tl-cl">${esc(t(it.label))}</span><b>${esc(t(it.show))}</b></div>`).join("")}
       </div>`;
     };
-    const anchor = (a) => `<div class="tl-anchor"><div class="tl-year">${yr(a)}</div><div class="tl-dot"></div><div class="tl-name">${esc(t(a.label))}</div></div>`;
+    const anchor = (a) => `<div class="tl-anchor ${revealed ? "" : "ask"}"><div class="tl-year">${revealed ? yr(a) : ""}</div><div class="tl-dot"></div><div class="tl-name">${esc(t(a.label))}</div></div>`;
     let html = zone(0);
     d.anchors.forEach((a, i) => (html += anchor(a) + zone(i + 1)));
     // Gaps share the width equally while asking; once revealed, a gap gets room for what landed in it.
     const w = (i) => { const k = d.items.filter((it) => it.slot === L(i)).length; return revealed ? (k ? 1 + k : 0.6) : 1; };
-    const cols = [`minmax(0, ${w(0)}fr)`, ...d.anchors.map((a, i) => `minmax(76px, ${revealed ? 104 : 150}px) minmax(0, ${w(i + 1)}fr)`)].join(" ");
+    const cols = [`minmax(0, ${w(0)}fr)`, ...d.anchors.map((a, i) => `minmax(76px, ${revealed ? 104 : 180}px) minmax(0, ${w(i + 1)}fr)`)].join(" ");
     return `${revealed ? "" : `<div class="items mystery fit">${d.items.map((it) => itemCard(it)).join("")}</div>`}
       <div class="tl" style="--tl-cols: ${cols}">${html}</div>`;
   }
@@ -920,6 +937,12 @@
       const right = d.items.find((i) => i.odd);
       key = `${right.letter} · ${esc(t(right.label))}`;
       body = mapBlock(q, d, true) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact " + (it.odd ? "odd" : "dim"))).join("")}</div>`;
+    } else if (q.type === "mapzones") {
+      const sorted = [...d.zones].sort((a, b) => b.value - a.value);
+      key = q.rank ? sorted.map((z) => z.letter).join(" → ") : `${sorted[0].letter} · ${esc(t(sorted[0].label))}`;
+      body = mapBlock(q, d, true) + `<div class="items names">${sorted
+        .map((z, i) => itemCard({ label: z.label, letter: z.letter, show: z.show }, `compact zchip z${z.idx} ${q.rank || i === 0 ? "" : "dim"}`, true))
+        .join("")}</div>`;
     } else if (q.type === "odd" || q.type === "pair") {
       const hits = d.items.filter((i) => (q.type === "odd" ? i.odd : i.pair));
       key = hits.map((h) => `${h.letter} · ${esc(t(h.label))}`).join(" + ");

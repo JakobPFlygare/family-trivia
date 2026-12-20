@@ -306,6 +306,27 @@ button.chip:active { background: rgba(255, 255, 255, 0.2); }
 .map .pin circle { fill: var(--red); stroke: #fff; stroke-width: 2px; vector-effect: non-scaling-stroke; }
 .map .pin.rev circle { fill: var(--green); }
 .map .pin text { fill: var(--ink); font-weight: 800; font-family: inherit; }
+/* Map zones: each zone has its own colour on the map, on its marker and on its list chip. */
+.map path.z0 { fill: var(--red); }
+.map .zbox.z0 { fill: rgba(255, 107, 107, 0.16); stroke: var(--red); }
+.map .pin.zpin.z0 circle, .zchip.z0 .letter { fill: var(--red); background: var(--red); color: var(--ink); }
+.map path.z1 { fill: var(--sky); }
+.map .zbox.z1 { fill: rgba(91, 184, 255, 0.16); stroke: var(--sky); }
+.map .pin.zpin.z1 circle, .zchip.z1 .letter { fill: var(--sky); background: var(--sky); color: var(--ink); }
+.map path.z2 { fill: var(--green); }
+.map .zbox.z2 { fill: rgba(47, 212, 192, 0.16); stroke: var(--green); }
+.map .pin.zpin.z2 circle, .zchip.z2 .letter { fill: var(--green); background: var(--green); color: var(--ink); }
+.map path.z3 { fill: var(--violet); }
+.map .zbox.z3 { fill: rgba(167, 139, 250, 0.16); stroke: var(--violet); }
+.map .pin.zpin.z3 circle, .zchip.z3 .letter { fill: var(--violet); background: var(--violet); color: var(--ink); }
+.map path.z4 { fill: var(--gold); }
+.map .zbox.z4 { fill: rgba(255, 176, 32, 0.16); stroke: var(--gold); }
+.map .pin.zpin.z4 circle, .zchip.z4 .letter { fill: var(--gold); background: var(--gold); color: var(--ink); }
+.map path.z5 { fill: #FF8FD0; }
+.map .zbox.z5 { fill: rgba(255, 143, 208, 0.16); stroke: #FF8FD0; }
+.map .pin.zpin.z5 circle, .zchip.z5 .letter { fill: #FF8FD0; background: #FF8FD0; color: var(--ink); }
+.map .zbox { stroke-width: 2.5px; stroke-dasharray: 8 5; vector-effect: non-scaling-stroke; }
+.map .pin.zpin circle { stroke: var(--ink); stroke-width: 3px; }
 .map .pin-label { fill: var(--light); paint-order: stroke; stroke: #0E0B26; stroke-linejoin: round; }
 .map-msg { display: block; width: 100%; padding: 60px 16px; text-align: center; color: rgba(245, 243, 255, 0.6); background: none; }
 .items.names { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); margin-top: 0; }
@@ -476,6 +497,7 @@ button.chip { color: var(--light); }
   .tl-anchor .tl-year { order: 0; color: var(--gold); font-size: 1.2rem; line-height: 26px; height: 26px; }
   .tl-anchor .tl-dot { order: 0; width: 22px; height: 22px; margin: 1px 0 6px; background: var(--gold); border: 4px solid var(--bg); box-sizing: content-box; }
   .tl-anchor .tl-name { order: 0; font-size: 0.8rem; color: var(--soft); }
+  .tl-anchor.ask .tl-name { font-size: 0.9rem; font-weight: 700; color: var(--light); }
   .tl-chip { flex-wrap: wrap; font-size: 0.85rem; padding: 6px 8px; row-gap: 4px; }
   .tl-chip b { margin-left: auto; }
   .tl-chip .tl-cl { flex-basis: 100%; order: 3; overflow-wrap: anywhere; hyphens: auto; }
