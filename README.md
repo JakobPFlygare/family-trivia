@@ -58,7 +58,7 @@ Questions live in `questions.js` (which also lists the categories) plus
 `questions-maps.js`, `questions-hard.js` and `questions-zones.js`, which add to the same list.
 The comment at the top of `questions.js` describes the eight card-based types;
 `questions-maps.js` describes three map types and `questions-zones.js` the fourth, map
-zones (lettered groups of countries or lon/lat boxes to rank or pick from). Every text is `{ en, sv, es }` or a plain string. Give each new
+zones (lettered regions: groups of countries, boxes or circles, named only on reveal). Every text is `{ en, sv, es }` or a plain string. Give each new
 question a difficulty, either `level: 1–3` on the question or in `levels.js` (missing
 ones count as medium).
 

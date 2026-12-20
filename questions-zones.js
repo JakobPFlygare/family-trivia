@@ -1,16 +1,24 @@
 /*
- * Map zones (`mapzones`): the map is split into lettered zones and players rank them
- * (`rank: true`, write the letters from most to least) or name the top one.
- *   zones: [{ label, value, show, countries?: [names] | box?: [lonW, latS, lonE, latN], at?: [lon, lat] }]
- * `countries` colours those countries (Natural Earth 1:110m names); `box` draws a tinted
- * lon/lat box. `at` is where the zone's letter goes (default: the middle of the box).
- * `value` is what is compared; `show` is the figure shown with the answer.
- * Figures are rounded and stable on purpose (no medal tables or titles that change yearly).
+ * Map zones (`mapzones`): the map is split into lettered zones, always regions (never one
+ * country), and players rank them (`rank: true`, letters from most to least) or name the
+ * top one. Zone names stay hidden until the reveal: working out what is inside is the game.
+ *   zones: [{ label, value, show, at?: [lon, lat], and one of:
+ *     countries: [names]                       colour these countries
+ *     within: [lonW, latS, lonE, latN]         colour every country centred in this area
+ *       (with add / drop lists to adjust)
+ *     box: [lonW, latS, lonE, latN]            a tinted lon/lat box
+ *     circle: [lon, lat, km]                   a tinted circle ("lasso") }]
+ * Country names are Natural Earth 1:110m. `at` is where the zone's letter goes (default: the
+ * middle of the box or circle). `value` is compared; `show` is the figure given with the answer.
+ * Figures are rounded and chosen to be stable (summer Olympics run to Paris 2024; the next
+ * Games are 2028).
  */
 (() => {
   const T = (en, sv, es) => ({ en, sv, es });
   const WORLD = [-170, -57, 180, 80];
   const M = (n) => T(`≈ ${n} M`, `≈ ${n} milj.`, `≈ ${n} mill.`);
+  const BN = (n) => T(`≈ ${n} bn`, `≈ ${String(n).replace(".", ",")} mdr`, `≈ ${Math.round(n * 1000)} mill.`);
+  const RANK_PEOPLE = T("Rank the zones from most to fewest people", "Rangordna zonerna från flest till minst invånare", "Ordena las zonas de más a menos habitantes");
 
   window.QUESTIONS.push(
     {
@@ -18,7 +26,7 @@
       cat: "maps",
       type: "mapzones",
       points: 2,
-      level: 2,
+      level: 1,
       rank: true,
       prompt: T(
         "The Equator and the Prime Meridian cut the world into four. Rank the quarters from most to fewest people.",
@@ -27,10 +35,10 @@
       ),
       view: WORLD,
       zones: [
-        { label: T("North-west", "Nordväst", "Noroeste"), box: [-180, 0, 0, 85], at: [-40, 38], value: 1000, show: T("≈ 1 bn", "≈ 1 mdr", "≈ 1000 mill.") },
-        { label: T("North-east", "Nordost", "Noreste"), box: [0, 0, 180, 85], at: [95, 58], value: 6200, show: T("≈ 6.2 bn", "≈ 6,2 mdr", "≈ 6200 mill.") },
-        { label: T("South-west", "Sydväst", "Suroeste"), box: [-180, -60, 0, 0], at: [-110, -28], value: 360, show: T("≈ 0.35 bn", "≈ 0,35 mdr", "≈ 350 mill.") },
-        { label: T("South-east", "Sydost", "Sureste"), box: [0, -60, 180, 0], at: [80, -32], value: 700, show: T("≈ 0.7 bn", "≈ 0,7 mdr", "≈ 700 mill.") },
+        { label: T("North-west", "Nordväst", "Noroeste"), box: [-180, 0, 0, 85], at: [-40, 38], value: 1000, show: BN(1) },
+        { label: T("North-east", "Nordost", "Noreste"), box: [0, 0, 180, 85], at: [95, 58], value: 6200, show: BN(6.2) },
+        { label: T("South-west", "Sydväst", "Suroeste"), box: [-180, -60, 0, 0], at: [-110, -28], value: 360, show: BN(0.35) },
+        { label: T("South-east", "Sydost", "Sureste"), box: [0, -60, 180, 0], at: [80, -32], value: 700, show: BN(0.7) },
       ],
       note: T(
         "About 9 in 10 people live north of the Equator, and the north-east quarter alone (Europe, most of Asia and much of Africa) holds about three in four. Figures are rough.",
@@ -52,15 +60,61 @@
       ),
       view: WORLD,
       zones: [
-        { label: T("180°–90° W", "180°–90° V", "180°–90° O"), box: [-180, -60, -90, 85], at: [-135, 20], value: 300, show: T("≈ 0.3 bn", "≈ 0,3 mdr", "≈ 300 mill.") },
-        { label: T("90° W–0°", "90° V–0°", "90° O–0°"), box: [-90, -60, 0, 85], at: [-38, 20], value: 1050, show: T("≈ 1 bn", "≈ 1 mdr", "≈ 1000 mill.") },
-        { label: T("0°–90° E", "0°–90° Ö", "0°–90° E"), box: [0, -60, 90, 85], at: [65, -35], value: 4350, show: T("≈ 4.3 bn", "≈ 4,3 mdr", "≈ 4300 mill.") },
-        { label: T("90° E–180°", "90° Ö–180°", "90° E–180°"), box: [90, -60, 180, 85], at: [160, 20], value: 2500, show: T("≈ 2.5 bn", "≈ 2,5 mdr", "≈ 2500 mill.") },
+        { label: T("180°–90° W", "180°–90° V", "180°–90° O"), box: [-180, -60, -90, 85], at: [-135, 20], value: 300, show: BN(0.3) },
+        { label: T("90° W–0°", "90° V–0°", "90° O–0°"), box: [-90, -60, 0, 85], at: [-38, 20], value: 1050, show: BN(1) },
+        { label: T("0°–90° E", "0°–90° Ö", "0°–90° E"), box: [0, -60, 90, 85], at: [65, -35], value: 4300, show: BN(4.3) },
+        { label: T("90° E–180°", "90° Ö–180°", "90° E–180°"), box: [90, -60, 180, 85], at: [160, 20], value: 2500, show: BN(2.5) },
       ],
       note: T(
-        "The 0°–90° E strip has Europe, Africa, the Middle East and nearly all of India. China sits almost entirely east of 90° E.",
-        "Bandet 0°–90° Ö rymmer Europa, Afrika, Mellanöstern och nästan hela Indien. Kina ligger nästan helt öster om 90° Ö.",
-        "La franja 0°–90° E incluye Europa, África, Oriente Medio y casi toda la India. China queda casi entera al este de 90° E."
+        "The 0°–90° E strip has Europe, Africa, the Middle East and nearly all of India. China sits almost entirely east of 90° E. Figures are rough.",
+        "Bandet 0°–90° Ö rymmer Europa, Afrika, Mellanöstern och nästan hela Indien. Kina ligger nästan helt öster om 90° Ö. Siffrorna är ungefärliga.",
+        "La franja 0°–90° E incluye Europa, África, Oriente Medio y casi toda la India. China queda casi entera al este de 90° E. Cifras aproximadas."
+      ),
+    },
+    {
+      id: "zones-latitude-bands",
+      cat: "maps",
+      type: "mapzones",
+      points: 2,
+      level: 2,
+      rank: true,
+      prompt: T(
+        "Four bands, 20 degrees of latitude each. Rank them from most to fewest people.",
+        "Fyra band, 20 breddgrader vardera. Rangordna dem från flest till minst invånare.",
+        "Cuatro franjas de 20 grados de latitud cada una. Ordénalas de más a menos habitantes."
+      ),
+      view: WORLD,
+      zones: [
+        { label: T("40° N–60° N", "40° N–60° N", "40° N–60° N"), box: [-180, 40, 180, 60], at: [-150, 50], value: 1150, show: BN(1.15) },
+        { label: T("20° N–40° N", "20° N–40° N", "20° N–40° N"), box: [-180, 20, 180, 40], at: [-150, 30], value: 4000, show: BN(4) },
+        { label: T("Equator–20° N", "Ekvatorn–20° N", "Ecuador–20° N"), box: [-180, 0, 180, 20], at: [-150, 10], value: 1750, show: BN(1.75) },
+        { label: T("20° S–Equator", "20° S–ekvatorn", "20° S–ecuador"), box: [-180, -20, 180, 0], at: [-150, -10], value: 650, show: BN(0.65) },
+      ],
+      note: T(
+        "About half of humanity lives between 20° and 40° north: most of China and India, the Middle East, North Africa, Mexico and the southern USA. Figures are rough.",
+        "Ungefär halva mänskligheten bor mellan 20° och 40° nord: större delen av Kina och Indien, Mellanöstern, Nordafrika, Mexiko och södra USA. Siffrorna är ungefärliga.",
+        "Cerca de la mitad de la humanidad vive entre los 20° y 40° norte: casi toda China e India, Oriente Medio, el norte de África, México y el sur de EE. UU. Cifras aproximadas."
+      ),
+    },
+    {
+      id: "zones-circle",
+      cat: "maps",
+      type: "mapzones",
+      points: 2,
+      level: 2,
+      rank: true,
+      prompt: RANK_PEOPLE,
+      view: WORLD,
+      zones: [
+        { label: T("The circle", "Cirkeln", "El círculo"), circle: [101, 25, 4000], value: 4400, show: T("> 4 bn", "> 4 mdr", "> 4000 mill.") },
+        { label: T("Africa", "Afrika", "África"), within: [-20, -36, 52, 37.5], drop: ["Yemen", "Saudi Arabia", "Israel", "Palestine", "Jordan", "Lebanon", "Syria", "Iraq", "Kuwait", "Qatar", "Cyprus", "N. Cyprus"], at: [20, 5], value: 1500, show: BN(1.5) },
+        { label: T("The Americas", "Amerika", "América"), within: [-170, -57, -30, 84], drop: ["Greenland"], at: [-100, 42], value: 1050, show: BN(1) },
+        { label: T("Europe (without Russia)", "Europa (utan Ryssland)", "Europa (sin Rusia)"), within: [-25, 35, 45, 72], drop: ["Russia", "Turkey", "Syria", "Georgia", "Armenia", "Azerbaijan", "Iraq", "Iran"], at: [10, 50], value: 600, show: BN(0.6) },
+      ],
+      note: T(
+        "More than half the world's people live inside that circle, 4,000 km out from the middle of Asia, even though it holds only a small share of the planet's land.",
+        "Mer än hälften av världens människor bor inne i cirkeln, som når 4 000 km ut från mitten av Asien, trots att den bara rymmer en liten del av jordens land.",
+        "Más de la mitad de la población mundial vive dentro de ese círculo de 4000 km de radio en el centro de Asia, aunque abarca poca de la tierra del planeta."
       ),
     },
     {
@@ -70,7 +124,7 @@
       points: 2,
       level: 2,
       rank: true,
-      prompt: T("Rank the zones from most to fewest people", "Rangordna zonerna från flest till minst invånare", "Ordena las zonas de más a menos habitantes"),
+      prompt: RANK_PEOPLE,
       view: [-25, 35, 32, 71],
       zones: [
         { label: T("Nordic countries", "Norden", "Países nórdicos"), countries: ["Sweden", "Norway", "Finland", "Denmark", "Iceland"], at: [17, 64], value: 28, show: M(28) },
@@ -85,24 +139,49 @@
       ),
     },
     {
+      id: "zones-olympic-golds",
+      cat: "maps",
+      type: "mapzones",
+      points: 2,
+      level: 3,
+      rank: true,
+      prompt: T(
+        "Rank the zones by Summer Olympic gold medals of all time, most first",
+        "Rangordna zonerna efter antal guldmedaljer i sommar-OS genom tiderna, flest först",
+        "Ordena las zonas por medallas de oro olímpicas de verano de la historia, de más a menos"
+      ),
+      view: [-25, 35, 32, 71],
+      zones: [
+        { label: T("Nordic countries", "Norden", "Países nórdicos"), countries: ["Sweden", "Norway", "Finland", "Denmark", "Iceland"], at: [17, 64], value: 370, show: T("≈ 370 golds", "≈ 370 guld", "≈ 370 oros") },
+        { label: T("UK & Ireland", "Storbritannien & Irland", "Reino Unido e Irlanda"), countries: ["United Kingdom", "Ireland"], at: [-4.5, 54.5], value: 315, show: T("≈ 315 golds", "≈ 315 guld", "≈ 315 oros") },
+        { label: T("Benelux", "Benelux", "Benelux"), countries: ["Netherlands", "Belgium", "Luxembourg"], at: [3, 54.3], value: 155, show: T("≈ 155 golds", "≈ 155 guld", "≈ 155 oros") },
+        { label: T("Spain & Portugal", "Spanien & Portugal", "España y Portugal"), countries: ["Spain", "Portugal"], at: [-4, 40], value: 60, show: T("≈ 60 golds", "≈ 60 guld", "≈ 60 oros") },
+      ],
+      note: T(
+        "Counted up to Paris 2024. Sweden alone has about 150 summer golds, many from the early Games (Stockholm hosted in 1912), and Finland has about 100, largely from distance running and wrestling.",
+        "Räknat till och med Paris 2024. Sverige ensamt har runt 150 sommarguld, många från de tidiga spelen (Stockholm 1912), och Finland runt 100, mest från långdistanslöpning och brottning.",
+        "Contado hasta París 2024. Solo Suecia tiene unos 150 oros de verano, muchos de los primeros Juegos (Estocolmo 1912), y Finlandia unos 100, sobre todo en fondo y lucha."
+      ),
+    },
+    {
       id: "zones-asia-people",
       cat: "maps",
       type: "mapzones",
       points: 2,
-      level: 1,
+      level: 2,
       rank: true,
-      prompt: T("Rank the zones from most to fewest people", "Rangordna zonerna från flest till minst invånare", "Ordena las zonas de más a menos habitantes"),
-      view: [40, -12, 150, 75],
+      prompt: RANK_PEOPLE,
+      view: [25, -12, 150, 55],
       zones: [
-        { label: T("India", "Indien", "India"), countries: ["India"], at: [78, 21], value: 1450, show: T("≈ 1.45 bn", "≈ 1,45 mdr", "≈ 1450 mill.") },
-        { label: T("China", "Kina", "China"), countries: ["China"], at: [103, 34], value: 1410, show: T("≈ 1.41 bn", "≈ 1,41 mdr", "≈ 1410 mill.") },
+        { label: T("South Asia", "Sydasien", "Asia del Sur"), countries: ["India", "Pakistan", "Bangladesh", "Nepal", "Sri Lanka", "Bhutan"], at: [78, 21], value: 1920, show: BN(1.9) },
+        { label: T("East Asia", "Östasien", "Asia Oriental"), countries: ["China", "Japan", "South Korea", "North Korea", "Mongolia", "Taiwan"], at: [105, 35], value: 1640, show: BN(1.65) },
         { label: T("Southeast Asia", "Sydostasien", "Sudeste asiático"), countries: ["Indonesia", "Philippines", "Vietnam", "Thailand", "Myanmar", "Malaysia", "Cambodia", "Laos", "Timor-Leste", "Brunei"], at: [114, 0], value: 690, show: M(690) },
-        { label: T("Russia & Central Asia", "Ryssland & Centralasien", "Rusia y Asia Central"), countries: ["Russia", "Kazakhstan", "Uzbekistan", "Turkmenistan", "Kyrgyzstan", "Tajikistan"], at: [85, 60], value: 225, show: M(225) },
+        { label: T("Middle East", "Mellanöstern", "Oriente Medio"), countries: ["Turkey", "Iran", "Iraq", "Saudi Arabia", "Syria", "Jordan", "Israel", "Palestine", "Lebanon", "Yemen", "Oman", "United Arab Emirates", "Kuwait", "Qatar"], at: [46, 27], value: 375, show: M(375) },
       ],
       note: T(
-        "India passed China in 2023 as the country with the most people. All of Russia and Central Asia together has fewer people than Indonesia and the Philippines.",
-        "Indien gick om Kina 2023 som landet med flest invånare. Hela Ryssland och Centralasien har tillsammans färre invånare än Indonesien och Filippinerna.",
-        "India superó a China en 2023 como el país más poblado. Toda Rusia y Asia Central juntas tienen menos habitantes que Indonesia y Filipinas."
+        "South Asia passed East Asia when India overtook China (2023), and the gap keeps growing because China's population is now shrinking.",
+        "Sydasien gick om Östasien när Indien passerade Kina (2023), och skillnaden växer eftersom Kinas befolkning nu minskar.",
+        "Asia del Sur superó a Asia Oriental cuando India adelantó a China (2023), y la diferencia crece porque la población china ya disminuye."
       ),
     },
     {
@@ -112,80 +191,39 @@
       points: 2,
       level: 2,
       rank: true,
-      prompt: T("Rank the zones from most to fewest people", "Rangordna zonerna från flest till minst invånare", "Ordena las zonas de más a menos habitantes"),
+      prompt: RANK_PEOPLE,
       view: [-20, -36, 55, 38],
       zones: [
-        { label: T("Nigeria", "Nigeria", "Nigeria"), countries: ["Nigeria"], at: [8, 9.5], value: 230, show: M(230) },
+        { label: T("West Africa", "Västafrika", "África Occidental"), countries: ["Nigeria", "Ghana", "Côte d'Ivoire", "Senegal", "Mali", "Burkina Faso", "Niger", "Guinea", "Benin", "Togo", "Sierra Leone", "Liberia", "Guinea-Bissau", "Gambia", "Mauritania"], at: [-2, 13], value: 440, show: M(440) },
         { label: T("Horn of Africa", "Afrikas horn", "Cuerno de África"), countries: ["Ethiopia", "Somalia", "Somaliland", "Eritrea", "Djibouti"], at: [41, 8], value: 153, show: M(153) },
         { label: T("Southern Africa", "Södra Afrika", "África austral"), countries: ["South Africa", "Namibia", "Botswana", "Zimbabwe", "Mozambique", "Lesotho", "eSwatini"], at: [25, -24], value: 122, show: M(122) },
         { label: T("North-west Africa", "Nordvästafrika", "Noroeste de África"), countries: ["Morocco", "W. Sahara", "Algeria", "Tunisia", "Libya"], at: [4, 28], value: 105, show: M(105) },
       ],
       note: T(
-        "Nigeria alone has more people than Russia. The huge north-west of Africa is mostly Sahara, so its people live along the coasts.",
-        "Nigeria ensamt har fler invånare än Ryssland. Afrikas enorma nordväst är mest Sahara, så folk bor längs kusterna.",
-        "Solo Nigeria tiene más habitantes que Rusia. El enorme noroeste de África es casi todo Sáhara, así que la gente vive en las costas."
+        "Nigeria alone is about half of West Africa. The huge north-west is mostly Sahara, so its people live along the coasts.",
+        "Nigeria ensamt är ungefär halva Västafrika. Det enorma nordvästra Afrika är mest Sahara, så folk bor längs kusterna.",
+        "Solo Nigeria es casi la mitad de África Occidental. El enorme noroeste es casi todo Sáhara, así que la gente vive en las costas."
       ),
     },
     {
-      id: "zones-coffee",
+      id: "zones-americas-people",
       cat: "maps",
       type: "mapzones",
       points: 2,
-      level: 3,
+      level: 1,
       rank: true,
-      prompt: T("Rank the countries by how much coffee they grow, most first", "Rangordna länderna efter hur mycket kaffe de odlar, mest först", "Ordena los países por cuánto café producen, de más a menos"),
-      view: [-95, -35, 125, 38],
+      prompt: RANK_PEOPLE,
+      view: [-130, -57, -30, 60],
       zones: [
-        { label: T("Brazil", "Brasilien", "Brasil"), countries: ["Brazil"], at: [-52, -10], value: 35, show: T("≈ 35 % of the world's", "≈ 35 % av världens", "≈ 35 % del mundo") },
-        { label: T("Vietnam", "Vietnam", "Vietnam"), countries: ["Vietnam"], at: [107, 14], value: 17, show: T("≈ 17 %", "≈ 17 %", "≈ 17 %") },
-        { label: T("Colombia", "Colombia", "Colombia"), countries: ["Colombia"], at: [-73, 4], value: 7, show: T("≈ 7 %", "≈ 7 %", "≈ 7 %") },
-        { label: T("Ethiopia", "Etiopien", "Etiopía"), countries: ["Ethiopia"], at: [39, 8], value: 5, show: T("≈ 5 %", "≈ 5 %", "≈ 5 %") },
+        { label: T("USA & Canada", "USA & Kanada", "EE. UU. y Canadá"), countries: ["United States of America", "Canada"], at: [-100, 42], value: 380, show: M(380) },
+        { label: T("Mexico & Central America", "Mexiko & Centralamerika", "México y Centroamérica"), countries: ["Mexico", "Guatemala", "Belize", "Honduras", "El Salvador", "Nicaragua", "Costa Rica", "Panama"], at: [-102, 23], value: 182, show: M(182) },
+        { label: T("Andean countries", "Andinska länder", "Países andinos"), countries: ["Colombia", "Venezuela", "Ecuador", "Peru", "Bolivia"], at: [-72, -6], value: 145, show: M(145) },
+        { label: T("Southern Cone", "Södra konen", "Cono Sur"), countries: ["Argentina", "Chile", "Uruguay", "Paraguay"], at: [-65, -36], value: 76, show: M(76) },
       ],
       note: T(
-        "Vietnam is second mostly thanks to robusta, the stronger bean used in instant coffee and espresso blends. Ethiopia is where coffee comes from originally.",
-        "Vietnam är tvåa mest tack vare robusta, den starkare bönan i snabbkaffe och espressoblandningar. Etiopien är kaffets ursprungsland.",
-        "Vietnam es segundo sobre todo por la robusta, el grano más fuerte del café soluble y las mezclas de espresso. Etiopía es la cuna del café."
-      ),
-    },
-    {
-      id: "zones-languages",
-      cat: "maps",
-      type: "mapzones",
-      points: 1,
-      level: 2,
-      prompt: T("Which country has the most living languages?", "Vilket land har flest levande språk?", "¿Qué país tiene más lenguas vivas?"),
-      view: [-5, -14, 160, 38],
-      zones: [
-        { label: T("Papua New Guinea", "Papua Nya Guinea", "Papúa Nueva Guinea"), countries: ["Papua New Guinea"], at: [144, -6], value: 840, show: T("≈ 840", "≈ 840", "≈ 840") },
-        { label: T("Indonesia", "Indonesien", "Indonesia"), countries: ["Indonesia"], at: [120, -2], value: 710, show: T("≈ 710", "≈ 710", "≈ 710") },
-        { label: T("Nigeria", "Nigeria", "Nigeria"), countries: ["Nigeria"], at: [8, 9.5], value: 520, show: T("≈ 520", "≈ 520", "≈ 520") },
-        { label: T("India", "Indien", "India"), countries: ["India"], at: [78, 21], value: 450, show: T("≈ 450", "≈ 450", "≈ 450") },
-      ],
-      note: T(
-        "Papua New Guinea has around 840 languages for about 10 million people: roughly one language for every 12,000 people. Mountains and jungle kept valleys apart for thousands of years.",
-        "Papua Nya Guinea har runt 840 språk på ungefär 10 miljoner invånare: ungefär ett språk per 12 000 personer. Berg och djungel höll dalarna isär i tusentals år.",
-        "Papúa Nueva Guinea tiene unas 840 lenguas para unos 10 millones de personas: más o menos una lengua por cada 12 000. Montañas y selva aislaron los valles durante milenios."
-      ),
-    },
-    {
-      id: "zones-neighbours",
-      cat: "maps",
-      type: "mapzones",
-      points: 2,
-      level: 3,
-      rank: true,
-      prompt: T("Rank the countries by how many countries they border on land, most first", "Rangordna länderna efter hur många länder de gränsar till på land, flest först", "Ordena los países por cuántos países limitan con ellos por tierra, de más a menos"),
-      view: WORLD,
-      zones: [
-        { label: T("China", "Kina", "China"), countries: ["China"], at: [103, 34], value: 14, show: T("14 neighbours", "14 grannar", "14 vecinos") },
-        { label: T("Brazil", "Brasilien", "Brasil"), countries: ["Brazil"], at: [-52, -10], value: 10, show: T("10 neighbours", "10 grannar", "10 vecinos") },
-        { label: T("Germany", "Tyskland", "Alemania"), countries: ["Germany"], at: [10, 51], value: 9, show: T("9 neighbours", "9 grannar", "9 vecinos") },
-        { label: T("Turkey", "Turkiet", "Turquía"), countries: ["Turkey"], at: [35, 39], value: 8, show: T("8 neighbours", "8 grannar", "8 vecinos") },
-      ],
-      note: T(
-        "China and Russia share the record with 14 land neighbours each. Brazil borders every South American country except Chile and Ecuador (French Guiana counts as France).",
-        "Kina och Ryssland delar rekordet med 14 grannländer var. Brasilien gränsar till alla sydamerikanska länder utom Chile och Ecuador (Franska Guyana räknas som Frankrike).",
-        "China y Rusia comparten el récord con 14 vecinos terrestres cada una. Brasil limita con todos los países sudamericanos salvo Chile y Ecuador (la Guayana Francesa cuenta como Francia)."
+        "Mexico (≈ 130 M) makes up most of its zone. The Southern Cone is huge on the map but has fewer people than Mexico alone.",
+        "Mexiko (≈ 130 milj.) står för det mesta av sin zon. Södra konen är enorm på kartan men har färre invånare än bara Mexiko.",
+        "México (≈ 130 mill.) es la mayor parte de su zona. El Cono Sur es enorme en el mapa pero tiene menos habitantes que solo México."
       ),
     }
   );

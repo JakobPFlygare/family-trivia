@@ -47,7 +47,10 @@ window.WorldMap = (() => {
       const d = rings
         .map((r) => "M" + r.map(([lon, lat]) => project(lon, lat).map((v) => v.toFixed(2)).join(",")).join("L") + "Z")
         .join("");
-      return { name: g.properties.name, d };
+      // Rough centre (mean of the biggest ring), used to pick the countries inside a zone's area.
+      const big = rings.reduce((a, r) => (r.length > a.length ? r : a), []);
+      const c = big.length ? [big.reduce((s, p) => s + p[0], 0) / big.length, big.reduce((s, p) => s + p[1], 0) / big.length] : [0, 0];
+      return { name: g.properties.name, d, c };
     });
   }
 
@@ -97,23 +100,51 @@ window.WorldMap = (() => {
     return "M" + pts.map((p) => p.map((v) => v.toFixed(2)).join(",")).join("L") + "Z";
   }
 
+  // A circle of radius km around [lon, lat], following the Earth's curve.
+  function circlePath([lon0, lat0, km]) {
+    const R = 6371, d = km / R, la = (lat0 * Math.PI) / 180, lo = (lon0 * Math.PI) / 180, pts = [];
+    for (let i = 0; i <= 120; i++) {
+      const b = (i / 120) * 2 * Math.PI;
+      const lat = Math.asin(Math.sin(la) * Math.cos(d) + Math.cos(la) * Math.sin(d) * Math.cos(b));
+      const lon = lo + Math.atan2(Math.sin(b) * Math.sin(d) * Math.cos(la), Math.cos(d) - Math.sin(la) * Math.sin(lat));
+      pts.push(project((lon * 180) / Math.PI, (lat * 180) / Math.PI));
+    }
+    return "M" + pts.map((p) => p.map((v) => v.toFixed(2)).join(",")).join("L") + "Z";
+  }
+
+  // The countries a zone colours: its list, plus every country centred inside `within`
+  // ([lonW, latS, lonE, latN]), plus `add`, minus `drop`.
+  function members(z) {
+    const set = new Set(z.countries || []);
+    if (z.within) {
+      const [w, s, e, n] = z.within;
+      for (const c of countries || []) if (c.c[0] >= w && c.c[0] <= e && c.c[1] >= s && c.c[1] <= n) set.add(c.name);
+    }
+    (z.add || []).forEach((n) => set.add(n));
+    (z.drop || []).forEach((n) => set.delete(n));
+    return [...set];
+  }
+
   /*
    * opts: view, highlight (array of country names), pins: [{ lat, lon, tag, label, cls }],
-   * zones: [{ countries?: [names], box?: [lonW, latS, lonE, latN], cls }].
+   * zones: [{ countries?, within?, add?, drop?, box?: [lonW, latS, lonE, latN], circle?: [lon, lat, km], cls }].
    * tag is drawn inside the pin; label (answer) is drawn beside it. Zone countries get
    * the zone's class (its colour); boxes are drawn as tinted outlines over the land.
    */
   function svg({ view = [-170, -57, 180, 80], highlight = [], pins = [], zones = [], boxW = 800, boxH = 600 }) {
     const [vx, vy, vw, vh] = viewBox(view);
     const hl = new Set(highlight);
-    const zoneOf = new Map(zones.flatMap((z) => (z.countries || []).map((c) => [c, z.cls])));
+    const zoneOf = new Map(zones.flatMap((z) => members(z).map((c) => [c, z.cls])));
     // Pins keep a fixed on-screen size (≈13 px phone, ≈17 px iPad) whatever the zoom.
     const shownW = Math.min(boxW, (boxH * vw) / vh);
     const r = (vw / shownW) * (boxW >= 700 ? 17 : 13);
     const land = countries
       .map((c) => `<path d="${c.d}" class="${hl.has(c.name) ? "hl" : zoneOf.get(c.name) || ""}"><title>${esc(c.name)}</title></path>`)
       .join("");
-    const boxes = zones.filter((z) => z.box).map((z) => `<path class="zbox ${z.cls}" d="${boxPath(z.box)}"/>`).join("");
+    const boxes = zones
+      .filter((z) => z.box || z.circle)
+      .map((z) => `<path class="zbox ${z.cls}" d="${z.box ? boxPath(z.box) : circlePath(z.circle)}"/>`)
+      .join("");
     const pts = pins.map((p) => ({ ...p, xy: project(p.lon, p.lat) }));
     const marks = pts
       .map(({ xy: [x, y], tag, cls }) => {
@@ -150,5 +181,5 @@ window.WorldMap = (() => {
   }
 
   const names = () => (countries || []).map((c) => c.name);
-  return { load, svg, names };
+  return { load, svg, names, members };
 })();

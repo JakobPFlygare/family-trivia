@@ -311,9 +311,9 @@
         const rev = el.dataset.rev === "1";
         const pins = (d.pins || []).map((p) => ({ ...p, tag: p.letter, label: rev ? t(p.label) : null, cls: rev ? "rev" : "" }));
         // Zones: coloured countries or boxes, each with a big lettered marker (its figure on reveal).
-        const zones = (d.zones || []).map((z) => ({ countries: z.countries, box: z.box, cls: `z${z.idx}` }));
+        const zones = (d.zones || []).map((z) => ({ ...z, cls: `z${z.idx}` }));
         for (const z of d.zones || []) {
-          const [lon, lat] = z.at || [(z.box[0] + z.box[2]) / 2, (z.box[1] + z.box[3]) / 2];
+          const [lon, lat] = z.at || (z.circle ? z.circle.slice(0, 2) : [(z.box[0] + z.box[2]) / 2, (z.box[1] + z.box[3]) / 2]);
           pins.push({ lon, lat, tag: z.letter, label: rev ? t(z.show) : null, cls: `zpin z${z.idx}` });
         }
         const highlight = [...(q.highlight || []), ...(q.pins || []).filter((p) => p.country).map((p) => p.country)];
@@ -842,7 +842,7 @@
       case "mapname": return mapBlock(q, d, false);
       case "mapplace": return mapBlock(q, d, false) + `<div class="items names">${d.names.map((n) => itemCard({ label: n.label, letter: n.letter }, "compact")).join("")}</div>`;
       case "mapcolor": return mapBlock(q, d, false) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>`;
-      case "mapzones": return mapBlock(q, d, false) + `<div class="items names">${d.zones.map((z) => itemCard({ label: z.label, letter: z.letter }, `compact zchip z${z.idx}`)).join("")}</div>`;
+      case "mapzones": return mapBlock(q, d, false); // no names: working out what is in each zone is the game
       case "estimate": return q.wiki || q.emoji ? `<div class="items one">${itemCard({ label: "", wiki: q.wiki, emoji: q.emoji }, "pic", false, null)}</div>` : "";
       default: return `<div class="items fit">${d.items.map((it) => itemCard(it)).join("")}</div>`;
     }
