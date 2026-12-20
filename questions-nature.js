@@ -1,0 +1,256 @@
+/* Nature, space and science questions. Same format as questions.js. */
+(() => {
+  const T = (en, sv, es) => ({ en, sv, es });
+  const ORDER_SMALL = T("Smallest to largest", "Minst till störst", "Del más pequeño al más grande");
+  const TIMELINE = T("Where do the numbered events fit on the timeline?", "Var passar de numrerade händelserna in på tidslinjen?", "¿Dónde encajan los eventos numerados en la línea del tiempo?");
+
+  window.QUESTIONS.push(
+    // ───────────── NATURE ─────────────
+    {
+      id: "nat-mammals",
+      cat: "nature",
+      type: "group",
+      points: 2,
+      prompt: T("Mammal or not?", "Däggdjur eller inte?", "¿Mamífero o no?"),
+      groups: [
+        { key: "m", label: T("Mammal", "Däggdjur", "Mamífero") },
+        { key: "n", label: T("Not a mammal", "Inte däggdjur", "No es mamífero") },
+      ],
+      items: [
+        { label: T("Dolphin", "Delfin", "Delfín"), group: "m", emoji: "🐬", wiki: "Dolphin" },
+        { label: T("Penguin", "Pingvin", "Pingüino"), group: "n", show: T("bird", "fågel", "ave"), emoji: "🐧", wiki: "Penguin" },
+        { label: T("Bat", "Fladdermus", "Murciélago"), group: "m", emoji: "🦇", wiki: "Bat" },
+        { label: T("Whale shark", "Valhaj", "Tiburón ballena"), group: "n", show: T("fish", "fisk", "pez"), emoji: "🦈", wiki: "Whale_shark" },
+        { label: T("Platypus", "Näbbdjur", "Ornitorrinco"), group: "m", show: T("lays eggs!", "lägger ägg!", "¡pone huevos!"), wiki: "Platypus" },
+        { label: T("Axolotl", "Axolotl", "Ajolote"), group: "n", show: T("amphibian", "groddjur", "anfibio"), wiki: "Axolotl" },
+        { label: T("Hedgehog", "Igelkott", "Erizo"), group: "m", emoji: "🦔", wiki: "Hedgehog" },
+        { label: T("Sea turtle", "Havssköldpadda", "Tortuga marina"), group: "n", show: T("reptile", "kräldjur", "reptil"), emoji: "🐢", wiki: "Sea_turtle" },
+      ],
+    },
+    {
+      id: "nat-australia",
+      cat: "nature",
+      type: "odd",
+      prompt: T("Which animal is NOT native to Australia?", "Vilket djur kommer INTE från Australien?", "¿Qué animal NO es originario de Australia?"),
+      items: [
+        { label: T("Kangaroo", "Känguru", "Canguro"), emoji: "🦘", wiki: "Kangaroo" },
+        { label: T("Koala", "Koala", "Koala"), emoji: "🐨", wiki: "Koala" },
+        { label: T("Armadillo", "Bälta (armadillo)", "Armadillo"), odd: true, show: T("the Americas", "Amerika", "América"), wiki: "Armadillo" },
+        { label: T("Wombat", "Vombat", "Wombat"), wiki: "Wombat" },
+        { label: T("Platypus", "Näbbdjur", "Ornitorrinco"), wiki: "Platypus" },
+      ],
+      note: T("Armadillos live in the Americas – the nine-banded armadillo is found from the US down through Mexico to Argentina.", "Bältor lever i Amerika – niobandad bälta finns från USA via Mexiko ner till Argentina.", "Los armadillos viven en América: el armadillo de nueve bandas va de EE. UU., pasando por México, hasta Argentina."),
+    },
+    {
+      id: "nat-weight",
+      cat: "nature",
+      type: "order",
+      desc: true,
+      prompt: T("Heaviest to lightest (a typical adult)", "Tyngst till lättast (en vanlig vuxen)", "Del más pesado al más ligero (un adulto típico)"),
+      items: [
+        { label: T("Giraffe", "Giraff", "Jirafa"), value: 1200, show: "≈ 1.2 t", emoji: "🦒", wiki: "Giraffe" },
+        { label: T("Blue whale", "Blåval", "Ballena azul"), value: 120000, show: "≈ 100–150 t", emoji: "🐋", wiki: "Blue_whale" },
+        { label: T("Jaguar", "Jaguar", "Jaguar"), value: 80, show: "≈ 60–100 kg", emoji: "🐆", wiki: "Jaguar" },
+        { label: T("African elephant", "Afrikansk elefant", "Elefante africano"), value: 6000, show: "≈ 6 t", emoji: "🐘", wiki: "African_bush_elephant" },
+        { label: T("Polar bear", "Isbjörn", "Oso polar"), value: 450, show: "≈ 450 kg", emoji: "🐻‍❄️", wiki: "Polar_bear" },
+      ],
+    },
+    {
+      id: "nat-legs",
+      cat: "nature",
+      type: "order",
+      prompt: T("Fewest to most legs", "Minst till flest ben", "De menos a más patas"),
+      items: [
+        { label: T("Spider", "Spindel", "Araña"), value: 8, show: "8", emoji: "🕷️" },
+        { label: T("Snake", "Orm", "Serpiente"), value: 0, show: "0", emoji: "🐍" },
+        { label: T("Crab", "Krabba", "Cangrejo"), value: 10, show: "10", emoji: "🦀" },
+        { label: T("Ostrich", "Struts", "Avestruz"), value: 2, show: "2", emoji: "🪶", wiki: "Common_ostrich" },
+        { label: T("Ant", "Myra", "Hormiga"), value: 6, show: "6", emoji: "🐜" },
+      ],
+      note: T("Crabs have ten legs if you count the two claws – they're decapods, \"ten feet\".", "Krabbor har tio ben om man räknar klorna – de är tiofotingar.", "Los cangrejos tienen diez patas si cuentas las pinzas: son decápodos, \"diez pies\"."),
+    },
+    {
+      id: "nat-national-animals",
+      cat: "nature",
+      type: "match",
+      prompt: T("Match the animal to the country it symbolises", "Para ihop djuret med landet det symboliserar", "Relaciona el animal con el país que simboliza"),
+      pairs: [
+        { left: { label: T("Golden eagle", "Kungsörn", "Águila real"), wiki: "Golden_eagle" }, right: { label: T("Mexico", "Mexiko", "México"), emoji: "🇲🇽" } },
+        { left: { label: T("Bald eagle", "Vithövdad havsörn", "Águila calva"), wiki: "Bald_eagle" }, right: { label: T("USA", "USA", "EE. UU."), emoji: "🇺🇸" } },
+        { left: { label: T("Kiwi", "Kivi", "Kiwi"), wiki: "Kiwi_(bird)" }, right: { label: T("New Zealand", "Nya Zeeland", "Nueva Zelanda"), emoji: "🇳🇿" } },
+        { left: { label: T("Kangaroo", "Känguru", "Canguro"), wiki: "Kangaroo" }, right: { label: T("Australia", "Australien", "Australia"), emoji: "🇦🇺" } },
+        { left: { label: T("Giant panda", "Jättepanda", "Panda gigante"), wiki: "Giant_panda" }, right: { label: T("China", "Kina", "China"), emoji: "🇨🇳" } },
+      ],
+    },
+    {
+      id: "nat-bones",
+      cat: "nature",
+      type: "estimate",
+      prompt: T("How many bones are there in an adult human body?", "Hur många ben finns det i en vuxen människas kropp?", "¿Cuántos huesos tiene el cuerpo humano adulto?"),
+      emoji: "🦴",
+      answer: "206",
+      note: T("Babies are born with around 300 – many fuse together as we grow.", "Bebisar föds med ungefär 300 – många växer ihop med åren.", "Los bebés nacen con unos 300; muchos se fusionan al crecer."),
+    },
+    {
+      id: "nat-heartbeats",
+      cat: "nature",
+      type: "estimate",
+      prompt: T("How many times does a human heart beat in one day?", "Hur många gånger slår ett människohjärta på ett dygn?", "¿Cuántas veces late un corazón humano en un día?"),
+      emoji: "❤️",
+      answer: "≈ 100 000",
+      note: T("About 70 beats a minute × 1 440 minutes.", "Ungefär 70 slag i minuten × 1 440 minuter.", "Unos 70 latidos por minuto × 1 440 minutos."),
+    },
+
+    // ───────────── SPACE ─────────────
+    {
+      id: "space-moons",
+      cat: "space",
+      type: "order",
+      prompt: T("Smallest to largest (diameter)", "Minst till störst (diameter)", "Del más pequeño al más grande (diámetro)"),
+      items: [
+        { label: T("Our Moon", "Vår måne", "Nuestra Luna"), value: 3474, show: "3 474 km", wiki: "Moon" },
+        { label: T("Mercury (planet)", "Merkurius (planet)", "Mercurio (planeta)"), value: 4879, show: "4 879 km", wiki: "Mercury_(planet)" },
+        { label: T("Ganymede (Jupiter's moon)", "Ganymedes (Jupiters måne)", "Ganímedes (luna de Júpiter)"), value: 5268, show: "5 268 km", wiki: "Ganymede_(moon)" },
+        { label: T("Pluto", "Pluto", "Plutón"), value: 2377, show: "2 377 km", wiki: "Pluto" },
+        { label: T("Titan (Saturn's moon)", "Titan (Saturnus måne)", "Titán (luna de Saturno)"), value: 5150, show: "5 150 km", wiki: "Titan_(moon)" },
+      ],
+      note: T("Two moons in our solar system are bigger than the planet Mercury.", "Två månar i vårt solsystem är större än planeten Merkurius.", "Dos lunas de nuestro sistema solar son más grandes que el planeta Mercurio."),
+    },
+    {
+      id: "space-longer",
+      cat: "space",
+      type: "duel",
+      prompt: T("Which takes longer?", "Vilken tar längst tid?", "¿Qué dura más?"),
+      pairs: [
+        [{ label: T("A day on Venus", "Ett dygn på Venus", "Un día en Venus"), value: 243, show: T("243 Earth days", "243 jorddygn", "243 días terrestres"), wiki: "Venus" }, { label: T("A year on Venus", "Ett år på Venus", "Un año en Venus"), value: 225, show: T("225 Earth days", "225 jorddygn", "225 días terrestres"), emoji: "🪐" }],
+        [{ label: T("One lap of Earth for the ISS", "Ett varv runt jorden för ISS", "Una vuelta a la Tierra de la ISS"), value: 92, show: "≈ 92 min", wiki: "International_Space_Station" }, { label: T("A football match (normal time)", "En fotbollsmatch (ordinarie tid)", "Un partido de fútbol (tiempo reglamentario)"), value: 90, show: "90 min", emoji: "⚽" }],
+        [{ label: T("Sunlight reaching Earth", "Solljuset att nå jorden", "La luz del Sol en llegar a la Tierra"), value: 500, show: "≈ 8 min 20 s", emoji: "☀️" }, { label: "Bohemian Rhapsody", value: 355, show: "5 min 55 s", wiki: "Bohemian_Rhapsody" }],
+      ],
+      note: T("Venus spins so slowly that its day is longer than its year.", "Venus snurrar så långsamt att ett dygn är längre än ett år.", "Venus gira tan despacio que su día dura más que su año."),
+    },
+    {
+      id: "space-timeline",
+      cat: "space",
+      type: "timeline",
+      points: 2,
+      prompt: TIMELINE,
+      anchors: [
+        { label: T("Sputnik, the first satellite", "Sputnik, första satelliten", "Sputnik, el primer satélite"), value: 1957, show: "1957", wiki: "Sputnik_1" },
+        { label: T("First Moon landing", "Första månlandningen", "Primera llegada a la Luna"), value: 1969, show: "1969", wiki: "Apollo_11" },
+        { label: T("First crew moves into the ISS", "Första besättningen flyttar in på ISS", "La primera tripulación llega a la ISS"), value: 2000, show: "2000", wiki: "International_Space_Station" },
+      ],
+      items: [
+        { label: T("Yuri Gagarin, the first human in space", "Jurij Gagarin, första människan i rymden", "Yuri Gagarin, el primer humano en el espacio"), value: 1961, show: "1961", wiki: "Yuri_Gagarin" },
+        { label: T("The Hubble telescope is launched", "Hubbleteleskopet skjuts upp", "Se lanza el telescopio Hubble"), value: 1990, show: "1990", wiki: "Hubble_Space_Telescope" },
+        { label: T("The first photo of a black hole", "Första bilden av ett svart hål", "La primera foto de un agujero negro"), value: 2019, show: "2019", wiki: "Messier_87" },
+      ],
+    },
+    {
+      id: "space-notplanet",
+      cat: "space",
+      type: "pair",
+      prompt: T("Which two are NOT planets?", "Vilka två är INTE planeter?", "¿Cuáles dos NO son planetas?"),
+      items: [
+        { label: T("Neptune", "Neptunus", "Neptuno"), show: T("planet", "planet", "planeta"), wiki: "Neptune" },
+        { label: T("Pluto", "Pluto", "Plutón"), pair: true, show: T("dwarf planet since 2006", "dvärgplanet sedan 2006", "planeta enano desde 2006"), wiki: "Pluto" },
+        { label: T("Mars", "Mars", "Marte"), show: T("planet", "planet", "planeta"), wiki: "Mars" },
+        { label: T("Titan", "Titan", "Titán"), pair: true, show: T("Saturn's moon", "Saturnus måne", "luna de Saturno"), wiki: "Titan_(moon)" },
+        { label: T("Uranus", "Uranus", "Urano"), show: T("planet", "planet", "planeta"), wiki: "Uranus" },
+      ],
+    },
+
+    // ───────────── SCIENCE & MATHS ─────────────
+    {
+      id: "sci-tiny",
+      cat: "science",
+      type: "order",
+      prompt: ORDER_SMALL,
+      items: [
+        { label: T("A red blood cell", "En röd blodkropp", "Un glóbulo rojo"), value: 7, show: "≈ 7 µm", wiki: "Red_blood_cell" },
+        { label: T("An atom", "En atom", "Un átomo"), value: 0.0001, show: "≈ 0.1 nm", emoji: "⚛️" },
+        { label: T("A grain of salt", "Ett saltkorn", "Un grano de sal"), value: 300, show: "≈ 0.3 mm", emoji: "🧂" },
+        { label: T("A flu virus", "Ett influensavirus", "Un virus de la gripe"), value: 0.1, show: "≈ 100 nm", wiki: "Influenza_A_virus" },
+        { label: T("The width of a human hair", "Bredden på ett hårstrå", "El grosor de un cabello"), value: 70, show: "≈ 70 µm", emoji: "💇" },
+      ],
+    },
+    {
+      id: "sci-elements",
+      cat: "science",
+      type: "group",
+      points: 2,
+      prompt: T("Real element or made up?", "Riktigt grundämne eller påhittat?", "¿Elemento real o inventado?"),
+      groups: [
+        { key: "real", label: T("Real", "Riktigt", "Real") },
+        { key: "fake", label: T("Made up", "Påhittat", "Inventado") },
+      ],
+      items: [
+        { label: T("Neon", "Neon", "Neón"), group: "real", show: "Ne" },
+        { label: T("Kryptonite", "Kryptonit", "Kryptonita"), group: "fake", show: "Superman" },
+        { label: T("Titanium", "Titan", "Titanio"), group: "real", show: "Ti" },
+        { label: T("Unobtainium", "Unobtainium", "Unobtainium"), group: "fake", show: "Avatar" },
+        { label: T("Einsteinium", "Einsteinium", "Einstenio"), group: "real", show: "Es" },
+        { label: T("Vibranium", "Vibranium", "Vibranium"), group: "fake", show: "Marvel" },
+        { label: T("Tennessine", "Tenness", "Teneso"), group: "real", show: "Ts" },
+        { label: T("Adamantium", "Adamantium", "Adamantium"), group: "fake", show: "X-Men" },
+      ],
+    },
+    {
+      id: "sci-bignumbers",
+      cat: "science",
+      type: "duel",
+      prompt: T("Which number is bigger?", "Vilket tal är störst?", "¿Qué número es mayor?"),
+      pairs: [
+        [{ label: T("Stars in the Milky Way", "Stjärnor i Vintergatan", "Estrellas en la Vía Láctea"), value: 200, show: T("≈ 100–400 billion", "≈ 100–400 miljarder", "≈ 100–400 mil millones"), emoji: "🌌" }, { label: T("Trees on Earth", "Träd på jorden", "Árboles en la Tierra"), value: 3000, show: T("≈ 3 trillion", "≈ 3 biljoner", "≈ 3 billones"), emoji: "🌳" }],
+        [{ label: T("Neurons in a human brain", "Nervceller i en människohjärna", "Neuronas en un cerebro humano"), value: 86, show: T("≈ 86 billion", "≈ 86 miljarder", "≈ 86 mil millones"), emoji: "🧠" }, { label: T("People who have ever lived", "Människor som någonsin levt", "Personas que han vivido jamás"), value: 117, show: T("≈ 117 billion", "≈ 117 miljarder", "≈ 117 mil millones"), emoji: "👥" }],
+        [{ label: T("Seconds in a year", "Sekunder på ett år", "Segundos en un año"), value: 31.5, show: "≈ 31.5 M", emoji: "⏱️" }, { label: T("People in Sweden", "Invånare i Sverige", "Habitantes de Suecia"), value: 10.6, show: "≈ 10.6 M", emoji: "🇸🇪" }],
+      ],
+    },
+    {
+      id: "math-constants",
+      cat: "science",
+      type: "order",
+      points: 2,
+      prompt: ORDER_SMALL,
+      items: [
+        { label: "π", value: 3.14159, show: "3.1416", emoji: "π" },
+        { label: "√10", value: 3.16228, show: "3.1623", emoji: "√10" },
+        { label: "e", value: 2.71828, show: "2.7183", emoji: "e" },
+        { label: "22/7", value: 3.142857, show: "3.1429", emoji: "22/7" },
+        { label: T("φ (the golden ratio)", "φ (gyllene snittet)", "φ (número áureo)"), value: 1.618, show: "1.618", emoji: "φ" },
+      ],
+      note: T("22/7 is the classic school approximation of π – it's a little too big.", "22/7 är skolans klassiska närmevärde för π – det är lite för stort.", "22/7 es la aproximación escolar clásica de π: se pasa un poquito."),
+    },
+    {
+      id: "math-prime",
+      cat: "science",
+      type: "odd",
+      prompt: T("Which one is NOT a prime number?", "Vilket är INTE ett primtal?", "¿Cuál NO es un número primo?"),
+      items: [
+        { label: "17", emoji: "17" },
+        { label: "29", emoji: "29" },
+        { label: "51", odd: true, show: "3 × 17", emoji: "51" },
+        { label: "97", emoji: "97" },
+        { label: "2", emoji: "2" },
+      ],
+    },
+    {
+      id: "math-chessboard",
+      cat: "science",
+      type: "estimate",
+      points: 2,
+      prompt: T("How many squares of ANY size are there on a chessboard?", "Hur många kvadrater av ALLA storlekar finns det på ett schackbräde?", "¿Cuántos cuadrados de CUALQUIER tamaño hay en un tablero de ajedrez?"),
+      emoji: "♟️",
+      answer: "204",
+      note: T("64 small + 49 (2×2) + 36 + 25 + 16 + 9 + 4 + 1 (the whole board).", "64 små + 49 (2×2) + 36 + 25 + 16 + 9 + 4 + 1 (hela brädet).", "64 pequeños + 49 (2×2) + 36 + 25 + 16 + 9 + 4 + 1 (el tablero entero)."),
+    },
+    {
+      id: "sci-boil",
+      cat: "science",
+      type: "estimate",
+      prompt: T("At what temperature (°C) does water boil in Mexico City, 2 240 m up?", "Vid vilken temperatur (°C) kokar vatten i Mexico City, 2 240 m över havet?", "¿A qué temperatura (°C) hierve el agua en la Ciudad de México, a 2 240 m de altura?"),
+      wiki: "Mexico_City",
+      answer: "≈ 93 °C",
+      note: T("Lower air pressure means water boils at a lower temperature – pasta takes a bit longer.", "Lägre lufttryck gör att vattnet kokar vid lägre temperatur – pastan tar lite längre tid.", "Con menos presión atmosférica el agua hierve a menor temperatura: la pasta tarda un poco más."),
+    }
+  );
+})();

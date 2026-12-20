@@ -31,6 +31,12 @@ window.CATEGORIES = {
   music: { icon: "🎵", name: { en: "Music", sv: "Musik", es: "Música" } },
   f1: { icon: "🏎️", name: { en: "F1", sv: "F1", es: "F1" } },
   culture: { icon: "🌮", name: { en: "Sweden × Mexico", sv: "Sverige × Mexiko", es: "Suecia × México" } },
+  nature: { icon: "🐾", name: { en: "Nature", sv: "Natur", es: "Naturaleza" } },
+  space: { icon: "🚀", name: { en: "Space", sv: "Rymden", es: "Espacio" } },
+  sport: { icon: "⚽", name: { en: "Sport", sv: "Sport", es: "Deporte" } },
+  food: { icon: "🍽️", name: { en: "Food & drink", sv: "Mat & dryck", es: "Comida y bebida" } },
+  words: { icon: "🔤", name: { en: "Language", sv: "Språk", es: "Idiomas" } },
+  mixed: { icon: "🎲", name: { en: "Mixed bag", sv: "Blandat", es: "De todo un poco" } },
 };
 
 window.QUESTIONS = [

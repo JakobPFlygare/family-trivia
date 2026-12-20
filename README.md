@@ -29,8 +29,10 @@ list, so it never spoils or uses up real questions. The samples live in `demo.js
 
 ## Adding questions
 
-Edit `questions.js`. The comment at the top describes the four question types
-(`order`, `group`, `odd`, `estimate`) and their fields.
+Questions live in `questions.js` (which also lists the categories) plus
+`questions-nature.js`, `questions-world.js` and `questions-culture.js`, which add to
+the same list. The comment at the top of `questions.js` describes the eight question
+types and their fields. Every text is `{ en, sv, es }` or a plain string.
 
 ## Hosting on GitHub Pages
 
