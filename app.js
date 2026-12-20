@@ -320,7 +320,7 @@
   //   golden: [ids], picker: team id, jokers: { teamId: true once used },
   //   run: null | { tile, step 0–2, phase "intro"|"q"|"wager"|"summary", joker: [ids], pts, dbl, lost, last, stole },
   //   final: null | { id, phase "wager"|"q"|"done", tier: { teamId: 0|0.25|0.5|1 }, delta } }
-  const level = (q) => (window.LEVELS || {})[q.id] || 2;
+  const level = (q) => q.level || (window.LEVELS || {})[q.id] || 2;
   const TYPE_THEMES = [
     { icon: "🔢", types: ["order"], name: { en: "Put in order", sv: "Sortera", es: "Ordena" } },
     { icon: "⏳", types: ["timeline"], name: { en: "Timelines", sv: "Tidslinjer", es: "Líneas del tiempo" } },
