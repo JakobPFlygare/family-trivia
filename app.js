@@ -1,12 +1,18 @@
 /* Christmas Trivia – vanilla JS, no build step. State lives in localStorage. */
 (() => {
-  const STORE = "xmasTrivia.v1";
-  const QUESTIONS = window.QUESTIONS;
-  const CATEGORIES = window.CATEGORIES;
+  // ?demo swaps in throwaway sample questions with their own saved state,
+  // so trying the app never spoils or uses up real questions.
+  const DEMO = new URLSearchParams(location.search).has("demo");
+  const STORE = DEMO ? "xmasTrivia.demo" : "xmasTrivia.v1";
+  const QUESTIONS = DEMO ? window.DEMO_QUESTIONS : window.QUESTIONS;
+  const CATEGORIES = DEMO ? window.DEMO_CATEGORIES : window.CATEGORIES;
 
   // ---------- UI strings ----------
   const UI = {
     subtitle: { en: "Questions where you can reason your way to points", sv: "Frågor där man kan resonera sig fram till poäng", es: "Preguntas donde puedes razonar para ganar puntos" },
+    demoOn: { en: "Demo mode: sample questions, one per type. Nothing here touches the real game.", sv: "Demoläge: exempelfrågor, en per typ. Inget här påverkar det riktiga spelet.", es: "Modo demo: preguntas de ejemplo, una por tipo. Nada aquí afecta al juego real." },
+    demoTry: { en: "Try every question type (demo)", sv: "Testa alla frågetyper (demo)", es: "Prueba todos los tipos de pregunta (demo)" },
+    demoExit: { en: "Leave demo", sv: "Lämna demo", es: "Salir del demo" },
     players: { en: "Players", sv: "Spelare", es: "Jugadores" },
     addPlayer: { en: "Add a player…", sv: "Lägg till spelare…", es: "Añadir jugador…" },
     add: { en: "Add", sv: "Lägg till", es: "Añadir" },
@@ -193,7 +199,10 @@
       return render();
     }
     // Avoid repeating the last category or question type when possible.
-    let from = p.filter((q) => q.cat !== S.lastCat && q.type !== S.lastType);
+    // The demo goes through its questions in order, one per type.
+    let from = DEMO ? [p[0]] : null;
+    if (!from)
+      from = p.filter((q) => q.cat !== S.lastCat && q.type !== S.lastType);
     if (!from.length) from = p.filter((q) => q.cat !== S.lastCat);
     if (!from.length) from = p;
     const q = from[Math.floor(Math.random() * from.length)];
@@ -240,6 +249,7 @@
     return `
       <div class="topbar"><div class="spacer"></div>${langSwitch()}</div>
       <div class="hero"><h1>🎄 Christmas Trivia 🌮</h1><p>${t(UI.subtitle)}</p></div>
+      ${DEMO ? `<div class="demo-banner">🧪 ${t(UI.demoOn)} <a href="./">${t(UI.demoExit)}</a></div>` : ""}
 
       <div class="panel">
         <h2>${t(UI.players)}</h2>
@@ -266,7 +276,8 @@
       <div class="small-links">
         <button data-act="resetScores">${t(UI.resetScores)}</button>
         <button data-act="resetUsed">${t(UI.resetUsed)} (${S.used.length})</button>
-      </div>`;
+      </div>
+      ${DEMO ? "" : `<div class="small-links"><a href="?demo">🧪 ${t(UI.demoTry)}</a></div>`}`;
   }
 
   function itemCard(it, extra = "", showVal = false, letter = it.letter) {
@@ -340,7 +351,7 @@
     return `
       <div class="topbar">
         <button class="chip" data-act="home">☰ <span class="hide-xs">${t(UI.home)}</span></button>
-        <span class="chip">${t(UI.question)} ${S.count}</span>
+        <span class="chip">${DEMO ? "🧪 " : ""}${t(UI.question)} ${S.count}</span>
         <div class="spacer"></div>
         <button class="chip" data-act="board" aria-label="${t(UI.scores)}">🏆</button>
         ${langSwitch()}

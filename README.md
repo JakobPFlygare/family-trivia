@@ -21,6 +21,12 @@ python3 -m http.server 8935
 
 Open http://localhost:8935.
 
+## Demo mode
+
+Open the site with `?demo` (or use the link at the bottom of the menu) to play one
+harmless sample question per type. Demo mode has its own players, scores and played
+list, so it never spoils or uses up real questions. The samples live in `demo.js`.
+
 ## Adding questions
 
 Edit `questions.js`. The comment at the top describes the four question types

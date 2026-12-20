@@ -233,6 +233,12 @@ button.chip:active { background: rgba(255, 255, 255, 0.2); }
 .board-row .adj button { background: rgba(255,255,255,0.1); color: var(--light); width: 34px; height: 34px; border-radius: 8px; }
 
 .dimtxt { opacity: 0.6; }
+.small-links a { color: rgba(244,239,228,0.6); font-size: 0.85rem; }
+.demo-banner {
+  background: rgba(232, 182, 76, 0.15); border: 1px solid var(--gold); color: var(--light);
+  border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 0.95rem;
+}
+.demo-banner a { color: var(--gold); font-weight: 700; margin-left: 6px; }
 
 /* ---------- compact cards (timeline, duels, match) ---------- */
 .item.compact { flex-direction: row; align-items: center; min-width: 0; }
