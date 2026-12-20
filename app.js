@@ -47,6 +47,14 @@
     writeMatch: { en: "Write number + letter, e.g.", sv: "Skriv siffra + bokstav, t.ex.", es: "Escribe número + letra, p. ej." },
     writePair: { en: "Write the two letters.", sv: "Skriv de två bokstäverna.", es: "Escribe las dos letras." },
     writeMapName: { en: "Write a name for each number.", sv: "Skriv ett namn för varje siffra.", es: "Escribe un nombre para cada número." },
+    writeTuneSong: { en: "1 point for the title, 1 for the artist (mark ½ for one of them).", sv: "1 poäng för titeln, 1 för artisten (½ för en av dem).", es: "1 punto por el título y 1 por el artista (½ si solo uno)." },
+    writeTuneFilm: { en: "Write the film.", sv: "Skriv filmen.", es: "Escribe la película." },
+    writeTuneYear: { en: "Write a year. Within 2 years counts.", sv: "Skriv ett år. Inom 2 år räknas.", es: "Escribe un año. Vale con acertar ±2 años." },
+    tunePlay: { en: "Play", sv: "Spela", es: "Reproducir" },
+    tuneLoading: { en: "Loading the song…", sv: "Laddar låten…", es: "Cargando la canción…" },
+    tuneFail: { en: "Couldn't load the song. Check the internet, or pick Other question.", sv: "Kunde inte ladda låten. Kolla internet, eller välj Annan fråga.", es: "No se pudo cargar la canción. Revisa internet o elige Otra pregunta." },
+    tuneClip: { en: "{s}-second clip · tap to play", sv: "{s} sekunder · tryck för att spela", es: "{s} segundos · toca para escuchar" },
+    tuneFull: { en: "Tap to hear more", sv: "Tryck för att höra mer", es: "Toca para escuchar más" },
     writeZonePick: { en: "Write one letter.", sv: "Skriv en bokstav.", es: "Escribe una letra." },
     writeMapColor: { en: "Write the letter of the right answer.", sv: "Skriv bokstaven för rätt svar.", es: "Escribe la letra de la respuesta correcta." },
     mapLoading: { en: "Loading map…", sv: "Laddar karta…", es: "Cargando mapa…" },
@@ -112,6 +120,7 @@
       mapplace: { en: "Place on the map", sv: "Placera på kartan", es: "Ubica en el mapa" },
       mapcolor: { en: "Map colours", sv: "Kartfärger", es: "Colores del mapa" },
       mapzones: { en: "Map zones", sv: "Kartzoner", es: "Zonas del mapa" },
+      tune: { en: "Name that tune", sv: "Gissa låten", es: "Adivina la canción" },
     },
   };
 
@@ -187,6 +196,9 @@
     estimate: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M18 12a6 6 0 1 1-12 0a6 6 0 1 1 12 0M14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0",
     pins: "M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z M14.5 10a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0",
     zones: "M3 3h18v18H3z M12 3v18 M3 12h18",
+    tune: "M3 18v-6a9 9 0 0 1 18 0v6 M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z",
+    play: "M7 4.5v15l12.5-7.5z",
+    pause: "M8 5v14 M16 5v14",
     colors: "M12 2a10 10 0 1 0 0 20c1.4 0 2-1 2-2 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .9-1.8 2-1.8H17a5 5 0 0 0 5-5c0-4.7-4.5-8.5-10-8.5z M7.5 11h.01 M10 7h.01 M15 7h.01",
     menu: "M4 6h16 M4 12h16 M4 18h16",
     trophy: "M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M17 5h3v2a3 3 0 0 1-3 3 M7 5H4v2a3 3 0 0 0 3 3",
@@ -323,6 +335,90 @@
     );
   }
 
+  // ---------- song clips (Apple's free 30-second previews, looked up by track id) ----------
+  // Questions name a track id; its preview URL and cover are looked up when shown and cached
+  // for a week. Asking plays the first `secs` seconds (default 12); the answer plays all 30.
+  const AUDIO_KEY = "familyTrivia.audio";
+  let audioCache = {};
+  try { audioCache = JSON.parse(localStorage.getItem(AUDIO_KEY) || "{}"); } catch { /* ignore */ }
+  const pendingTrack = {};
+  function lookupTrack(id) {
+    const hit = audioCache[id];
+    if (hit && Date.now() - hit.t < 7 * 864e5) return Promise.resolve(hit);
+    return (pendingTrack[id] ??= (async () => {
+      for (const country of ["se", "us", "mx"]) {
+        const j = await fetch(`https://itunes.apple.com/lookup?id=${id}&country=${country}`).then((r) => r.json());
+        const x = (j.results || []).find((r) => r.previewUrl);
+        if (x) {
+          audioCache[id] = { u: x.previewUrl, a: (x.artworkUrl100 || "").replace("100x100bb", "600x600bb"), t: Date.now() };
+          try { localStorage.setItem(AUDIO_KEY, JSON.stringify(audioCache)); } catch { /* ignore */ }
+          return audioCache[id];
+        }
+      }
+      return null;
+    })()
+      .catch(() => null)
+      .finally(() => delete pendingTrack[id]));
+  }
+  function tuneBlock(q, full) {
+    return `<div class="tune ${full ? "full" : ""}" data-tune="${q.id}" data-secs="${full ? 30 : q.secs || 12}">
+      <button class="tune-play" data-play disabled aria-label="${t(UI.tunePlay)}">
+        <svg class="tune-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="prog" cx="50" cy="50" r="46" pathLength="100"/></svg>
+        <span class="tune-ico play">${ic("play", full ? 34 : 64)}</span><span class="tune-ico pause">${ic("pause", full ? 34 : 64)}</span>
+      </button>
+      <div class="tune-msg">${t(UI.tuneLoading)}</div></div>`;
+  }
+  const player = new Audio();
+  player.preload = "auto";
+  let tuneEl = null, tuneRaf = 0;
+  function stopTune() {
+    player.pause();
+    cancelAnimationFrame(tuneRaf);
+    if (tuneEl) { tuneEl.classList.remove("playing"); tuneEl.style.setProperty("--p", 0); }
+    tuneEl = null;
+  }
+  function tuneTick() {
+    if (!tuneEl) return;
+    const secs = Number(tuneEl.dataset.secs);
+    tuneEl.style.setProperty("--p", Math.min(100, (player.currentTime / secs) * 100));
+    if (player.currentTime >= secs || player.ended) return stopTune();
+    tuneRaf = requestAnimationFrame(tuneTick);
+  }
+  function toggleTune(el) {
+    const again = tuneEl === el;
+    stopTune();
+    if (again) return;
+    if (player.src !== el.dataset.url) player.src = el.dataset.url;
+    player.currentTime = 0;
+    tuneEl = el;
+    el.classList.add("playing");
+    player.play().then(tuneTick, () => { stopTune(); el.querySelector(".tune-msg").textContent = t(UI.tuneFail); });
+  }
+  player.addEventListener("error", () => {
+    if (!tuneEl) return;
+    const q = byId(tuneEl.dataset.tune);
+    delete audioCache[q.track]; // the preview moved: look it up again next time
+    tuneEl.querySelector(".tune-msg").textContent = t(UI.tuneFail);
+    stopTune();
+  });
+  function hydrateTunes() {
+    document.querySelectorAll("[data-tune], [data-art]").forEach((el) => {
+      const q = byId(el.dataset.tune || el.dataset.art);
+      lookupTrack(q.track).then((v) => {
+        if (!el.isConnected) return;
+        if (el.dataset.art) {
+          if (v?.a) { el.style.backgroundImage = `url("${v.a}")`; el.textContent = ""; }
+          return;
+        }
+        const msg = el.querySelector(".tune-msg");
+        if (!v) { msg.textContent = t(UI.tuneFail); return; }
+        el.dataset.url = v.u;
+        el.querySelector("[data-play]").disabled = false;
+        msg.textContent = el.classList.contains("full") ? t(UI.tuneFull) : fill(t(UI.tuneClip), { s: el.dataset.secs });
+      });
+    });
+  }
+
   // ---------- keep the screen awake while playing ----------
   let wakeLock = null;
   async function keepAwake() {
@@ -413,6 +509,7 @@
     { ik: "pins", types: ["mapname", "mapplace"], name: { en: "Map pins", sv: "Kartnålar", es: "Puntos en el mapa" } },
     { ik: "colors", types: ["mapcolor"], name: UI.types.mapcolor },
     { ik: "zones", types: ["mapzones"], name: UI.types.mapzones },
+    { ik: "tune", types: ["tune"], name: UI.types.tune },
   ];
   const team = (id) => S.players.find((p) => p.id === id);
   const teamName = (id) => esc(team(id)?.name || "?");
@@ -609,10 +706,12 @@
     document.documentElement.lang = S.lang;
     const q = S.current && !S.paused && byId(S.current.id);
     const inGame = S.game && !S.paused;
+    stopTune();
     app.innerHTML = (q ? questionView(q) : inGame ? gameView() : homeView()) + (showBoard ? boardView() : "");
     fitGrids();
     hydrateImages();
     hydrateMaps();
+    hydrateTunes();
   }
 
   // On iPad and wider the question fills exactly one screen (see .qscreen.ask in the CSS).
@@ -828,6 +927,7 @@
       case "mapname": return t(UI.writeMapName);
       case "mapplace": return `${t(UI.writeMatch)} <b>1C 2A …</b>`;
       case "mapcolor": return t(UI.writeMapColor);
+      case "tune": return t(q.ask === "film" ? UI.writeTuneFilm : q.ask === "year" ? UI.writeTuneYear : UI.writeTuneSong);
       case "mapzones": return q.rank ? `${t(UI.writeAs)} <b>${d.zones.slice(0, 3).map((z) => z.letter).reverse().join(" ")} …</b>` : t(UI.writeZonePick);
       default: return "";
     }
@@ -842,6 +942,7 @@
       case "mapname": return mapBlock(q, d, false);
       case "mapplace": return mapBlock(q, d, false) + `<div class="items names">${d.names.map((n) => itemCard({ label: n.label, letter: n.letter }, "compact")).join("")}</div>`;
       case "mapcolor": return mapBlock(q, d, false) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>`;
+      case "tune": return tuneBlock(q, false);
       case "mapzones": return mapBlock(q, d, false); // no names: working out what is in each zone is the game
       case "estimate": return q.wiki || q.emoji ? `<div class="items one">${itemCard({ label: "", wiki: q.wiki, emoji: q.emoji }, "pic", false, null)}</div>` : "";
       default: return `<div class="items fit">${d.items.map((it) => itemCard(it)).join("")}</div>`;
@@ -937,6 +1038,12 @@
       const right = d.items.find((i) => i.odd);
       key = `${right.letter} · ${esc(t(right.label))}`;
       body = mapBlock(q, d, true) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact " + (it.odd ? "odd" : "dim"))).join("")}</div>`;
+    } else if (q.type === "tune") {
+      key = q.ask === "film" ? esc(t(q.film)) : q.ask === "year" ? String(q.year) : `${esc(q.title)} · ${esc(q.artist)}`;
+      body = `<div class="tune-answer"><div class="tune-art" data-art="${q.id}">${ic("tune", 48)}</div>
+        <div class="tune-info"><div class="tune-title">${esc(q.title)}</div><div class="tune-artist">${esc(q.artist)}</div>
+          ${q.film ? `<div class="tune-sub">${ic("screen", 16)} ${esc(t(q.film))}</div>` : ""}${q.year ? `<div class="tune-sub">${q.year}</div>` : ""}</div>
+        ${tuneBlock(q, true)}</div>`;
     } else if (q.type === "mapzones") {
       const sorted = [...d.zones].sort((a, b) => b.value - a.value);
       key = q.rank ? sorted.map((z) => z.letter).join(" → ") : `${sorted[0].letter} · ${esc(t(sorted[0].label))}`;
@@ -1011,6 +1118,11 @@
   }
 
   // ---------- events ----------
+  // The play button works without a re-render, so the clip keeps playing.
+  app.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-play]");
+    if (b && !b.disabled) toggleTune(b.closest("[data-tune]"));
+  });
   app.addEventListener("click", (e) => {
     const el = e.target.closest("[data-act]");
     if (!el) return;

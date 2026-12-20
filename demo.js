@@ -146,4 +146,27 @@ window.DEMO_QUESTIONS = [
       { label: { en: "The smallest country in the world", sv: "Världens minsta land", es: "El país más pequeño del mundo" } },
     ],
   },
+  {
+    id: "demo-mapzones",
+    cat: "demo",
+    type: "mapzones",
+    rank: true,
+    prompt: { en: "Which half has more people?", sv: "Vilken halva har flest invånare?", es: "¿Qué mitad tiene más habitantes?" },
+    view: [-170, -57, 180, 80],
+    zones: [
+      { label: { en: "West of 0°", sv: "Väster om 0°", es: "Al oeste de 0°" }, box: [-180, -60, 0, 85], at: [-60, 20], value: 1, show: { en: "≈ 1.4 bn", sv: "≈ 1,4 mdr", es: "≈ 1400 mill." } },
+      { label: { en: "East of 0°", sv: "Öster om 0°", es: "Al este de 0°" }, box: [0, -60, 180, 85], at: [90, 20], value: 2, show: { en: "≈ 6.7 bn", sv: "≈ 6,7 mdr", es: "≈ 6700 mill." } },
+    ],
+  },
+  {
+    id: "demo-tune",
+    cat: "demo",
+    type: "tune",
+    ask: "song",
+    points: 2,
+    prompt: { en: "Name the song and the artist", sv: "Vad heter låten och vem framför den?", es: "¿Cómo se llama la canción y quién la canta?" },
+    track: 1422649021,
+    title: "Waterloo",
+    artist: "ABBA",
+  },
 ];

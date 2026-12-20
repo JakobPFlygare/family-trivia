@@ -611,3 +611,32 @@ input, button { -webkit-appearance: none; appearance: none; }
   .hide-xs { display: none; }
   .item.compact .img { display: none; }
 }
+
+/* ---------- Name that tune ---------- */
+.tune { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: 24px 0; --p: 0; }
+.qbody > .tune { height: 100%; }
+.tune-play { position: relative; width: min(46vw, 220px); aspect-ratio: 1; border-radius: 50%; border: 0; cursor: pointer;
+  background: radial-gradient(circle at 35% 30%, #FFC94D, var(--gold) 55%, #E0901A); color: var(--ink);
+  box-shadow: 0 10px 0 #B86E0E, 0 18px 40px rgba(0, 0, 0, 0.35); display: grid; place-items: center; transition: transform 0.1s; }
+.tune-play:active { transform: translateY(4px); box-shadow: 0 6px 0 #B86E0E, 0 12px 30px rgba(0, 0, 0, 0.35); }
+.tune-play:disabled { filter: grayscale(0.8) brightness(0.7); cursor: default; }
+.tune-ring { position: absolute; inset: -14px; width: calc(100% + 28px); height: calc(100% + 28px); transform: rotate(-90deg); pointer-events: none; }
+.tune-ring circle { fill: none; stroke: rgba(255, 255, 255, 0.12); stroke-width: 4; }
+.tune:not(.playing) .tune-ring .prog { opacity: 0; }
+.tune-ring .prog { stroke: var(--green); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--p)); }
+.tune-ico { display: grid; place-items: center; }
+.tune-ico svg { fill: currentColor; }
+.tune-ico.pause, .tune.playing .tune-ico.play { display: none; }
+.tune.playing .tune-ico.pause { display: grid; }
+.tune.playing .tune-play { animation: tune-pulse 1.2s ease-in-out infinite; }
+@keyframes tune-pulse { 50% { box-shadow: 0 10px 0 #B86E0E, 0 0 0 14px rgba(255, 176, 32, 0.18); } }
+.tune-msg { color: var(--soft); font-weight: 600; text-align: center; }
+.tune.full { padding: 0; flex-direction: row; gap: 12px; }
+.tune.full .tune-play { width: 76px; box-shadow: 0 5px 0 #B86E0E; }
+.tune.full .tune-ring { inset: -8px; width: calc(100% + 16px); height: calc(100% + 16px); }
+.tune-answer { display: flex; align-items: center; gap: 18px; flex-wrap: wrap; background: var(--panel); border-radius: 18px; padding: 16px; }
+.tune-art { width: 120px; aspect-ratio: 1; border-radius: 12px; background: #2A2560 center / cover; display: grid; place-items: center; color: var(--soft); flex: none; }
+.tune-info { flex: 1; min-width: 160px; }
+.tune-title { font-family: var(--display); font-size: 1.5rem; font-weight: 800; line-height: 1.15; }
+.tune-artist { color: var(--soft); font-weight: 600; margin-top: 4px; }
+.tune-sub { margin-top: 6px; color: var(--gold); font-weight: 700; display: flex; gap: 6px; align-items: center; }

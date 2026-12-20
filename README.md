@@ -55,10 +55,13 @@ list, so it never spoils or uses up real questions. The samples live in `demo.js
 
 Questions live in `questions.js` (which also lists the categories) plus
 `questions-nature.js`, `questions-world.js`, `questions-culture.js`,
-`questions-maps.js`, `questions-hard.js` and `questions-zones.js`, which add to the same list.
+`questions-maps.js`, `questions-hard.js`, `questions-zones.js` and `questions-tunes.js`, which add to the same list.
 The comment at the top of `questions.js` describes the eight card-based types;
 `questions-maps.js` describes three map types and `questions-zones.js` the fourth, map
-zones (lettered regions: groups of countries, boxes or circles, named only on reveal). Every text is `{ en, sv, es }` or a plain string. Give each new
+zones (lettered regions: groups of countries, boxes or circles, named only on reveal).
+`questions-tunes.js` holds the Name that tune questions: the app plays Apple's free
+30-second song previews, looked up by iTunes track id, so no audio is stored in the repo
+and the songs need an internet connection. Every text is `{ en, sv, es }` or a plain string. Give each new
 question a difficulty, either `level: 1–3` on the question or in `levels.js` (missing
 ones count as medium).
 
