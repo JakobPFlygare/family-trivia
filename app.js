@@ -40,6 +40,8 @@
     writeGroups: { en: "Write the letters under each group.", sv: "Skriv bokstäverna under varje grupp.", es: "Escribe las letras debajo de cada grupo." },
     writeOdd: { en: "Write the letter of the odd one out.", sv: "Skriv bokstaven för den som inte hör hemma.", es: "Escribe la letra del que no encaja." },
     writeEstimate: { en: "Write a number. Closest wins.", sv: "Skriv ett tal. Närmast vinner.", es: "Escribe un número. Gana el más cercano." },
+    tlBefore: { en: "before {y}", sv: "före {y}", es: "antes de {y}" },
+    tlAfter: { en: "after {y}", sv: "efter {y}", es: "después de {y}" },
     writeTimeline: { en: "Write the gap letter for each numbered event, e.g.", sv: "Skriv luckans bokstav för varje numrerad händelse, t.ex.", es: "Escribe la letra del hueco para cada evento numerado, p. ej." },
     writePairs: { en: "Write the winning letter for each duel, e.g.", sv: "Skriv vinnarens bokstav i varje duell, t.ex.", es: "Escribe la letra ganadora de cada duelo, p. ej." },
     writeMatch: { en: "Write number + letter, e.g.", sv: "Skriv siffra + bokstav, t.ex.", es: "Escribe número + letra, p. ej." },
@@ -302,7 +304,7 @@
         const rev = el.dataset.rev === "1";
         const pins = (d.pins || []).map((p) => ({ ...p, tag: p.letter, label: rev ? t(p.label) : null, cls: rev ? "rev" : "" }));
         const highlight = [...(q.highlight || []), ...(q.pins || []).filter((p) => p.country).map((p) => p.country)];
-        el.innerHTML = window.WorldMap.svg({ view: q.view, highlight, pins, boxW: el.clientWidth || 800, boxH: window.innerHeight * 0.64 });
+        el.innerHTML = window.WorldMap.svg({ view: q.view, highlight, pins, boxW: el.clientWidth || 800, boxH: el.closest(".qbody") ? el.clientHeight : window.innerHeight * 0.64 });
       }),
       () => els.forEach((el) => (el.innerHTML = `<button class="map-msg" data-act="retryMap">${t(UI.mapFail)}</button>`))
     );
@@ -594,9 +596,54 @@
     const q = S.current && !S.paused && byId(S.current.id);
     const inGame = S.game && !S.paused;
     app.innerHTML = (q ? questionView(q) : inGame ? gameView() : homeView()) + (showBoard ? boardView() : "");
+    fitGrids();
     hydrateImages();
     hydrateMaps();
   }
+
+  // On iPad and wider the question fills exactly one screen (see .qscreen.ask in the CSS).
+  // Card grids then pick the column count that gives the biggest pictures in the space
+  // left, never leaving a single card alone on the last row.
+  const FIT = window.matchMedia("(min-width: 768px)");
+  function fitGrids() {
+    for (const el of app.querySelectorAll(".qscreen.ask .fit")) {
+      el.classList.remove("fitted");
+      el.style.removeProperty("--bh");
+      if (!FIT.matches) continue;
+      const n = el.children.length;
+      const W = el.clientWidth, H = el.clientHeight, gap = 12;
+      const pics = el.querySelector(".img:not(.noimg)");
+      const body = 76; // letter + one or two lines of label
+      let best = null;
+      for (let cols = 1; cols <= n; cols++) {
+        const rows = Math.ceil(n / cols);
+        const last = n - (rows - 1) * cols;
+        const cw = (W - gap * (cols - 1)) / cols;
+        const ch = (H - gap * (rows - 1)) / rows;
+        if (cw < 140 || ch < body) continue;
+        // Picture size the cell allows (cover-cropped to at most 4:3), and a penalty for a lone last card.
+        const score = Math.min(cw * 0.75, ch - body) - (last === 1 && cols > 1 ? 1000 : 0) - (rows > 1 && last < cols / 2 ? 20 : 0);
+        if (!best || score > best.score) best = { cols, rows, cw, ch, score };
+      }
+      if (!best) continue;
+      // Cells never taller than a 4:3 picture plus the label. Flex-wrap centres a short last row.
+      const rowH = pics ? Math.min(best.ch, best.cw * 0.75 + body + 20) : body + 30;
+      el.style.setProperty("--cw", `${Math.floor(best.cw * 10) / 10 - 0.1}px`);
+      el.style.setProperty("--rh", `${Math.floor(rowH)}px`);
+      el.classList.add("fitted");
+      // Same label height on every card, so the pictures line up.
+      el.style.setProperty("--bh", `${Math.max(...[...el.querySelectorAll(".body")].map((b) => b.offsetHeight))}px`);
+    }
+  }
+  let resizeTimer;
+  window.addEventListener("resize", () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      if (!app.querySelector(".qscreen")) return; // never re-render forms while typing
+      fitGrids();
+      hydrateMaps();
+    }, 150);
+  });
 
   function homeView() {
     const left = pool().filter((q) => !seenAt(q.id)).length;
@@ -776,32 +823,43 @@
     switch (q.type) {
       case "timeline": return timelineBlock(d, false);
       case "duel": return duelBlock(d, false);
-      case "match": return `<div class="match">
-          <div class="order-list">${d.left.map((it) => itemCard(it, "compact")).join("")}</div>
-          <div class="order-list">${d.right.map((it) => itemCard(it, "compact")).join("")}</div></div>`;
+      case "match": return `<div class="match rows" style="--n: ${d.left.length}">${d.left.map((it, i) => itemCard(it, "compact") + itemCard(d.right[i], "compact")).join("")}</div>`;
       case "mapname": return mapBlock(q, d, false);
       case "mapplace": return mapBlock(q, d, false) + `<div class="items names">${d.names.map((n) => itemCard({ label: n.label, letter: n.letter }, "compact")).join("")}</div>`;
       case "mapcolor": return mapBlock(q, d, false) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>`;
       case "estimate": return q.wiki || q.emoji ? `<div class="items one">${itemCard({ label: "", wiki: q.wiki, emoji: q.emoji }, "pic", false, null)}</div>` : "";
-      default: return `<div class="items">${d.items.map((it) => itemCard(it)).join("")}</div>`;
+      default: return `<div class="items fit">${d.items.map((it) => itemCard(it)).join("")}</div>`;
     }
   }
 
+  // A time axis: fixed dated events as markers, and lettered gaps between them where the
+  // numbered events go ("before 1492", "1492 – 1776", …). Horizontal on wide screens.
   function timelineBlock(d, revealed) {
-    const slot = (letter) => {
-      const placed = revealed ? d.items.filter((i) => i.slot === letter).sort((a, b) => a.value - b.value) : [];
-      return `<div class="slot ${placed.length ? "filled" : ""}"><span class="slot-letter">${letter}</span>
-        ${placed.map((it) => itemCard(it, "odd compact", true)).join("")}</div>`;
+    const n = d.anchors.length;
+    const yr = (a) => esc(t(a.show ?? String(a.value)));
+    const range = (i) =>
+      i === 0 ? fill(t(UI.tlBefore), { y: yr(d.anchors[0]) })
+      : i === n ? fill(t(UI.tlAfter), { y: yr(d.anchors[n - 1]) })
+      : `${yr(d.anchors[i - 1])} – ${yr(d.anchors[i])}`;
+    const zone = (i) => {
+      const placed = revealed ? d.items.filter((it) => it.slot === L(i)).sort((a, b) => a.value - b.value) : [];
+      return `<div class="tl-zone ${placed.length ? "filled" : ""}">
+        <div class="tl-zhead"><span class="tl-letter">${L(i)}</span><span class="tl-range">${range(i)}</span></div>
+        ${placed.map((it) => `<div class="tl-chip"><span class="tl-n">${it.letter}</span><span class="tl-cl">${esc(t(it.label))}</span><b>${esc(t(it.show))}</b></div>`).join("")}
+      </div>`;
     };
-    let html = "";
-    d.anchors.forEach((a, i) => (html += slot(L(i)) + itemCard(a, "anchor compact", true, null)));
-    html += slot(L(d.anchors.length));
-    return `${revealed ? "" : `<div class="items mystery">${d.items.map((it) => itemCard(it)).join("")}</div>`}
-      <div class="timeline">${html}</div>`;
+    const anchor = (a) => `<div class="tl-anchor"><div class="tl-year">${yr(a)}</div><div class="tl-dot"></div><div class="tl-name">${esc(t(a.label))}</div></div>`;
+    let html = zone(0);
+    d.anchors.forEach((a, i) => (html += anchor(a) + zone(i + 1)));
+    // Gaps share the width equally while asking; once revealed, a gap gets room for what landed in it.
+    const w = (i) => { const k = d.items.filter((it) => it.slot === L(i)).length; return revealed ? (k ? 1 + k : 0.6) : 1; };
+    const cols = [`minmax(0, ${w(0)}fr)`, ...d.anchors.map((a, i) => `minmax(76px, ${revealed ? 104 : 150}px) minmax(0, ${w(i + 1)}fr)`)].join(" ");
+    return `${revealed ? "" : `<div class="items mystery fit">${d.items.map((it) => itemCard(it)).join("")}</div>`}
+      <div class="tl" style="--tl-cols: ${cols}">${html}</div>`;
   }
 
   function duelBlock(d, revealed) {
-    return `<div class="duels">${d.duels
+    return `<div class="duels rows" style="--n: ${d.duels.length}">${d.duels
       .map((p) => {
         const cls = (l) => (revealed ? (p.win === l ? "odd" : "dim") : "");
         return `<div class="duel"><div class="duel-n">${p.n}</div>
@@ -820,7 +878,7 @@
     const top = g
       ? gameTopbar(g.final ? t(UI.final) : `${runLabel(g)} · ${g.run.step + 1}/3`)
       : gameTopbar(`${t(UI.question)} ${S.count}`);
-    return `${top}
+    return `<div class="qscreen ${rev ? "rev" : "ask"}">${top}
       ${golden ? `<div class="golden-banner">${ic("sparkle", 22)} ${t(UI.golden)} ${ic("sparkle", 22)}</div>` : ""}
       <div class="qhead">
         <div class="qmeta">
@@ -831,9 +889,10 @@
         <h1 class="prompt">${esc(t(q.prompt))}</h1>
         <div class="instr">${instruction(q, d)}</div>
       </div>
-      ${rev ? answerView(q, d) + scoringView() : questionBody(q, d) + `<button class="btn gold reveal-btn" data-act="reveal">${ic("eye", 22)} ${t(UI.reveal)}</button>
-        <div class="small-links"><button class="reroll" data-act="reroll">${ic("dice", 18)} ${t(UI.reroll)}</button></div>`}
-    `;
+      ${rev ? answerView(q, d) + scoringView() : `<div class="qbody">${questionBody(q, d)}</div>
+        <div class="qactions"><button class="btn gold reveal-btn" data-act="reveal">${ic("eye", 22)} ${t(UI.reveal)}</button>
+          <button class="btn secondary reroll" data-act="reroll">${ic("dice", 20)} <span>${t(UI.reroll)}</span></button></div>`}
+    </div>`;
   }
 
   function answerView(q, d) {
