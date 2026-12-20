@@ -55,6 +55,11 @@
     tuneFail: { en: "Couldn't load the song. Check the internet, or pick Other question.", sv: "Kunde inte ladda låten. Kolla internet, eller välj Annan fråga.", es: "No se pudo cargar la canción. Revisa internet o elige Otra pregunta." },
     tuneClip: { en: "{s}-second clip · tap to play", sv: "{s} sekunder · tryck för att spela", es: "{s} segundos · toca para escuchar" },
     tuneFull: { en: "Tap to hear more", sv: "Tryck för att höra mer", es: "Toca para escuchar más" },
+    writeYearExact: { en: "Write the year. Only the exact year counts.", sv: "Skriv året. Bara exakt rätt år räknas.", es: "Escribe el año. Solo vale el año exacto." },
+    writeYearTol: { en: "Write the year. Within ±{n} years counts.", sv: "Skriv året. Inom ±{n} år räknas.", es: "Escribe el año. Vale con acertar ±{n} años." },
+    writeYearClosest: { en: "Write the year. Closest team wins.", sv: "Skriv året. Närmast vinner.", es: "Escribe el año. Gana el equipo más cercano." },
+    bc: { en: "{y} BC", sv: "{y} f.Kr.", es: "{y} a. C." },
+    ad: { en: "AD {y}", sv: "{y} e.Kr.", es: "{y} d. C." },
     writeZonePick: { en: "Write one letter.", sv: "Skriv en bokstav.", es: "Escribe una letra." },
     writeMapColor: { en: "Write the letter of the right answer.", sv: "Skriv bokstaven för rätt svar.", es: "Escribe la letra de la respuesta correcta." },
     mapLoading: { en: "Loading map…", sv: "Laddar karta…", es: "Cargando mapa…" },
@@ -112,6 +117,7 @@
       group: { en: "Sort into groups", sv: "Dela in i grupper", es: "Agrupa" },
       odd: { en: "Odd one out", sv: "Udda ut", es: "El intruso" },
       estimate: { en: "Closest wins", sv: "Närmast vinner", es: "Gana el más cercano" },
+      year: { en: "When did it happen?", sv: "När hände det?", es: "¿Cuándo pasó?" },
       timeline: { en: "Timeline", sv: "Tidslinje", es: "Línea del tiempo" },
       duel: { en: "Head to head", sv: "Duell", es: "Cara a cara" },
       match: { en: "Match up", sv: "Para ihop", es: "Relaciona" },
@@ -196,6 +202,7 @@
     estimate: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M18 12a6 6 0 1 1-12 0a6 6 0 1 1 12 0M14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0",
     pins: "M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z M14.5 10a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0",
     zones: "M3 3h18v18H3z M12 3v18 M3 12h18",
+    year: "M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4",
     tune: "M3 18v-6a9 9 0 0 1 18 0v6 M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z",
     play: "M7 4.5v15l12.5-7.5z",
     pause: "M8 5v14 M16 5v14",
@@ -517,6 +524,7 @@
     { ik: "colors", types: ["mapcolor"], name: UI.types.mapcolor },
     { ik: "zones", types: ["mapzones"], name: UI.types.mapzones },
     { ik: "tune", types: ["tune"], name: UI.types.tune },
+    { ik: "year", types: ["year"], name: UI.types.year },
   ];
   const team = (id) => S.players.find((p) => p.id === id);
   const teamName = (id) => esc(team(id)?.name || "?");
@@ -927,6 +935,7 @@
       case "group": return t(UI.writeGroups) + " " + q.groups.map((g) => `<b>${esc(t(g.label))}</b>`).join(" / ");
       case "odd": return t(UI.writeOdd);
       case "estimate": return t(UI.writeEstimate);
+      case "year": return q.tol == null ? t(UI.writeYearClosest) : q.tol === 0 ? t(UI.writeYearExact) : fill(t(UI.writeYearTol), { n: q.tol });
       case "timeline": return `${t(UI.writeTimeline)} <b>1C 2A</b>`;
       case "duel": return `${t(UI.writePairs)} <b>1A 2B 3B</b>`;
       case "match": return `${t(UI.writeMatch)} <b>1C 2A …</b>`;
@@ -951,6 +960,7 @@
       case "mapcolor": return mapBlock(q, d, false) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>`;
       case "tune": return tuneBlock(q, false);
       case "mapzones": return mapBlock(q, d, false); // no names: working out what is in each zone is the game
+      case "year":
       case "estimate": return q.wiki || q.emoji ? `<div class="items one">${itemCard({ label: "", wiki: q.wiki, emoji: q.emoji }, "pic", false, null)}</div>` : "";
       default: return `<div class="items fit">${d.items.map((it) => itemCard(it)).join("")}</div>`;
     }
@@ -1063,6 +1073,10 @@
       body = `<div class="items">${d.items.map((it) => itemCard(it, hits.includes(it) ? "odd" : "dim", true)).join("")}</div>`;
     } else if (q.type === "estimate") {
       key = `<span class="big">${esc(t(q.answer))}</span>`;
+    } else if (q.type === "year") {
+      // Years before 1 are BC; early AD years get the AD mark so they don't read as a number.
+      const y = q.year < 0 ? fill(t(UI.bc), { y: -q.year }) : q.year < 1000 ? fill(t(UI.ad), { y: q.year }) : String(q.year);
+      key = `<span class="big">${esc((q.circa ? "≈ " : "") + y)}</span>`;
     } else if (q.type === "timeline") {
       key = [...d.items].sort((a, b) => a.letter - b.letter).map((i) => `${i.letter}${i.slot}`).join(" · ");
       body = timelineBlock(d, true);

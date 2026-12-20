@@ -55,7 +55,12 @@ list, so it never spoils or uses up real questions. The samples live in `demo.js
 
 Questions live in `questions.js` (which also lists the categories) plus
 `questions-nature.js`, `questions-world.js`, `questions-culture.js`,
-`questions-maps.js`, `questions-hard.js`, `questions-zones.js` and `questions-tunes.js`, which add to the same list.
+`questions-maps.js`, `questions-hard.js`, `questions-zones.js`, `questions-tunes.js`,
+`questions-years.js` and `questions-more.js`, which add to the same list.
+
+`questions-years.js` holds the When did it happen? questions. Each one sets its own rule:
+`tol: 0` means only the exact year counts, `tol: N` means within ±N years counts, and no
+`tol` means the closest team wins. Negative years are BC.
 The comment at the top of `questions.js` describes the eight card-based types;
 `questions-maps.js` describes three map types and `questions-zones.js` the fourth, map
 zones (lettered regions: groups of countries, boxes or circles, named only on reveal).
