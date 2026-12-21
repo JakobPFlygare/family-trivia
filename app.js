@@ -97,6 +97,8 @@
     boardGame: { en: "Board game", sv: "Brädspel", es: "Juego de tablero" },
     boardPitch: { en: "Pick a tile, play three questions worth 3 points each. The team that wins the run picks the next tile.", sv: "Välj en ruta och spela tre frågor värda 3 poäng var. Laget som vinner rundan väljer nästa ruta.", es: "Elige una casilla y jugad tres preguntas de 3 puntos cada una. El equipo que gana la ronda elige la siguiente casilla." },
     runsLabel: { en: "Runs before the final", sv: "Rundor före finalen", es: "Rondas antes de la final" },
+    extrasLabel: { en: "Extras", sv: "Extra", es: "Extras" },
+    extraNames: { territory: { en: "Territory", sv: "Revir", es: "Territorio" }, cards: { en: "Cards", sv: "Kort", es: "Cartas" } },
     startGame: { en: "Start board game", sv: "Starta brädspelet", es: "Empezar el juego" },
     continueGame: { en: "Continue the game", sv: "Fortsätt spelet", es: "Continuar el juego" },
     endGame: { en: "End the board game", sv: "Avsluta brädspelet", es: "Terminar el juego" },
@@ -186,6 +188,7 @@
     paused: false, // true while the menu is open on top of a question
     count: 0,
     runs: 4, // board game: runs before the grand final
+    extras: { territory: false, cards: true }, // board game: optional rules, chosen on the menu
     game: null, // the board game in progress, see newGame()
     seed: "", // salt for question layouts; new on every game and reset
   };
@@ -811,6 +814,13 @@
     return shuffle(tiles, Math.random);
   }
 
+  // Optional rules. A game keeps the ones chosen when it started; games from before the
+  // switch had both.
+  const EXTRAS = ["territory", "cards"];
+  const prefs = () => ({ territory: false, cards: true, ...S.extras });
+  const extraOn = (g, k) => (g ? !g.extras || !!g.extras[k] : prefs()[k]);
+  // The rules list, without the lines for extras that are off (index 1 territory, 3 cards).
+  const rulesFor = (g) => t(UI.rules).filter((_, i) => (i !== 1 || extraOn(g, "territory")) && (i !== 3 || extraOn(g, "cards")));
   // Teams get a colour each, used for the tiles they claim.
   const TEAM_COLORS = ["#FF6B6B", "#5BB8FF", "#2FD4C0", "#A78BFA", "#FFB020", "#FF8FD1"];
   const teamColor = (id) => TEAM_COLORS[Math.max(0, S.players.findIndex((p) => p.id === id)) % TEAM_COLORS.length];
@@ -825,7 +835,7 @@
   // team it touches (left, right, above, below), so two wins side by side already count.
   const NEIGHBOUR_BONUS = 5;
   const neighbours = (i) => [i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].filter((j) => j >= 0 && j < 9);
-  const linked = (g, i) => g.tiles.length === 9 && !!g.tiles[i].winner && neighbours(i).some((j) => g.tiles[j].winner === g.tiles[i].winner);
+  const linked = (g, i) => extraOn(g, "territory") && g.tiles.length === 9 && !!g.tiles[i].winner && neighbours(i).some((j) => g.tiles[j].winner === g.tiles[i].winner);
   // What a team scores on a question: its own mark, or the mark of the team it steals from.
   function markOf(id, depth = 0) {
     const to = S.current?.steal?.[id];
@@ -847,6 +857,7 @@
       golden: tiles.flatMap((tl) => tl.qs).filter(() => Math.random() < odds),
       picker: S.players[Math.floor(Math.random() * S.players.length)].id,
       cards: {},
+      extras: prefs(),
       run: null,
       final: null,
     };
@@ -939,7 +950,7 @@
     g.picker = tied[0].id;
     g.done += 1;
     r.bonus = {};
-    if (tile.winner && g.tiles.length === 9) {
+    if (extraOn(g, "territory") && tile.winner && g.tiles.length === 9) {
       const touching = neighbours(r.tile).filter((j) => g.tiles[j].winner === tile.winner).length;
       if (touching) {
         team(tile.winner).score += touching * NEIGHBOUR_BONUS;
@@ -1294,7 +1305,7 @@
     const left = pool().filter((q) => !seenAt(q.id)).length;
     const counts = {};
     for (const q of QUESTIONS) if (!seenAt(q.id)) counts[themeOf(q)] = (counts[themeOf(q)] || 0) + 1;
-    const rules = `<details class="rules"><summary>${t(UI.rulesTitle)}</summary><ul>${t(UI.rules).map((r) => `<li>${esc(r)}</li>`).join("")}</ul></details>`;
+    const rules = `<details class="rules"><summary>${t(UI.rulesTitle)}</summary><ul>${rulesFor(S.game).map((r) => `<li>${esc(r)}</li>`).join("")}</ul></details>`;
     const main = S.game
       ? `<button class="btn gold" data-act="resume">▶ ${t(UI.continueGame)}</button>${rules}
          <div class="small-links"><button data-act="endGame">${t(UI.endGame)}</button></div>`
@@ -1303,6 +1314,8 @@
         : `<div class="panel"><h2>${ic("dice")} ${t(UI.boardGame)}</h2><p class="hint">${t(UI.boardPitch)}</p>
             <div class="runs"><span>${t(UI.runsLabel)}</span><div class="seg">${[3, 4, 5, 6]
               .map((n) => `<button data-act="runs" data-v="${n}" class="${S.runs === n ? "on" : ""}">${n}</button>`).join("")}</div></div>
+            <div class="runs"><span>${t(UI.extrasLabel)}</span><div class="seg">${EXTRAS
+              .map((k) => `<button data-act="extra" data-v="${k}" class="${prefs()[k] ? "on" : ""}" aria-pressed="${prefs()[k]}">${t(UI.extraNames[k])}</button>`).join("")}</div></div>
             ${rules}
             <button class="btn gold" data-act="newGame">${t(UI.startGame)}</button></div>
           <button class="btn secondary" data-act="start" ${pool().length ? "" : "disabled"}>${t(UI.freePlay)}${left ? ` · ${left} ${t(UI.left)}` : ""}</button>`;
@@ -1393,7 +1406,7 @@
             <span class="ticon">${tileIcon(tl, 40)}</span><span class="tname">${esc(t(tl.name))}</span>
             ${tl.done ? `<span class="twin">${tl.winner ? ic("medal", 16) + " " + teamName(tl.winner) : "–"}</span>` : ""}</button>`)
           .join("")}</div>
-        ${teamStrip((p) => `<span class="cards">${CARDS.filter((c) => !cardUsed(g, p.id, c))
+        ${teamStrip((p) => !extraOn(g, "cards") ? "" : `<span class="cards">${CARDS.filter((c) => !cardUsed(g, p.id, c))
           .map((c) => (c === "pick" && g.picker !== p.id
             ? `<button class="card-chip pick" data-act="grabPick" data-v="${p.id}">${t(UI.cards[c])}</button>`
             : `<span class="card-chip ${c}">${t(UI.cards[c])}</span>`))
@@ -1410,7 +1423,7 @@
         })
         .join("");
       return `${gameTopbar(runLabel(g))}${head}<p>${t(UI.pickedBy)} <b>${teamName(g.picker)}</b></p></div>
-        <div class="panel"><p class="hint">${t(UI.jokerQ)}</p><div class="jokers">${jokers}</div></div>
+        ${extraOn(g, "cards") ? `<div class="panel"><p class="hint">${t(UI.jokerQ)}</p><div class="jokers">${jokers}</div></div>` : ""}
         <button class="btn gold" data-act="runGo">${t(UI.startRun)}</button>`;
     }
     if (r.phase === "wager") {
@@ -1668,7 +1681,7 @@
     // and the bet on the grand final.
     const steal = S.current.steal || {};
     const extra = (p) => {
-      const stealBtn = r && (steal[p.id] || !cardUsed(g, p.id, "steal"))
+      const stealBtn = r && extraOn(g, "cards") && (steal[p.id] || !cardUsed(g, p.id, "steal"))
         ? `<button data-act="steal" data-v="${p.id}" class="steal ${steal[p.id] ? "on" : ""}">${t(UI.cards.steal)}</button>` : "";
       if (r && r.step === 2)
         return `${stealBtn}<button data-act="dbl" data-v="${p.id}" class="dbl ${r.dbl[p.id] ? "on" : ""}" aria-label="Double or nothing">D</button>`;
@@ -1763,6 +1776,7 @@
       case "stopRoom": stopRoom(); break;
       // board game
       case "runs": S.runs = Number(v); break;
+      case "extra": S.extras = { ...prefs(), [v]: !prefs()[v] }; break;
       case "newGame": newGame(); top = true; break;
       case "endGame": if (confirm(t(UI.confirmEnd))) { S.game = null; S.current = null; } break;
       case "closeGame": S.game = null; top = true; break;

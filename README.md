@@ -26,6 +26,7 @@ run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand fin
 - **Double or nothing:** before a run's last question, teams write D on their paper.
   The host taps D next to those teams; right doubles the question, wrong loses the
   run's points.
+- **Extras** (switched on or off on the menu before a game; Territory starts off, Cards on):
 - **Territory:** winning a run claims its tile in the team's colour. A claimed tile pays +5
   for every tile of the same team it touches (left, right, above or below; not diagonally),
   and touching tiles glow on the board. Two wins side by side already count, so it matters
