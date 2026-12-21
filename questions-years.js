@@ -14,7 +14,7 @@
     // ── Exact year (2 points) ──
     Y("moon", "space", 1, 1969, 0, T("Apollo 11 lands on the Moon", "Apollo 11 landar på månen", "El Apolo 11 aterriza en la Luna"), "Apollo_11"),
     Y("berlin-wall", "history", 1, 1989, 0, T("The Berlin Wall falls", "Berlinmuren faller", "Cae el Muro de Berlín"), "Berlin_Wall"),
-    Y("columbus", "history", 1, 1492, 0, T("Columbus reaches the Americas", "Columbus når Amerika", "Colón llega a América"), "Voyages_of_Christopher_Columbus"),
+    Y("columbus", "history", 1, 1492, 0, T("Columbus reaches the Americas", "Columbus når Amerika", "Colón llega a América"), "Santa_María_(ship)"),
     Y("grito", "culture", 1, 1810, 0, T("Miguel Hidalgo's Grito de Dolores starts Mexico's war of independence", "Miguel Hidalgos Grito de Dolores startar Mexikos frihetskrig", "El Grito de Dolores de Miguel Hidalgo inicia la Independencia de México"), "Cry_of_Dolores"),
     Y("bastille", "history", 2, 1789, 0, T("The storming of the Bastille starts the French Revolution", "Stormningen av Bastiljen inleder franska revolutionen", "La toma de la Bastilla inicia la Revolución francesa"), "Storming_of_the_Bastille"),
     Y("hastings", "history", 2, 1066, 0, T("William the Conqueror wins the Battle of Hastings", "Vilhelm Erövraren vinner slaget vid Hastings", "Guillermo el Conquistador gana la batalla de Hastings"), "Battle_of_Hastings"),
@@ -32,7 +32,7 @@
     Y("live-aid", "music", 2, 1985, 2, T("Live Aid: Queen steal the show at Wembley", "Live Aid: Queen stjäl showen på Wembley", "Live Aid: Queen se roba el show en Wembley"), "Wembley_Stadium_(1923)"),
     Y("abba-voyage", "music", 2, 2021, 2, T("ABBA release Voyage, their first album in 40 years", "ABBA släpper Voyage, sitt första album på 40 år", "ABBA publica Voyage, su primer disco en 40 años"), "ABBA"),
     Y("lauda", "f1", 2, 1976, 2, T("Niki Lauda survives his fiery crash at the Nürburgring", "Niki Lauda överlever sin brinnande krasch på Nürburgring", "Niki Lauda sobrevive a su accidente en llamas en Nürburgring"), "Niki_Lauda"),
-    Y("mexico-70", "sport", 2, 1970, 2, T("Mexico hosts the World Cup for the first time (Pelé's Brazil win)", "Mexiko arrangerar fotbolls-VM för första gången (Pelés Brasilien vinner)", "México organiza su primer Mundial (gana el Brasil de Pelé)"), "1970_FIFA_World_Cup"),
+    Y("mexico-70", "sport", 2, 1970, 2, T("Mexico hosts the World Cup for the first time (Pelé's Brazil win)", "Mexiko arrangerar fotbolls-VM för första gången (Pelés Brasilien vinner)", "México organiza su primer Mundial (gana el Brasil de Pelé)"), "Pelé"),
     Y("sweden-58", "sport", 2, 1958, 2, T("Sweden reach the World Cup final on home soil", "Sverige når VM-finalen på hemmaplan", "Suecia llega a la final del Mundial en casa"), "Råsunda_Stadium"),
     Y("dolly", "science", 2, 1996, 2, T("Dolly the sheep, the first cloned mammal, is born", "Fåret Dolly, första klonade däggdjuret, föds", "Nace la oveja Dolly, el primer mamífero clonado"), undefined, { emoji: "🐑" }),
     Y("www", "science", 2, 1991, 2, T("The World Wide Web opens to the public", "World Wide Web öppnas för allmänheten", "La World Wide Web se abre al público"), "World_Wide_Web"),
@@ -50,7 +50,7 @@
     // ── Within five or ten years ──
     Y("constantinople", "history", 2, 1453, 5, T("Constantinople falls to the Ottomans", "Konstantinopel faller för osmanerna", "Constantinopla cae ante los otomanos"), "Fall_of_Constantinople"),
     Y("vasa", "culture", 2, 1628, 5, T("The warship Vasa sinks on its maiden voyage in Stockholm", "Regalskeppet Vasa sjunker på jungfruresan i Stockholm", "El buque de guerra Vasa se hunde en su viaje inaugural en Estocolmo"), "Vasa_(ship)"),
-    Y("black-death", "history", 3, 1347, 5, T("The Black Death reaches Europe", "Digerdöden når Europa", "La peste negra llega a Europa"), "Black_Death"),
+    Y("black-death", "history", 3, 1347, 5, T("The Black Death reaches Europe", "Digerdöden når Europa", "La peste negra llega a Europa"), "The_Triumph_of_Death"),
     Y("london-fire", "history", 2, 1666, 5, T("The Great Fire of London", "Den stora branden i London", "El gran incendio de Londres"), "Great_Fire_of_London"),
     Y("krakatoa", "nature", 3, 1883, 5, T("Krakatoa erupts, heard almost 5 000 km away", "Krakatau får ett utbrott som hörs nästan 500 mil bort", "Erupciona el Krakatoa y se oye a casi 5000 km"), "1883_eruption_of_Krakatoa"),
     Y("caesar", "history", 2, -44, 5, T("Julius Caesar is murdered in Rome", "Julius Caesar mördas i Rom", "Julio César es asesinado en Roma"), "Assassination_of_Julius_Caesar"),

@@ -303,8 +303,12 @@ button.chip:active { background: rgba(255, 255, 255, 0.2); }
 .map .sea { fill: #0E0B26; }
 .map path { fill: #3A3570; stroke: #0E0B26; stroke-width: 0.7px; vector-effect: non-scaling-stroke; }
 .map path.hl { fill: var(--gold); }
-.map .pin circle { fill: var(--red); stroke: #fff; stroke-width: 2px; vector-effect: non-scaling-stroke; }
-.map .pin.rev circle { fill: var(--green); }
+.map path.grat { fill: none; stroke: rgba(255, 255, 255, 0.07); stroke-width: 1px; }
+.map path.lake { fill: #0E0B26; stroke: none; }
+.map path.river { fill: none; stroke: rgba(91, 184, 255, 0.45); stroke-width: 1px; }
+.map path.adm { fill: none; stroke: rgba(14, 11, 38, 0.7); stroke-width: 0.8px; stroke-dasharray: 3 2; }
+.map .pin circle, .map .pin path.tip { fill: var(--red); stroke: #fff; stroke-width: 2px; vector-effect: non-scaling-stroke; }
+.map .pin.rev circle, .map .pin.rev path.tip { fill: var(--green); }
 .map .pin text { fill: var(--ink); font-weight: 800; font-family: inherit; }
 /* Map zones: each zone has its own colour on the map, on its marker and on its list chip. */
 .map path.z0 { fill: var(--red); }
@@ -478,8 +482,8 @@ button.chip { color: var(--light); }
 .surprise { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .golden-banner { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .dtag { display: inline-block; background: var(--red); color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 0.8rem; border-radius: 6px; padding: 1px 6px; vertical-align: 0.1em; }
-.map .pin circle { stroke: var(--light); }
-.map .pin.rev circle { fill: var(--green); }
+.map .pin circle, .map .pin path.tip { stroke: var(--light); }
+.map .pin.rev circle, .map .pin.rev path.tip { fill: var(--green); }
 @media (prefers-reduced-motion: reduce) {
   .stage-icon, .surprise, .golden-banner { animation: none; }
 }
