@@ -153,7 +153,7 @@
       zoom: { en: "Zoom out", sv: "Zooma ut", es: "Alejando la imagen" },
       blur: { en: "Blurred", sv: "Suddigt", es: "Borroso" },
       flag: { en: "Flag in pieces", sv: "Flaggbitar", es: "Bandera a trozos" },
-      city: { en: "Which city?", sv: "Vilken stad?", es: "¿Qué ciudad?" },
+      sat: { en: "Satellite", sv: "Satellit", es: "Satélite" },
       seconds: { en: "In seconds", sv: "På sekunder", es: "En segundos" },
       emoji: { en: "Emoji puzzle", sv: "Emojigåta", es: "Acertijo de emojis" },
       hilo: { en: "Higher or lower", sv: "Högre eller lägre", es: "¿Más o menos?" },
@@ -161,7 +161,7 @@
     more: { en: "Show more", sv: "Visa mer", es: "Mostrar más" },
     clue: { en: "clue", sv: "ledtråd", es: "pista" },
     showOptions: { en: "Show 4 options", sv: "Visa 4 alternativ", es: "Ver 4 opciones" },
-    writeCity: { en: "Name it from the picture for full points, or open four options for half.", sv: "Gissa från bilden för full pott, eller visa fyra alternativ för halva.", es: "Adivínala con la foto para puntos completos, o abre cuatro opciones para la mitad." },
+    writeSat: { en: "Name it from the picture for full points, or open four options for half.", sv: "Gissa från bilden för full pott, eller visa fyra alternativ för halva.", es: "Adivínala con la foto para puntos completos, o abre cuatro opciones para la mitad." },
     clueOf: { en: "Clue {n} of {m}", sv: "Ledtråd {n} av {m}", es: "Pista {n} de {m}" },
     writeSteps: { en: "Write your guess and the clue number as soon as you know. Earlier = more points.", sv: "Skriv er gissning och ledtrådens nummer så fort ni vet. Tidigare = fler poäng.", es: "Escribid la respuesta y el número de pista en cuanto lo sepáis. Antes = más puntos." },
     whoRightStep: { en: "Who got it, at which clue?", sv: "Vem hade rätt, vid vilken ledtråd?", es: "¿Quién acertó y en qué pista?" },
@@ -295,7 +295,7 @@
   // Builds what a question shows: letters, numbers and slots, stable per question.
   function layout(q) {
     const rnd = seeded(S.seed + q.id);
-    if (q.type === "city") {
+    if (q.type === "sat") {
       const opts = shuffle([q.answer, ...q.options], rnd);
       return { options: opts.map((name, i) => ({ name, letter: L(i) })) };
     }
@@ -361,7 +361,7 @@
         const url = await pending[title];
         if (url !== undefined) {
           imgCache[title] = url;
-          try { localStorage.setItem(IMG_KEY, JSON.stringify(imgCache, (key, v) => (key.startsWith("big:sat:") ? undefined : v))); } catch { /* ignore */ }
+          try { localStorage.setItem(IMG_KEY, JSON.stringify(imgCache)); } catch { /* ignore */ }
         }
       }
       setImg(el, imgCache[title]);
@@ -381,12 +381,12 @@
     }
   }
 
-  // ---------- stepped questions (zoom, blur, flag, city, seconds) ----------
+  // ---------- stepped questions (zoom, blur, flag, sat, seconds) ----------
   // Three clues, each giving more away; a team scores 3, 2 or 1 by the clue it was sure at.
-  const STEPPED = ["zoom", "blur", "flag", "city", "seconds"];
+  const STEPPED = ["zoom", "blur", "flag", "sat", "seconds"];
   const STEPS = 3;
-  // Which city? has two clues: the satellite picture, then four options.
-  const stepsOf = (q) => (q?.type === "city" ? 2 : STEPS);
+  // Satellite has two clues: the picture, then four options.
+  const stepsOf = (q) => (q?.type === "sat" ? 2 : STEPS);
   const stageOf = () => S.current?.stage || 0;
   const half = (x) => (x % 1 === 0.5 ? `${Math.floor(x) || ""}½` : fmt(x));
 
@@ -448,32 +448,8 @@
   }
   // Big pictures: a Commons file (file: Flag_of_Kenya.svg) or a Wikipedia article's lead picture.
   let animFrom = "";
-  // Satellite pictures take a few seconds to make and the server asks browsers not to keep
-  // them, so they are kept here (as blob URLs) and a board game asks for its Which city?
-  // pictures as soon as the board exists.
-  const satCache = new Map();
-  function satPic(url) {
-    if (!satCache.has(url)) {
-      satCache.set(url, fetch(url)
-        .then((r) => (r.ok ? r.blob() : Promise.reject(r.status)))
-        .then((b) => URL.createObjectURL(b))
-        .catch(() => { satCache.delete(url); return url; }));
-    }
-    return satCache.get(url);
-  }
-  function warmSat() {
-    for (const id of S.game?.tiles?.flatMap((tl) => tl.qs) || []) {
-      const q = byId(id);
-      if (q?.sat) satPic(satUrl(q.sat));
-    }
-  }
-  function satUrl([lat, lon, km]) {
-    const dLat = km / 1.6 / 2 / 111, dLon = km / 2 / (111 * Math.cos((lat * Math.PI) / 180));
-    const bbox = [lon - dLon, lat - dLat, lon + dLon, lat + dLat].map((x) => x.toFixed(5)).join(",");
-    return `https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/export?bbox=${bbox}&bboxSR=4326&imageSR=3857&size=1600,1000&format=jpg&f=image`;
-  }
   function stagePic(q, d, stage, done) {
-    const src = q.sat ? `sat:${satUrl(q.sat)}` : q.file ? `file:${q.file}` : `wiki:${q.wiki}`;
+    const src = q.img ? `img:${q.img}` : q.file ? `file:${q.file}` : `wiki:${q.wiki}`;
     const key = `${q.id}:${stage}`;
     // Coming from the previous clue, the picture eases from that clue's view to this one.
     const from = !done && stage > 0 && animFrom === `${q.id}:${stage - 1}` ? picStyle(q, stage - 1) : "";
@@ -482,7 +458,7 @@
       ? `<div class="flag-tiles" style="--fc: ${FLAG_GRID[0]}; --fr: ${FLAG_GRID[1]}">${[...Array(FLAG_GRID[0] * FLAG_GRID[1]).keys()].map((i) => `<i class="${d.tiles.indexOf(i) < FLAG_TILES[stage] ? "open" : ""}"></i>`).join("")}</div>`
       : "";
     if (!done) animFrom = key;
-    const credit = q.sat ? `<span class="sp-credit">Esri World Imagery</span>` : "";
+    const credit = q.type === "sat" ? `<span class="sp-credit">${q.night ? "NASA Black Marble" : "Sentinel-2 cloudless 2023 by EOX"}</span>` : "";
     return `<div class="stage-pic ${q.type}" data-big="${esc(src)}"><div class="sp-frame"><img alt="" style="${from || style}" ${from ? `data-to="${style}"` : ""}>${tiles}${credit}</div>
       <div class="sp-fail">${t(UI.picFail)}</div></div>`;
   }
@@ -499,6 +475,7 @@
     }
   }
   async function bigUrl(src) {
+    if (src.startsWith("img:")) return src.slice(4); // a picture in this repo
     if (src.startsWith("file:")) return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(src.slice(5))}?width=1280`;
     const j = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(src.slice(5))}`).then((r) => (r.ok ? r.json() : {}));
     const o = j.originalimage;
@@ -509,14 +486,12 @@
   function hydrateBig() {
     document.querySelectorAll("[data-big]").forEach(async (el) => {
       const k = "big:" + el.dataset.big;
-      // Satellite pictures live in memory only (blob URLs die with the page).
-      if (el.dataset.big.startsWith("sat:")) imgCache[k] = await satPic(el.dataset.big.slice(4));
-      else if (imgCache[k] === undefined) {
+      if (imgCache[k] === undefined) {
         pending[k] ??= bigUrl(el.dataset.big).catch(() => undefined);
         const url = await pending[k];
         if (url !== undefined) {
           imgCache[k] = url;
-          try { localStorage.setItem(IMG_KEY, JSON.stringify(imgCache, (key, v) => (key.startsWith("big:sat:") ? undefined : v))); } catch { /* ignore */ }
+          try { localStorage.setItem(IMG_KEY, JSON.stringify(imgCache)); } catch { /* ignore */ }
         }
       }
       const img = el.querySelector("img");
@@ -757,7 +732,7 @@
     { ik: "seconds", icon: "tune", types: ["seconds"], name: UI.types.seconds },
     { ik: "zoom", icon: "pics", types: ["zoom"], name: UI.types.zoom },
     { ik: "blur", icon: "pics", types: ["blur"], name: UI.types.blur },
-    { ik: "city", icon: "geo", types: ["city"], name: UI.types.city },
+    { ik: "sat", icon: "geo", types: ["sat"], name: UI.types.sat },
     { ik: "flag", types: ["flag"], name: UI.types.flag },
     { ik: "emoji", types: ["emoji"], name: UI.types.emoji },
   ];
@@ -1187,7 +1162,6 @@
     hydrateImages();
     hydrateBig();
     hydrateMaps();
-    warmSat();
     hydrateTunes();
     fitAnswer();
     roomTag();
@@ -1451,7 +1425,7 @@
       case "mapplace": return `${t(UI.writeMatch)} <b>1C 2A …</b>`;
       case "mapcolor": return t(UI.writeMapColor);
       case "tune": return t(q.ask === "film" ? UI.writeTuneFilm : q.ask === "year" ? UI.writeTuneYear : UI.writeTuneSong);
-      case "city": return t(UI.writeCity);
+      case "sat": return t(UI.writeSat);
       case "zoom": case "blur": case "flag": case "seconds": return t(UI.writeSteps);
       case "emoji": return t(UI.writeEmoji);
       case "hilo": return `${t(UI.writeHilo)} <b>${d.items.slice(1, 4).map((it, i) => it.letter + (i % 2 ? "↓" : "↑")).join(" ")} …</b>`;
@@ -1471,7 +1445,7 @@
       case "mapcolor": return mapBlock(q, d, false) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>`;
       case "tune": case "seconds": return tuneBlock(q, false);
       case "zoom": case "blur": case "flag": return stagePic(q, d, stageOf(), false);
-      case "city": return stagePic(q, d, 0, false) + (stageOf() > 0 ? cityOptions(d) : "");
+      case "sat": return stagePic(q, d, 0, false) + (stageOf() > 0 ? satOptions(d) : "");
       case "emoji": return `<div class="emoji-puzzle">${q.emoji}</div>`;
       case "hilo": return hiloBlock(d, false);
       case "mapzones": return mapBlock(q, d, false); // no names: working out what is in each zone is the game
@@ -1537,8 +1511,8 @@
     return `<span class="badge pts ${golden ? "gold" : ""}">${half(pts)} ${t(pts === 1 ? UI.pt : UI.pts)}</span>${rule ? `<span class="rule">${esc(rule)}</span>` : ""}`;
   }
 
-  function cityOptions(d) {
-    return `<div class="city-opts">${d.options.map((o) => `<div class="city-opt"><b>${o.letter}</b> ${esc(t(o.name))}</div>`).join("")}</div>`;
+  function satOptions(d) {
+    return `<div class="sat-opts">${d.options.map((o) => `<div class="sat-opt"><b>${o.letter}</b> ${esc(t(o.name))}</div>`).join("")}</div>`;
   }
 
   function questionView(q) {
@@ -1564,7 +1538,7 @@
       </div>
       ${STEPPED.includes(q.type) && !rev ? `<div class="clue-row">${[...Array(stepsOf(q)).keys()].map((i) => `<span class="clue-dot ${i <= stageOf() ? "on" : ""}">${i + 1}</span>`).join("")}
         <span class="clue-txt">${fill(t(UI.clueOf), { n: stageOf() + 1, m: stepsOf(q) })}</span>
-        ${stageOf() < stepsOf(q) - 1 ? `<button class="btn secondary more-btn" data-act="more">${ic("eye", 18)} ${t(q.type === "city" ? UI.showOptions : UI.more)}</button>` : ""}</div>` : ""}
+        ${stageOf() < stepsOf(q) - 1 ? `<button class="btn secondary more-btn" data-act="more">${ic("eye", 18)} ${t(q.type === "sat" ? UI.showOptions : UI.more)}</button>` : ""}</div>` : ""}
       ${rev ? `<div class="rev-wrap">${answerView(q, d)}<div class="rev-side">${scoringView()}</div></div>` : `<div class="qbody">${questionBody(q, d)}</div>
         <div class="qactions"><button class="btn gold reveal-btn" data-act="reveal">${ic("eye", 22)} ${t(UI.reveal)}</button>
           <button class="btn secondary reroll" data-act="reroll">${ic("dice", 20)} <span>${t(UI.reroll)}</span></button></div>`}
@@ -1596,7 +1570,7 @@
       const right = d.items.find((i) => i.odd);
       key = `${right.letter} · ${esc(t(right.label))}`;
       body = mapBlock(q, d, true) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact " + (it.odd ? "odd" : "dim"))).join("")}</div>`;
-    } else if (q.type === "zoom" || q.type === "blur" || q.type === "flag" || q.type === "city") {
+    } else if (q.type === "zoom" || q.type === "blur" || q.type === "flag" || q.type === "sat") {
       key = esc(t(q.answer));
       body = stagePic(q, d, 0, true);
     } else if (q.type === "emoji") {
