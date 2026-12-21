@@ -26,8 +26,10 @@ run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand fin
 - **Double or nothing:** before a run's last question, teams write D on their paper.
   The host taps D next to those teams; right doubles the question, wrong loses the
   run's points.
-- **Territory:** winning a run claims its tile in the team's colour. Three of a team's tiles
-  in a row (across, down or diagonal) pay +10 at once, and the line glows on the board.
+- **Territory:** winning a run claims its tile in the team's colour. A claimed tile pays +5
+  for every tile of the same team it touches (left, right, above or below; not diagonally),
+  and touching tiles glow on the board. Two wins side by side already count, so it matters
+  even in a 4-run game: build next to your tiles, or take the one next to theirs.
 - **Cards:** each team has three, each once per game, shown under the board:
   - *Double:* everything the team scores in one run counts double (played when the run starts).
   - *Steal:* before the boards go up the team says whom it copies; it scores whatever that

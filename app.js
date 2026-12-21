@@ -106,9 +106,9 @@
     freePlay: { en: "Free play", sv: "Fritt spel", es: "Juego libre" },
     rulesTitle: { en: "Rules", sv: "Regler", es: "Reglas" },
     rules: {
-      en: ["Each run is three questions on one theme, 3 points each.", "Territory: winning a run claims its tile. Three of your tiles in a row (across, down or diagonal) are worth +10.", "Double or nothing: before the third question, write D on your paper to go all in. Right doubles that question, wrong loses everything your team won in the run.", "Cards: each team has three, each once per game. Double: everything you score in one run counts double (play it when the run starts). Steal: before the boards go up, say which team you copy; you score whatever they score. Pick: take over the next tile pick.", "Golden questions turn up at random and are worth double.", "Grand final: one last question. Each team bets 0, ¼, ½ or all of its score."],
-      sv: ["Varje runda är tre frågor på ett tema, 3 poäng var.", "Revir: laget som vinner en runda tar rutan. Tre egna rutor i rad (vågrätt, lodrätt eller diagonalt) ger +10.", "Dubbelt eller inget: före tredje frågan skriver man D på lappen för att satsa allt. Rätt dubblar frågan, fel kostar allt laget vann i rundan.", "Kort: varje lag har tre, vart och ett en gång per spel. Dubbel: allt ni får i en runda räknas dubbelt (spelas när rundan börjar). Stjäl: innan tavlorna visas säger ni vilket lag ni kopierar; ni får samma poäng som de. Välj: ta över nästa val av ruta.", "Gyllene frågor dyker upp slumpvis och ger dubbla poäng.", "Final: en sista fråga. Varje lag satsar 0, ¼, ½ eller alla sina poäng."],
-      es: ["Cada ronda son tres preguntas de un tema, de 3 puntos cada una.", "Territorio: quien gana una ronda se queda la casilla. Tres casillas vuestras en línea (horizontal, vertical o diagonal) valen +10.", "Doble o nada: antes de la tercera pregunta, escribe D en tu papel para ir con todo. Si aciertas, esa pregunta vale doble; si fallas, pierdes todo lo ganado en la ronda.", "Cartas: cada equipo tiene tres, cada una una vez por juego. Doble: todo lo que ganéis en una ronda vale doble (se juega al empezar la ronda). Robar: antes de mostrar las pizarras, decid a qué equipo copiáis; ganáis lo mismo que ellos. Elegir: os quedáis con la próxima elección de casilla.", "Las preguntas doradas aparecen al azar y valen doble.", "Gran final: una última pregunta. Cada equipo apuesta 0, ¼, ½ o todos sus puntos."],
+      en: ["Each run is three questions on one theme, 3 points each.", "Territory: winning a run claims its tile. Each tile you claim pays +5 for every tile of yours it touches (left, right, above or below).", "Double or nothing: before the third question, write D on your paper to go all in. Right doubles that question, wrong loses everything your team won in the run.", "Cards: each team has three, each once per game. Double: everything you score in one run counts double (play it when the run starts). Steal: before the boards go up, say which team you copy; you score whatever they score. Pick: take over the next tile pick.", "Golden questions turn up at random and are worth double.", "Grand final: one last question. Each team bets 0, ¼, ½ or all of its score."],
+      sv: ["Varje runda är tre frågor på ett tema, 3 poäng var.", "Revir: laget som vinner en runda tar rutan. Varje ruta ni tar ger +5 för varje egen ruta den gränsar till (vänster, höger, ovanför eller under).", "Dubbelt eller inget: före tredje frågan skriver man D på lappen för att satsa allt. Rätt dubblar frågan, fel kostar allt laget vann i rundan.", "Kort: varje lag har tre, vart och ett en gång per spel. Dubbel: allt ni får i en runda räknas dubbelt (spelas när rundan börjar). Stjäl: innan tavlorna visas säger ni vilket lag ni kopierar; ni får samma poäng som de. Välj: ta över nästa val av ruta.", "Gyllene frågor dyker upp slumpvis och ger dubbla poäng.", "Final: en sista fråga. Varje lag satsar 0, ¼, ½ eller alla sina poäng."],
+      es: ["Cada ronda son tres preguntas de un tema, de 3 puntos cada una.", "Territorio: quien gana una ronda se queda la casilla. Cada casilla que ganáis da +5 por cada casilla vuestra que toque (izquierda, derecha, arriba o abajo).", "Doble o nada: antes de la tercera pregunta, escribe D en tu papel para ir con todo. Si aciertas, esa pregunta vale doble; si fallas, pierdes todo lo ganado en la ronda.", "Cartas: cada equipo tiene tres, cada una una vez por juego. Doble: todo lo que ganéis en una ronda vale doble (se juega al empezar la ronda). Robar: antes de mostrar las pizarras, decid a qué equipo copiáis; ganáis lo mismo que ellos. Elegir: os quedáis con la próxima elección de casilla.", "Las preguntas doradas aparecen al azar y valen doble.", "Gran final: una última pregunta. Cada equipo apuesta 0, ¼, ½ o todos sus puntos."],
     },
     run: { en: "Run", sv: "Runda", es: "Ronda" },
     of: { en: "of", sv: "av", es: "de" },
@@ -119,7 +119,7 @@
     cards: { double: { en: "Double", sv: "Dubbel", es: "Doble" }, steal: { en: "Steal", sv: "Stjäl", es: "Robar" }, pick: { en: "Pick", sv: "Välj", es: "Elegir" } },
     copies: { en: "copies", sv: "kopierar", es: "copia a" },
     pickConfirm: { en: "{t} plays its Pick card and picks the next tile?", sv: "{t} spelar sitt Välj-kort och väljer nästa ruta?", es: "¿{t} juega su carta Elegir y elige la próxima casilla?" },
-    lineBonus: { en: "Three in a row: {t} +{n}", sv: "Tre i rad: {t} +{n}", es: "Tres en línea: {t} +{n}" },
+    lineBonus: { en: "{t} claims a tile next to its own: +{n}", sv: "{t} tar en ruta bredvid sin egen: +{n}", es: "{t} gana una casilla junto a la suya: +{n}" },
     joker: { en: "Joker", sv: "Joker", es: "Comodín" },
     jokerUsed: { en: "used", sv: "använd", es: "usado" },
     startRun: { en: "Start · 3 questions × 3 points", sv: "Starta · 3 frågor × 3 poäng", es: "Empezar · 3 preguntas × 3 puntos" },
@@ -719,7 +719,6 @@
   // ---------- board game ----------
   // S.game = { rounds, done, tiles: [{ icon, name, qs: [3 ids], done, winner }],
   //   golden: [ids], picker: team id, cards: { teamId: { double, steal, pick: true once used } },
-  //   lines: [{ cells: [3 tile indexes], team }],
   //   run: null | { tile, step 0–2, phase "intro"|"q"|"wager"|"summary", joker: [ids playing Double], pts, dbl, lost, last, bonus },
   // S.current.steal: { stealerId: targetId } while a question is scored on the board.
   //   final: null | { id, phase "wager"|"q"|"done", tier: { teamId: 0|0.25|0.5|1 }, delta } }
@@ -822,10 +821,11 @@
     g.cards ||= {};
     g.cards[id] = { ...g.cards[id], [c]: on };
   }
-  // Territory: the 3×3 board's rows, columns and diagonals, by tile index.
-  const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
-  const LINE_BONUS = 10;
-  const inLine = (g, i) => (g.lines || []).find((l) => l.cells.includes(i));
+  // Territory on the 3×3 board: a claimed tile pays NEIGHBOUR_BONUS for each tile of the same
+  // team it touches (left, right, above, below), so two wins side by side already count.
+  const NEIGHBOUR_BONUS = 5;
+  const neighbours = (i) => [i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].filter((j) => j >= 0 && j < 9);
+  const linked = (g, i) => g.tiles.length === 9 && !!g.tiles[i].winner && neighbours(i).some((j) => g.tiles[j].winner === g.tiles[i].winner);
   // What a team scores on a question: its own mark, or the mark of the team it steals from.
   function markOf(id, depth = 0) {
     const to = S.current?.steal?.[id];
@@ -847,7 +847,6 @@
       golden: tiles.flatMap((tl) => tl.qs).filter(() => Math.random() < odds),
       picker: S.players[Math.floor(Math.random() * S.players.length)].id,
       cards: {},
-      lines: [],
       run: null,
       final: null,
     };
@@ -940,16 +939,11 @@
     g.picker = tied[0].id;
     g.done += 1;
     r.bonus = {};
-    g.lines ||= [];
     if (tile.winner && g.tiles.length === 9) {
-      for (const cells of LINES) {
-        const done = g.lines.some((l) => l.cells.join() === cells.join());
-        if (!done && cells.every((i) => g.tiles[i].winner === tile.winner)) {
-          g.lines.push({ cells, team: tile.winner });
-          const p = team(tile.winner);
-          p.score += LINE_BONUS;
-          r.bonus[p.id] = (r.bonus[p.id] || 0) + LINE_BONUS;
-        }
+      const touching = neighbours(r.tile).filter((j) => g.tiles[j].winner === tile.winner).length;
+      if (touching) {
+        team(tile.winner).score += touching * NEIGHBOUR_BONUS;
+        r.bonus[tile.winner] = touching * NEIGHBOUR_BONUS;
       }
     }
     r.phase = "summary";
@@ -1395,7 +1389,7 @@
       return `${gameTopbar(runLabel(g))}
         <div class="stage small"><h1>${t(UI.pickTile)}</h1>${picker}</div>
         <div class="grid">${g.tiles
-          .map((tl, i) => `<button class="tile c${i % 5} ${tl.done ? "done" : ""} ${tl.winner ? "owned" : ""} ${inLine(g, i) ? "line" : ""}" style="${tl.winner ? `--tc: ${teamColor(tl.winner)}` : ""}" data-act="tile" data-v="${i}" ${tl.done ? "disabled" : ""}>
+          .map((tl, i) => `<button class="tile c${i % 5} ${tl.done ? "done" : ""} ${tl.winner ? "owned" : ""} ${linked(g, i) ? "line" : ""}" style="${tl.winner ? `--tc: ${teamColor(tl.winner)}` : ""}" data-act="tile" data-v="${i}" ${tl.done ? "disabled" : ""}>
             <span class="ticon">${tileIcon(tl, 40)}</span><span class="tname">${esc(t(tl.name))}</span>
             ${tl.done ? `<span class="twin">${tl.winner ? ic("medal", 16) + " " + teamName(tl.winner) : "–"}</span>` : ""}</button>`)
           .join("")}</div>
