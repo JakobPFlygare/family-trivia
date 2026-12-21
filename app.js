@@ -152,7 +152,21 @@
       mapcolor: { en: "Map colours", sv: "Kartfärger", es: "Colores del mapa" },
       mapzones: { en: "Map zones", sv: "Kartzoner", es: "Zonas del mapa" },
       tune: { en: "Name that tune", sv: "Gissa låten", es: "Adivina la canción" },
+      zoom: { en: "Zoom out", sv: "Zooma ut", es: "Alejando la imagen" },
+      blur: { en: "Blurred", sv: "Suddigt", es: "Borroso" },
+      flag: { en: "Flag in pieces", sv: "Flaggbitar", es: "Bandera a trozos" },
+      city: { en: "Which city?", sv: "Vilken stad?", es: "¿Qué ciudad?" },
+      seconds: { en: "In seconds", sv: "På sekunder", es: "En segundos" },
+      emoji: { en: "Emoji puzzle", sv: "Emojigåta", es: "Acertijo de emojis" },
+      hilo: { en: "Higher or lower", sv: "Högre eller lägre", es: "¿Más o menos?" },
     },
+    more: { en: "Show more", sv: "Visa mer", es: "Mostrar más" },
+    clueOf: { en: "Clue {n} of {m}", sv: "Ledtråd {n} av {m}", es: "Pista {n} de {m}" },
+    writeSteps: { en: "Write your guess and the clue number as soon as you know. Earlier = more points.", sv: "Skriv er gissning och ledtrådens nummer så fort ni vet. Tidigare = fler poäng.", es: "Escribid la respuesta y el número de pista en cuanto lo sepáis. Antes = más puntos." },
+    whoRightStep: { en: "Who got it, at which clue?", sv: "Vem hade rätt, vid vilken ledtråd?", es: "¿Quién acertó y en qué pista?" },
+    writeEmoji: { en: "Each emoji is a clue. Write the title.", sv: "Varje emoji är en ledtråd. Skriv titeln.", es: "Cada emoji es una pista. Escribe el título." },
+    writeHilo: { en: "Is each one higher (↑) or lower (↓) than the one before? Write e.g.", sv: "Är varje högre (↑) eller lägre (↓) än den före? Skriv t.ex.", es: "¿Cada uno es mayor (↑) o menor (↓) que el anterior? Escribe p. ej." },
+    picFail: { en: "The picture didn't load. Try Other question.", sv: "Bilden laddades inte. Välj Annan fråga.", es: "La imagen no cargó. Prueba Otra pregunta." },
   };
 
   // ---------- state ----------
@@ -234,6 +248,10 @@
     pins: "M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z M14.5 10a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0",
     zones: "M3 3h18v18H3z M12 3v18 M3 12h18",
     year: "M3 5h18v16H3z M3 10h18 M8 3v4 M16 3v4",
+    pics: "M3 5h18v14H3z M3 16l5-5 4 4 3-3 6 6 M15.5 9.5h.01",
+    flag: "M4 22V3 M4 3h16v10H4",
+    emoji: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M8 14s1.5 2 4 2 4-2 4-2 M9 9h.01 M15 9h.01",
+    hilo: "M7 20V4 M3 8l4-4 4 4 M17 4v16 M13 16l4 4 4-4",
     tune: "M3 18v-6a9 9 0 0 1 18 0v6 M21 19a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3z M3 19a2 2 0 0 0 2 2h1a2 2 0 0 0 2-2v-3a2 2 0 0 0-2-2H3z",
     play: "M7 4.5v15l12.5-7.5z",
     pause: "M8 5v14 M16 5v14",
@@ -305,6 +323,12 @@
     if (q.type === "mapname") {
       return { pins: q.pins.map((p, i) => ({ ...p, letter: String(i + 1) })) };
     }
+    if (q.type === "flag") return { tiles: shuffle([...Array(12).keys()], rnd) };
+    if (q.type === "hilo") {
+      const items = shuffle(q.items, rnd).map((it, i) => ({ ...it, letter: String(i + 1) }));
+      items.forEach((it, i) => { if (i) it.dir = it.value > items[i - 1].value ? "↑" : "↓"; });
+      return { items };
+    }
     if (q.type === "mapplace") {
       const pins = shuffle(q.pins, rnd).map((p, i) => ({ ...p, letter: L(i) }));
       const names = shuffle(pins, rnd).map((p, i) => ({ ...p, answer: p.letter, letter: String(i + 1) }));
@@ -352,6 +376,82 @@
     } else if (!el.textContent.trim()) {
       el.classList.add("noimg");
     }
+  }
+
+  // ---------- stepped questions (zoom, blur, flag, city, seconds) ----------
+  // Three clues, each giving more away; a team scores 3, 2 or 1 by the clue it was sure at.
+  const STEPPED = ["zoom", "blur", "flag", "city", "seconds"];
+  const STEPS = 3;
+  const stageOf = () => S.current?.stage || 0;
+  const ZOOMS = { zoom: [7, 3, 1], city: [5, 2.2, 1] };
+  const BLURS = [7, 3.2, 1.2]; // in % of the picture's width (cqw)
+  const FLAG_TILES = [3, 6, 12];
+  function picStyle(q, stage) {
+    if (q.type === "zoom" || q.type === "city") {
+      const [fx, fy] = q.focus || [0.5, 0.5];
+      return `transform: scale(${(q.zooms || ZOOMS[q.type])[stage]}); transform-origin: ${fx * 100}% ${fy * 100}%`;
+    }
+    if (q.type === "blur") return `filter: blur(${BLURS[stage]}cqw); transform: scale(1.06)`;
+    return "";
+  }
+  // Big pictures: a Commons file (file: Flag_of_Kenya.svg) or a Wikipedia article's lead picture.
+  let animFrom = "";
+  function stagePic(q, d, stage, done) {
+    const src = q.file ? `file:${q.file}` : `wiki:${q.wiki}`;
+    const key = `${q.id}:${stage}`;
+    // Coming from the previous clue, the picture eases from that clue's view to this one.
+    const from = !done && stage > 0 && animFrom === `${q.id}:${stage - 1}` ? picStyle(q, stage - 1) : "";
+    const style = done ? "" : picStyle(q, stage);
+    const tiles = q.type === "flag" && !done
+      ? `<div class="flag-tiles">${[...Array(12).keys()].map((i) => `<i class="${d.tiles.indexOf(i) < FLAG_TILES[stage] ? "open" : ""}"></i>`).join("")}</div>`
+      : "";
+    if (!done) animFrom = key;
+    return `<div class="stage-pic ${q.type}" data-big="${esc(src)}"><div class="sp-frame"><img alt="" style="${from || style}" ${from ? `data-to="${style}"` : ""}>${tiles}</div>
+      <div class="sp-fail">${t(UI.picFail)}</div></div>`;
+  }
+  // The frame takes the picture's own shape (as large as fits), so zoom points and flag tiles
+  // line up with the picture itself.
+  function fitPics() {
+    for (const el of app.querySelectorAll(".stage-pic.loaded")) {
+      const img = el.querySelector("img"), fr = el.querySelector(".sp-frame");
+      const W = el.clientWidth, H = el.clientHeight, a = img.naturalWidth / img.naturalHeight || 1.5;
+      let w = W, h = W / a;
+      if (h > H) { h = H; w = H * a; }
+      fr.style.width = `${Math.floor(w)}px`;
+      fr.style.height = `${Math.floor(h)}px`;
+    }
+  }
+  async function bigUrl(src) {
+    if (src.startsWith("file:")) return `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(src.slice(5))}?width=1280`;
+    const j = await fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(src.slice(5))}`).then((r) => (r.ok ? r.json() : {}));
+    const o = j.originalimage;
+    if (!o) return j.thumbnail?.source || null;
+    if (o.width <= 1600 && !/\.tiff?$/i.test(o.source)) return o.source;
+    return j.thumbnail.source.replace(/\/\d+px-/, "/1280px-");
+  }
+  function hydrateBig() {
+    document.querySelectorAll("[data-big]").forEach(async (el) => {
+      const k = "big:" + el.dataset.big;
+      if (imgCache[k] === undefined) {
+        pending[k] ??= bigUrl(el.dataset.big).catch(() => undefined);
+        const url = await pending[k];
+        if (url !== undefined) {
+          imgCache[k] = url;
+          try { localStorage.setItem(IMG_KEY, JSON.stringify(imgCache)); } catch { /* ignore */ }
+        }
+      }
+      const img = el.querySelector("img");
+      if (!imgCache[k]) return el.classList.add("failed");
+      const settle = () => {
+        el.classList.add("loaded");
+        fitPics();
+        if (img.dataset.to != null) setTimeout(() => img.setAttribute("style", img.dataset.to), 60);
+      };
+      img.onload = settle;
+      img.onerror = () => el.classList.add("failed");
+      img.src = imgCache[k];
+      if (img.complete && img.naturalWidth) settle();
+    });
   }
 
   // ---------- maps ----------
@@ -408,7 +508,7 @@
   }
   function tuneBlock(q, full) {
     if (room && !room.host && !full) return `<div class="tune viewer-tune">${ic("tune", 40)}<p>${t(UI.roomTune)}</p></div>`;
-    return `<div class="tune ${full ? "full" : ""}" data-tune="${q.id}" data-secs="${full ? 30 : q.secs || 12}">
+    return `<div class="tune ${full ? "full" : ""}" data-tune="${q.id}" data-secs="${full ? 30 : q.type === "seconds" ? q.steps[stageOf()] : q.secs || 12}">
       <button class="tune-play" data-play disabled aria-label="${t(UI.tunePlay)}">
         <svg class="tune-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="prog" cx="50" cy="50" r="46" pathLength="100"/></svg>
         <span class="tune-ico play">${ic("play", full ? 34 : 64)}</span><span class="tune-ico pause">${ic("pause", full ? 34 : 64)}</span>
@@ -563,7 +663,11 @@
     { ik: "pins", types: ["mapname", "mapplace"], name: { en: "Map pins", sv: "Kartnålar", es: "Puntos en el mapa" } },
     { ik: "colors", types: ["mapcolor"], name: UI.types.mapcolor },
     { ik: "zones", types: ["mapzones"], name: UI.types.mapzones },
-    { ik: "tune", types: ["tune"], name: UI.types.tune },
+    { ik: "tune", types: ["tune", "seconds"], name: UI.types.tune },
+    { ik: "pics", types: ["zoom", "blur", "city"], name: { en: "Pictures", sv: "Bilder", es: "Imágenes" } },
+    { ik: "flag", types: ["flag"], name: UI.types.flag },
+    { ik: "emoji", types: ["emoji"], name: UI.types.emoji },
+    { ik: "hilo", types: ["hilo"], name: UI.types.hilo },
     { ik: "year", types: ["year"], name: UI.types.year },
   ];
   const team = (id) => S.players.find((p) => p.id === id);
@@ -692,7 +796,7 @@
         r.lost[p.id] = true;
         continue;
       }
-      const gain = m * value * (r.joker.includes(p.id) ? 2 : 1) * (last && r.dbl[p.id] ? 2 : 1);
+      const gain = Math.round(m * value * (r.joker.includes(p.id) ? 2 : 1) * (last && r.dbl[p.id] ? 2 : 1) * 2) / 2;
       p.score += gain;
       r.pts[p.id] = (r.pts[p.id] || 0) + gain;
     }
@@ -969,6 +1073,7 @@
     app.innerHTML = (q ? questionView(q) : inGame ? gameView() : viewer ? waitView() : homeView()) + ((viewer ? remote?.board : showBoard) ? boardView() : "");
     fitGrids();
     hydrateImages();
+    hydrateBig();
     hydrateMaps();
     hydrateTunes();
     fitAnswer();
@@ -1059,6 +1164,7 @@
     resizeTimer = setTimeout(() => {
       if (!app.querySelector(".qscreen")) return; // never re-render forms while typing
       fitGrids();
+      fitPics();
       hydrateMaps();
       fitAnswer();
     }, 150);
@@ -1236,6 +1342,9 @@
       case "mapplace": return `${t(UI.writeMatch)} <b>1C 2A …</b>`;
       case "mapcolor": return t(UI.writeMapColor);
       case "tune": return t(q.ask === "film" ? UI.writeTuneFilm : q.ask === "year" ? UI.writeTuneYear : UI.writeTuneSong);
+      case "zoom": case "blur": case "flag": case "city": case "seconds": return t(UI.writeSteps);
+      case "emoji": return t(UI.writeEmoji);
+      case "hilo": return `${t(UI.writeHilo)} <b>${d.items.slice(1, 4).map((it, i) => it.letter + (i % 2 ? "↓" : "↑")).join(" ")} …</b>`;
       case "mapzones": return q.rank ? `${t(UI.writeAs)} <b>${d.zones.slice(0, 3).map((z) => z.letter).reverse().join(" ")} …</b>` : t(UI.writeZonePick);
       default: return "";
     }
@@ -1250,7 +1359,10 @@
       case "mapname": return mapBlock(q, d, false);
       case "mapplace": return mapBlock(q, d, false) + `<div class="items names">${d.names.map((n) => itemCard({ label: n.label, letter: n.letter }, "compact")).join("")}</div>`;
       case "mapcolor": return mapBlock(q, d, false) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>`;
-      case "tune": return tuneBlock(q, false);
+      case "tune": case "seconds": return tuneBlock(q, false);
+      case "zoom": case "blur": case "flag": case "city": return stagePic(q, d, stageOf(), false);
+      case "emoji": return `<div class="emoji-puzzle">${q.emoji}</div>`;
+      case "hilo": return hiloBlock(d, false);
       case "mapzones": return mapBlock(q, d, false); // no names: working out what is in each zone is the game
       case "year":
       case "estimate": return q.wiki || q.emoji ? `<div class="items one">${itemCard({ label: "", wiki: q.wiki, emoji: q.emoji }, "pic", false, null)}</div>` : "";
@@ -1285,6 +1397,15 @@
       <div class="tl" style="--tl-cols: ${cols}">${html}</div>`;
   }
 
+  // Higher or lower: the first value is given; the rest are guessed against the one before.
+  function hiloBlock(d, revealed) {
+    return `<div class="hilo rows" style="--n: ${d.items.length}">${d.items
+      .map((it, i) => `<div class="hl-row ${i === 0 ? "first" : ""}"><span class="hl-n">${it.letter}</span><span class="hl-l">${esc(t(it.label))}</span>
+        ${i > 0 && revealed ? `<span class="hl-dir ${it.dir === "↑" ? "up" : "down"}">${it.dir}</span>` : ""}
+        <span class="hl-v">${i === 0 || revealed ? esc(t(it.show)) : "?"}</span></div>`)
+      .join("")}</div>`;
+  }
+
   function duelBlock(d, revealed) {
     return `<div class="duels rows" style="--n: ${d.duels.length}">${d.duels
       .map((p) => {
@@ -1316,6 +1437,9 @@
         <h1 class="prompt">${esc(t(q.prompt))}</h1>
         <div class="instr">${instruction(q, d)}</div>
       </div>
+      ${STEPPED.includes(q.type) && !rev ? `<div class="clue-row">${[...Array(STEPS).keys()].map((i) => `<span class="clue-dot ${i <= stageOf() ? "on" : ""}">${i + 1}</span>`).join("")}
+        <span class="clue-txt">${fill(t(UI.clueOf), { n: stageOf() + 1, m: STEPS })}</span>
+        ${stageOf() < STEPS - 1 ? `<button class="btn secondary more-btn" data-act="more">${ic("eye", 18)} ${t(UI.more)}</button>` : ""}</div>` : ""}
       ${rev ? `<div class="rev-wrap">${answerView(q, d)}<div class="rev-side">${scoringView()}</div></div>` : `<div class="qbody">${questionBody(q, d)}</div>
         <div class="qactions"><button class="btn gold reveal-btn" data-act="reveal">${ic("eye", 22)} ${t(UI.reveal)}</button>
           <button class="btn secondary reroll" data-act="reroll">${ic("dice", 20)} <span>${t(UI.reroll)}</span></button></div>`}
@@ -1347,7 +1471,16 @@
       const right = d.items.find((i) => i.odd);
       key = `${right.letter} · ${esc(t(right.label))}`;
       body = mapBlock(q, d, true) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact " + (it.odd ? "odd" : "dim"))).join("")}</div>`;
-    } else if (q.type === "tune") {
+    } else if (q.type === "zoom" || q.type === "blur" || q.type === "flag" || q.type === "city") {
+      key = esc(t(q.answer));
+      body = stagePic(q, d, 0, true);
+    } else if (q.type === "emoji") {
+      key = esc(t(q.answer));
+      body = `<div class="emoji-puzzle small">${q.emoji}</div>`;
+    } else if (q.type === "hilo") {
+      key = d.items.slice(1).map((it) => it.letter + it.dir).join(" ");
+      body = hiloBlock(d, true);
+    } else if (q.type === "tune" || q.type === "seconds") {
       key = q.ask === "film" ? esc(t(q.film)) : q.ask === "year" ? String(q.year) : `${esc(q.title)} · ${esc(q.artist)}`;
       body = `<div class="tune-answer"><div class="tune-art" data-art="${q.id}">${ic("tune", 48)}</div>
         <div class="tune-info"><div class="tune-title">${esc(q.title)}</div><div class="tune-artist">${esc(q.artist)}</div>
@@ -1408,10 +1541,16 @@
       return "";
     };
     const tags = (p) => (r?.joker.includes(p.id) ? " " + ic("joker", 16) : "");
-    return `<div class="answer"><h3>${t(UI.whoRight)}</h3>
+    const q = byId(S.current.id);
+    const stepped = STEPPED.includes(q?.type);
+    // Stepped questions: ✗, or the clue the team was sure at (1 = full points, 3 = a third).
+    const segs = (p) => stepped
+      ? opt(p, 0, "no", "✗") + [...Array(STEPS).keys()].map((i) => opt(p, (STEPS - i) / STEPS, "yes step", String(i + 1))).join("")
+      : `${opt(p, 0, "no", "✗")}${opt(p, 0.5, "half", "½")}${opt(p, 1, "yes", "✓")}`;
+    return `<div class="answer"><h3>${t(stepped ? UI.whoRightStep : UI.whoRight)}</h3>
       <div class="score-list">${S.players
         .map((p) => `<div class="score-row ${f ? "final" : ""}"><span class="name">${esc(p.name)}${tags(p)}</span><span class="tot">${fmt(p.score)}</span>
-          ${extra(p)}<div class="seg">${opt(p, 0, "no", "✗")}${opt(p, 0.5, "half", "½")}${opt(p, 1, "yes", "✓")}</div></div>`)
+          ${extra(p)}<div class="seg">${segs(p)}</div></div>`)
         .join("")}</div></div>
       <div class="row"><button class="btn secondary" data-act="skip" style="flex:0 0 30%">${t(UI.skip)}</button>
       <button class="btn" data-act="next">${t(g ? UI.saveCont : UI.next)}</button></div>`;
@@ -1455,6 +1594,7 @@
       case "resume": S.paused = false; keepAwake(); top = true; break;
       case "home": S.paused = true; top = true; break;
       case "reveal": S.current.revealed = true; break;
+      case "more": S.current.stage = Math.min(STEPS - 1, stageOf() + 1); break;
       case "reroll": reroll(); top = true; break;
       case "mark": S.current.marks[el.dataset.p] = Number(v); break;
       case "next": return finishQuestion(true);
