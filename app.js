@@ -94,7 +94,7 @@
     teams: { en: "Teams", sv: "Lag", es: "Equipos" },
     addTeam: { en: "Add a team…", sv: "Lägg till lag…", es: "Añadir equipo…" },
     boardGame: { en: "Board game", sv: "Brädspel", es: "Juego de tablero" },
-    boardPitch: { en: "Pick a tile, play three questions worth 1, 2 and 3 points. The team that wins the run picks the next tile.", sv: "Välj en ruta och spela tre frågor värda 1, 2 och 3 poäng. Laget som vinner rundan väljer nästa ruta.", es: "Elige una casilla y jugad tres preguntas de 1, 2 y 3 puntos. El equipo que gana la ronda elige la siguiente casilla." },
+    boardPitch: { en: "Pick a tile, play three questions worth 3 points each. The team that wins the run picks the next tile.", sv: "Välj en ruta och spela tre frågor värda 3 poäng var. Laget som vinner rundan väljer nästa ruta.", es: "Elige una casilla y jugad tres preguntas de 3 puntos cada una. El equipo que gana la ronda elige la siguiente casilla." },
     runsLabel: { en: "Runs before the final", sv: "Rundor före finalen", es: "Rondas antes de la final" },
     startGame: { en: "Start board game", sv: "Starta brädspelet", es: "Empezar el juego" },
     continueGame: { en: "Continue the game", sv: "Fortsätt spelet", es: "Continuar el juego" },
@@ -105,9 +105,9 @@
     freePlay: { en: "Free play", sv: "Fritt spel", es: "Juego libre" },
     rulesTitle: { en: "Rules", sv: "Regler", es: "Reglas" },
     rules: {
-      en: ["Each run is three questions on one theme, worth 1, 2 and 3 points.", "Double or nothing: before the third question, write D on your paper to go all in. Right doubles that question, wrong loses everything your team won in the run.", "Joker: once per game, a team can play its joker when a run starts. Everything it scores in that run counts double.", "Golden questions turn up at random and are worth double.", "Grand final: one last question. Each team bets 0, ¼, ½ or all of its score."],
-      sv: ["Varje runda är tre frågor på ett tema, värda 1, 2 och 3 poäng.", "Dubbelt eller inget: före tredje frågan skriver man D på lappen för att satsa allt. Rätt dubblar frågan, fel kostar allt laget vann i rundan.", "Joker: en gång per spel kan ett lag spela sin joker när en runda börjar. Allt laget får i den rundan räknas dubbelt.", "Gyllene frågor dyker upp slumpvis och ger dubbla poäng.", "Final: en sista fråga. Varje lag satsar 0, ¼, ½ eller alla sina poäng."],
-      es: ["Cada ronda son tres preguntas de un tema, de 1, 2 y 3 puntos.", "Doble o nada: antes de la tercera pregunta, escribe D en tu papel para ir con todo. Si aciertas, esa pregunta vale doble; si fallas, pierdes todo lo ganado en la ronda.", "Comodín: una vez por juego, un equipo puede jugar su comodín al empezar una ronda. Todo lo que gane en esa ronda vale doble.", "Las preguntas doradas aparecen al azar y valen doble.", "Gran final: una última pregunta. Cada equipo apuesta 0, ¼, ½ o todos sus puntos."],
+      en: ["Each run is three questions on one theme, 3 points each.", "Double or nothing: before the third question, write D on your paper to go all in. Right doubles that question, wrong loses everything your team won in the run.", "Joker: once per game, a team can play its joker when a run starts. Everything it scores in that run counts double.", "Golden questions turn up at random and are worth double.", "Grand final: one last question. Each team bets 0, ¼, ½ or all of its score."],
+      sv: ["Varje runda är tre frågor på ett tema, 3 poäng var.", "Dubbelt eller inget: före tredje frågan skriver man D på lappen för att satsa allt. Rätt dubblar frågan, fel kostar allt laget vann i rundan.", "Joker: en gång per spel kan ett lag spela sin joker när en runda börjar. Allt laget får i den rundan räknas dubbelt.", "Gyllene frågor dyker upp slumpvis och ger dubbla poäng.", "Final: en sista fråga. Varje lag satsar 0, ¼, ½ eller alla sina poäng."],
+      es: ["Cada ronda son tres preguntas de un tema, de 3 puntos cada una.", "Doble o nada: antes de la tercera pregunta, escribe D en tu papel para ir con todo. Si aciertas, esa pregunta vale doble; si fallas, pierdes todo lo ganado en la ronda.", "Comodín: una vez por juego, un equipo puede jugar su comodín al empezar una ronda. Todo lo que gane en esa ronda vale doble.", "Las preguntas doradas aparecen al azar y valen doble.", "Gran final: una última pregunta. Cada equipo apuesta 0, ¼, ½ o todos sus puntos."],
     },
     run: { en: "Run", sv: "Runda", es: "Ronda" },
     of: { en: "of", sv: "av", es: "de" },
@@ -117,7 +117,7 @@
     jokerQ: { en: "Play your joker on this run? Everything you score in it counts double. One per game.", sv: "Spela jokern i den här rundan? Allt ni får i den räknas dubbelt. En per spel.", es: "¿Jugáis el comodín en esta ronda? Todo lo que ganéis vale doble. Uno por juego." },
     joker: { en: "Joker", sv: "Joker", es: "Comodín" },
     jokerUsed: { en: "used", sv: "använd", es: "usado" },
-    startRun: { en: "Start · 1, 2 and 3 points", sv: "Starta · 1, 2 och 3 poäng", es: "Empezar · 1, 2 y 3 puntos" },
+    startRun: { en: "Start · 3 questions × 3 points", sv: "Starta · 3 frågor × 3 poäng", es: "Empezar · 3 preguntas × 3 puntos" },
     lastQ: { en: "Last question · 3 points", sv: "Sista frågan · 3 poäng", es: "Última pregunta · 3 puntos" },
     dblText: { en: "Double or nothing? Write D on your paper to go all in. Right doubles this question; wrong loses everything your team won in this run.", sv: "Dubbelt eller inget? Skriv D på lappen för att satsa allt. Rätt dubblar frågan, fel kostar allt laget vann i rundan.", es: "¿Doble o nada? Escribe D en tu papel para ir con todo. Si aciertas, esta pregunta vale doble; si fallas, pierdes todo lo ganado en la ronda." },
     atStake: { en: "At stake", sv: "Insats", es: "En juego" },
@@ -161,7 +161,7 @@
     more: { en: "Show more", sv: "Visa mer", es: "Mostrar más" },
     clue: { en: "clue", sv: "ledtråd", es: "pista" },
     showOptions: { en: "Show 4 options", sv: "Visa 4 alternativ", es: "Ver 4 opciones" },
-    writeSat: { en: "Name it from the picture for full points, or open four options for half.", sv: "Gissa från bilden för full pott, eller visa fyra alternativ för halva.", es: "Adivínala con la foto para puntos completos, o abre cuatro opciones para la mitad." },
+    writeSat: { en: "3 points from the picture alone, or 1 with four options.", sv: "3 poäng från bara bilden, eller 1 med fyra alternativ.", es: "3 puntos solo con la foto, o 1 con cuatro opciones." },
     clueOf: { en: "Clue {n} of {m}", sv: "Ledtråd {n} av {m}", es: "Pista {n} de {m}" },
     writeSteps: { en: "Write your guess and the clue number as soon as you know. Earlier = more points.", sv: "Skriv er gissning och ledtrådens nummer så fort ni vet. Tidigare = fler poäng.", es: "Escribid la respuesta y el número de pista en cuanto lo sepáis. Antes = más puntos." },
     whoRightStep: { en: "Who got it, at which clue?", sv: "Vem hade rätt, vid vilken ledtråd?", es: "¿Quién acertó y en qué pista?" },
@@ -383,23 +383,25 @@
 
   // ---------- stepped questions (zoom, blur, flag, sat, seconds) ----------
   // Three clues, each giving more away; a team scores 3, 2 or 1 by the clue it was sure at.
+  // Every question is worth POINTS (doubled on a golden board question).
   const STEPPED = ["zoom", "blur", "flag", "sat", "seconds"];
   const STEPS = 3;
+  const POINTS = 3;
   // Satellite has two clues: the picture, then four options.
   const stepsOf = (q) => (q?.type === "sat" ? 2 : STEPS);
   const stageOf = () => S.current?.stage || 0;
   const half = (x) => (x % 1 === 0.5 ? `${Math.floor(x) || ""}½` : fmt(x));
 
-  // Partial credit: when a question with several parts gets half points. Shown with the
-  // points while the question is up and again by the score buttons.
+  // Partial credit for questions with several parts, out of 3: 2 for one slip, 1 for two.
+  // Shown with the points while the question is up and again by the score buttons.
   const RULES = {
-    swap: { en: "½ if two neighbours are swapped", sv: "½ om två grannar bytt plats", es: "½ si dos vecinos están cambiados" },
-    slot: { en: "½ if one card is in the wrong slot", sv: "½ om ett kort ligger fel", es: "½ si una carta está mal colocada" },
-    mixed: { en: "½ if only two are mixed up", sv: "½ om bara två är förväxlade", es: "½ si solo dos están confundidos" },
-    group: { en: "½ if one is in the wrong group", sv: "½ om en är i fel grupp", es: "½ si uno está en el grupo equivocado" },
-    oneOfTwo: { en: "½ for one of the two", sv: "½ för en av de två", es: "½ por uno de los dos" },
-    allBut1: { en: "½ for all but one", sv: "½ för alla utom en", es: "½ con todos menos uno" },
-    range: { en: "½ for {a}–{b} right", sv: "½ för {a}–{b} rätt", es: "½ con {a}–{b} aciertos" },
+    swap: { en: "2 if two neighbours are swapped, 1 if two pairs are", sv: "2 om två grannar bytt plats, 1 om två par har det", es: "2 si dos vecinos están cambiados, 1 si dos pares lo están" },
+    slot: { en: "2 if one card is in the wrong slot, 1 if two are", sv: "2 om ett kort ligger fel, 1 om två gör det", es: "2 si una carta está mal colocada, 1 si dos lo están" },
+    mixed: { en: "2 if one pair is mixed up, 1 if two pairs are", sv: "2 om ett par är förväxlat, 1 om två par är det", es: "2 si se confunde un par, 1 si se confunden dos" },
+    group: { en: "2 if one is in the wrong group, 1 if two are", sv: "2 om en är i fel grupp, 1 om två är det", es: "2 si uno está en el grupo equivocado, 1 si dos lo están" },
+    oneOfTwo: { en: "1 for one of the two", sv: "1 för en av de två", es: "1 por uno de los dos" },
+    allBut1: { en: "2 for all but one, 1 for all but two", sv: "2 för alla utom en, 1 för alla utom två", es: "2 con todos menos uno, 1 con todos menos dos" },
+    range: { en: "2 for {a} right, 1 for {b}", sv: "2 för {a} rätt, 1 för {b}", es: "2 con {a} aciertos, 1 con {b}" },
   };
   function ruleOf(q) {
     switch (q.type) {
@@ -410,29 +412,21 @@
       case "pair": return t(RULES.oneOfTwo);
       case "group": return t(RULES.group);
       case "duel": return t(RULES.allBut1);
-      case "mapname": return fill(t(RULES.range), { a: q.pins.length - 2, b: q.pins.length - 1 });
-      case "hilo": return fill(t(RULES.range), { a: q.items.length - 3, b: q.items.length - 2 });
+      case "mapname": return fill(t(RULES.range), { a: q.pins.length - 1, b: q.pins.length - 2 });
+      case "hilo": return fill(t(RULES.range), { a: q.items.length - 2, b: q.items.length - 3 });
       default: return "";
     }
   }
   // Older notes carry their own score tip; the rule above replaces it.
   const noteOf = (q) => (q.note ? t(q.note).replace(/\s*(Scoring tip|Score tip|Poängtips|Puntuación):[^]*$/, "") : "");
 
-  // Stepped questions: the points at each clue. Free play uses the question's points
-  // (3 · 2 · 1); a board run scales the tile: 3 → 3 · 2 · 1, 2 → 2 · 1½ · 1, 1 → 1 · ½ · ½,
-  // doubled on a golden question. The grand final is a share of the bet, by clue.
+  // Stepped questions: the points at each clue, 3 · 2 · 1 (satellite 3 · 1: its second clue
+  // is four options), doubled on a golden board question. The grand final is a share of the bet.
   function ladder(q) {
     const g = S.game;
     if (g?.final) return null;
-    if (g?.run) {
-      const k = g.golden.includes(S.current.id) ? 2 : 1;
-      const v = g.run.step + 1;
-      if (stepsOf(q) === 2) return [v, v / 2].map((x) => x * k);
-      return [[1, 0.5, 0.5], [2, 1.5, 1], [3, 2, 1]][g.run.step].map((x) => x * k);
-    }
-    const p = q.points || 3;
-    if (stepsOf(q) === 2) return [p, p / 2];
-    return [p, (p * 2) / 3, p / 3].map((x) => Math.round(x * 2) / 2);
+    const k = g?.run && g.golden.includes(S.current.id) ? 2 : 1;
+    return (stepsOf(q) === 2 ? [3, 1] : [3, 2, 1]).map((x) => x * k);
   }
   const ZOOMS = { zoom: [7, 3, 1] };
   const BLURS = [7, 2.6, 0]; // in % of the picture's width (cqw); the last clue is sharp
@@ -699,7 +693,7 @@
     }
     const q = byId(S.current.id);
     if (score) {
-      for (const p of S.players) p.score += (S.current.marks[p.id] || 0) * (q.points || 1);
+      for (const p of S.players) p.score += (S.current.marks[p.id] || 0) * POINTS;
     }
     markSeen(q.id);
     S.lastCat = q.cat;
@@ -713,7 +707,6 @@
   //   golden: [ids], picker: team id, jokers: { teamId: true once used },
   //   run: null | { tile, step 0–2, phase "intro"|"q"|"wager"|"summary", joker: [ids], pts, dbl, lost, last },
   //   final: null | { id, phase "wager"|"q"|"done", tier: { teamId: 0|0.25|0.5|1 }, delta } }
-  const level = (q) => q.level || (window.LEVELS || {})[q.id] || 2;
   // Question types, as the home screen filters them (one chip each, close kin together).
   // Kept above UI use; the key doubles as the icon key unless "icon" says otherwise.
   const TYPE_THEMES = [
@@ -749,7 +742,8 @@
   // (so big types come up a little more often, not ten times more), then a topic within
   // it, then one of its freshest questions. `avoid` skips the last type and topic if it can.
   // Types that turn up less often than the rest (emoji puzzles: about a quarter as often).
-  const THEME_WEIGHT = { emoji: 0.25 };
+  // Ordering and geography get the table talking; zoom, blur and emoji come up rarely.
+  const THEME_WEIGHT = { order: 1.5, timeline: 1.5, pins: 1.5, colors: 1.5, zones: 1.5, sat: 1.25, zoom: 0.35, blur: 0.35, emoji: 0.1 };
   function mixPick(list, avoid = {}) {
     const groups = new Map();
     for (const q of list) {
@@ -773,8 +767,8 @@
   const teamName = (id) => esc(team(id)?.name || "?");
   const fill = (s, vars) => s.replace(/\{(\w)\}/g, (_, k) => vars[k]);
 
-  // Nine topics, three unplayed questions each: one easy, one medium, one hard when
-  // there are, and of different question types when there are.
+  // Nine topics, three unplayed questions each, of different question types when there are,
+  // the types weighted as in free play.
   function buildBoard() {
     const avail = QUESTIONS.filter(allowed);
     const taken = new Set();
@@ -783,16 +777,11 @@
       if (free.length < 3) return null;
       const chosen = [];
       const newType = (q) => !chosen.some((c) => themeOf(c) === themeOf(q));
-      // One easy, one medium, one hard, each of a type not yet on the tile, the type
-      // chosen as in free play so big types don't fill every tile.
-      for (const lv of [1, 2, 3]) {
-        const at = free.filter((x) => level(x) === lv && !chosen.includes(x));
-        const fresh = at.filter(newType);
-        if (fresh.length || at.length) chosen.push(DEMO ? (fresh[0] || at[0]) : mixPick(fresh.length ? fresh : at));
+      while (chosen.length < 3) {
+        const rest = free.filter((x) => !chosen.includes(x));
+        const fresh = rest.filter(newType);
+        chosen.push(DEMO ? (fresh[0] || rest[0]) : mixPick(fresh.length ? fresh : rest));
       }
-      for (const q of free) if (chosen.length < 3 && !chosen.includes(q) && newType(q)) chosen.push(q);
-      for (const q of free) if (chosen.length < 3 && !chosen.includes(q)) chosen.push(q);
-      chosen.sort((a, b) => level(a) - level(b));
       chosen.forEach((q) => taken.add(q.id));
       return chosen.map((q) => q.id);
     };
@@ -847,7 +836,7 @@
 
   // Swap the question on screen (before the reveal) for another that fits the same spot:
   // same topic in free play (among the chosen question types), same tile theme on the board, any hard one in the final.
-  // Prefers the same difficulty, and the question that was swapped out counts as played.
+  // The question that was swapped out counts as played.
   function reroll() {
     if (PREVIEW && !S.game) return nextQuestion(); // "Another question" just steps on
     const g = S.game;
@@ -856,8 +845,7 @@
     const fits = g?.final ? () => true : g?.run ? tileFits(g.tiles[g.run.tile], old) : (q) => q.cat === old.cat && allowed(q);
     const cands = QUESTIONS.filter((q) => q.id !== old.id && (DEMO || !onBoard.has(q.id)) && fits(q));
     if (!cands.length) return alert(t(UI.noReroll));
-    const same = cands.filter((q) => level(q) === level(old));
-    const from = freshest(same.length ? same : cands);
+    const from = freshest(cands);
     const q = from[Math.floor(Math.random() * from.length)];
     markSeen(old.id);
     if (g?.final) g.final.id = q.id;
@@ -872,7 +860,7 @@
   function stepValue() {
     const g = S.game;
     if (!g?.run || !S.current) return null;
-    return (g.run.step + 1) * (g.golden.includes(S.current.id) ? 2 : 1);
+    return POINTS * (g.golden.includes(S.current.id) ? 2 : 1);
   }
 
   function gameFinish(score) {
@@ -921,7 +909,7 @@
     const onBoard = new Set(g.tiles.flatMap((tl) => tl.qs));
     const avail = QUESTIONS.filter(allowed);
     const off = avail.filter((q) => !onBoard.has(q.id) || DEMO);
-    const list = [off.filter((q) => level(q) === 3), off, avail, QUESTIONS].find((l) => l.length);
+    const list = [off, avail, QUESTIONS].find((l) => l.length);
     const from = freshest(list);
     g.run = null;
     g.final = { id: from[Math.floor(Math.random() * from.length)].id, phase: "wager", tier: {}, delta: {} };
@@ -1521,7 +1509,7 @@
     const rev = S.current.revealed;
     const g = S.game;
     const golden = g?.run && g.golden.includes(q.id);
-    const pts = g ? (g.final ? null : stepValue()) : q.points || 1;
+    const pts = g ? (g.final ? null : stepValue()) : POINTS;
     const top = g
       ? gameTopbar(g.final ? t(UI.final) : `${runLabel(g)} · ${g.run.step + 1}/3`)
       : gameTopbar(PREVIEW ? `Preview ${QUESTIONS.findIndex((x) => x.id === S.current.id) + 1}/${QUESTIONS.length} · ${S.current.id}` : `${t(UI.question)} ${S.count}`);
@@ -1644,6 +1632,7 @@
     const stepped = STEPPED.includes(q?.type);
     // Stepped questions: ✗, or the clue the team was sure at (1 = full points, 3 = a third).
     const lad = stepped && q && ladder(q);
+    const full = g?.run && S.current && g.golden.includes(S.current.id) ? 2 * POINTS : POINTS;
     const stepOpts = (p) => {
       const n = stepsOf(q);
       if (!lad) return [...Array(n).keys()].map((i) => opt(p, (n - i) / n, "yes step", String(i + 1))).join("");
@@ -1658,7 +1647,8 @@
     };
     const segs = (p) => stepped
       ? opt(p, 0, "no", "✗") + stepOpts(p)
-      : `${opt(p, 0, "no", "✗")}${opt(p, 0.5, "half", "½")}${opt(p, 1, "yes", "✓")}`;
+      : f ? opt(p, 0, "no", "✗") + opt(p, 1, "yes", "✓")
+      : opt(p, 0, "no", "✗") + [1, 2, 3].map((x) => opt(p, x / 3, x === 3 ? "yes" : "half", half(x * full / 3))).join("");
     const rule = !stepped && q ? ruleOf(q) : "";
     return `<div class="answer"><h3>${t(stepped ? UI.whoRightStep : UI.whoRight)}</h3>${rule ? `<p class="rule-line">${esc(rule)}</p>` : ""}
       <div class="score-list">${S.players

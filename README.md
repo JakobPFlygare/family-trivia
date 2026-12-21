@@ -20,7 +20,7 @@ one out, or guess a number where the closest wins.
 
 The main mode, for teams. A 3×3 board of topics (Music, Film & TV, F1…, each tile mixing question types)
 is built from the least recently played questions. The picking team chooses a tile and everyone plays a
-run of three questions worth 1, 2 and 3 points, easiest first. The team that wins the
+run of three questions, 3 points each. The team that wins the
 run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand final.
 
 - **Double or nothing:** before a run's last question, teams write D on their paper.
@@ -29,10 +29,15 @@ run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand fin
 - **Joker:** once per game, a team can double everything it scores in one run.
 - **Golden questions:** about one in eight board questions is worth double, announced
   when the question opens.
-- **Grand final:** each team bets 0, ¼, ½ or all of its score on one hard question.
+- **Grand final:** each team bets 0, ¼, ½ or all of its score on one question.
 
-Difficulty per question (1–3) lives in `levels.js`. **Free play** is the original mode:
-one random question after another.
+**Free play** is the original mode: one random question after another.
+
+**Points:** every question is worth 3. Questions with several parts give 2 for one slip and 1
+for two, by a rule shown with the points ("2 if two neighbours are swapped, 1 if two pairs are").
+Ordering, timelines and map questions come up more often, zoom, blur and emoji puzzles rarely
+(`THEME_WEIGHT` in `app.js`). Emoji puzzles must work in every language: no sayings or shows
+only one country knows.
 
 ## Run locally
 
@@ -67,9 +72,8 @@ The comment at the top of `questions.js` describes the eight card-based types;
 zones (lettered regions: groups of countries, boxes or circles, named only on reveal).
 `questions-tunes.js` holds the Name that tune questions: the app plays Apple's free
 30-second song previews, looked up by iTunes track id, so no audio is stored in the repo
-and the songs need an internet connection. Every text is `{ en, sv, es }` or a plain string. Give each new
-question a difficulty, either `level: 1–3` on the question or in `levels.js` (missing
-ones count as medium).
+and the songs need an internet connection. Every text is `{ en, sv, es }` or a plain string. The `level`
+on questions is a note only; the game no longer uses difficulty.
 
 Maps use Natural Earth country outlines from the `world-atlas` package on jsDelivr,
 drawn by `map.js`: 1:110m for world views, 1:50m when zoomed in. They need internet
@@ -80,12 +84,10 @@ Natural Earth 1:10m built by `tools/build-map-detail.py` (see the script for the
 source files).
 
 `questions-pictures.js` has questions revealed in three clues (zoom out, blurred
-faces, flags under 24 tiles): teams note the clue they were sure at and score 3, 2 or 1 (on the board the tile scales the
-ladder: 3 · 2 · 1, 2 · 1½ · 1 or 1 · ½ · ½). Questions with several parts give half points by a
-rule shown with the points (for example "½ if two neighbours are swapped").
+faces, flags under 24 tiles): teams note the clue they were sure at and score 3, 2 or 1 (doubled on a golden question).
 Pictures are Wikipedia lead pictures or Commons files, loaded large when shown.
 `questions-countries.js` has Satellite: name the country from a picture taken from space, by day
-or by night, from the picture alone for full points or from four options for half. The pictures
+or by night: 3 points from the picture alone, 1 with four options. The pictures
 are in `img/sat/`, made once by `tools/build-sat-pictures.py` from each question's
 `box: [west, south, east, north]` (needs Pillow; run it after adding or reframing a country). Day
 pictures: Sentinel-2 cloudless 2023 by EOX IT Services (s2maps.eu), CC BY-NC-SA 4.0, contains

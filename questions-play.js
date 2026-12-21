@@ -11,8 +11,6 @@
   const T = (en, sv, es) => ({ en, sv, es });
   const same = (s) => T(s, s, s);
   const FILM = T("Which film?", "Vilken film?", "¿Qué película?");
-  const SONG = T("Which song? (and who sings it)", "Vilken låt? (och vem sjunger)", "¿Qué canción? (y quién la canta)");
-  const SHOW = T("Which TV series?", "Vilken tv-serie?", "¿Qué serie de televisión?");
   const emoji = (id, cat, level, prompt, e, answer, more = {}) =>
     ({ id: `emoji-${id}`, cat, type: "emoji", points: 1, level, prompt, emoji: e, answer, ...more });
   const hilo = (id, cat, level, prompt, items, more = {}) =>
@@ -31,25 +29,12 @@
     emoji("titanic", "screen", 1, FILM, "🚢🧊💔", same("Titanic")),
     emoji("frozen", "screen", 1, FILM, "❄️👸⛄", T("Frozen", "Frost", "Frozen")),
     emoji("nemo", "screen", 1, FILM, "🐠🔍🌊", T("Finding Nemo", "Hitta Nemo", "Buscando a Nemo")),
-    emoji("coco", "screen", 1, FILM, "💀🎸👦🏽🌼", same("Coco")),
     emoji("jurassic", "screen", 1, FILM, "🦖🏝️🚙", same("Jurassic Park")),
     emoji("et", "screen", 2, FILM, "👽🚲🌕", T("E.T.", "E.T.", "E.T., el extraterrestre")),
     emoji("lotr", "screen", 2, FILM, "🧙‍♂️💍🌋", T("The Lord of the Rings", "Sagan om ringen", "El señor de los anillos")),
-    emoji("chocolate", "screen", 2, FILM, "🍫🏭🎫", T("Charlie and the Chocolate Factory", "Kalle och chokladfabriken", "Charlie y la fábrica de chocolate")),
-    emoji("ratatouille", "screen", 2, FILM, "🐀👨‍🍳🇫🇷", same("Ratatouille")),
     emoji("up", "screen", 2, FILM, "🎈🎈🏠👴", T("Up", "Upp", "Up")),
-    emoji("ghostbusters", "screen", 2, FILM, "👻🚫📞", T("Ghostbusters", "Ghostbusters", "Los cazafantasmas")),
     emoji("jaws", "screen", 2, FILM, "🦈🏖️😱", T("Jaws", "Hajen", "Tiburón")),
     emoji("bttf", "screen", 2, FILM, "🚗⚡🕰️", T("Back to the Future", "Tillbaka till framtiden", "Volver al futuro")),
-    emoji("spider-man", "screen", 1, FILM, "🕷️🧑🏙️", same("Spider-Man")),
-    emoji("dancing-queen", "music", 1, SONG, "💃👑", same("Dancing Queen · ABBA")),
-    emoji("purple-rain", "music", 2, SONG, "💜🌧️", same("Purple Rain · Prince")),
-    emoji("yellow-submarine", "music", 2, SONG, "💛🚢🌊", same("Yellow Submarine · The Beatles")),
-    emoji("hotel-california", "music", 2, SONG, "🏨🌴☀️", same("Hotel California · Eagles")),
-    emoji("highway-to-hell", "music", 3, SONG, "🛣️➡️🔥😈", same("Highway to Hell · AC/DC")),
-    emoji("smoke-water", "music", 3, SONG, "💨🌊", same("Smoke on the Water · Deep Purple")),
-    emoji("pippi", "culture", 1, SHOW, "👧🏼🔴🐴🐒", T("Pippi Longstocking", "Pippi Långstrump", "Pippi Calzaslargas")),
-    emoji("chavo", "culture", 2, SHOW, "👦🛢️8️⃣", same("El Chavo del Ocho")),
 
     // ───────────── Higher or lower ─────────────
     hilo("height", "geo", 2, T("Higher or lower: how tall?", "Högre eller lägre: hur hög?", "¿Más o menos?: ¿cuánto mide?"), [
