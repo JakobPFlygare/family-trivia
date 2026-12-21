@@ -14,7 +14,6 @@
   const WHAT = T("What is this?", "Vad är det här?", "¿Qué es esto?");
   const WHO = T("Who is this?", "Vem är det här?", "¿Quién es?");
   const FLAG = T("Which country's flag is this?", "Vilket lands flagga är det här?", "¿De qué país es esta bandera?");
-  const CITY = T("Which city is this?", "Vilken stad är det här?", "¿Qué ciudad es esta?");
   const base = { points: 3 };
   const zoom = (id, cat, level, wiki, answer, focus, more = {}) =>
     ({ ...base, id: `zoom-${id}`, cat, type: "zoom", level, prompt: WHAT, wiki, answer, focus, ...more });
@@ -22,8 +21,6 @@
     ({ ...base, id: `blur-${id}`, cat, type: "blur", level, prompt: WHO, wiki, answer, ...more });
   const flag = (id, level, file, answer, more = {}) =>
     ({ ...base, id: `flag-${id}`, cat: "geo", type: "flag", level, prompt: FLAG, file, answer, ...more });
-  const city = (id, level, wiki, answer, focus, more = {}) =>
-    ({ ...base, id: `city-${id}`, cat: "geo", type: "city", level, prompt: CITY, wiki, answer, focus, ...more });
 
   window.QUESTIONS.push(
     // ───────────── Zoom out ─────────────
@@ -102,27 +99,7 @@
     flag("mozambique", 3, "Flag_of_Mozambique.svg", T("Mozambique", "Moçambique", "Mozambique"),
       { note: T("The only national flag with a modern rifle on it: an AK-47.", "Den enda nationsflaggan med ett modernt gevär: en AK-47.", "La única bandera nacional con un fusil moderno: un AK-47.") }),
     flag("mexico", 1, "Flag_of_Mexico.svg", T("Mexico", "Mexiko", "México")),
-    flag("seychelles", 3, "Flag_of_Seychelles.svg", T("Seychelles", "Seychellerna", "Seychelles")),
+    flag("seychelles", 3, "Flag_of_Seychelles.svg", T("Seychelles", "Seychellerna", "Seychelles"))
 
-    // ───────────── Which city? ─────────────
-    city("new-york", 1, "Manhattan", T("New York", "New York", "Nueva York"), [0.3, 0.75]),
-    city("venice", 1, "Venice", T("Venice", "Venedig", "Venecia"), [0.45, 0.5]),
-    city("rio", 1, "Rio_de_Janeiro", same("Rio de Janeiro"), [0.75, 0.5]),
-    city("dubai", 2, "Palm_Islands", same("Dubai"), [0.12, 0.55],
-      { note: T("Palm Jumeirah, an island made of sand dredged from the sea floor.", "Palm Jumeirah, en ö byggd av sand från havsbotten.", "Palm Jumeirah, una isla hecha con arena del fondo del mar.") }),
-    city("stockholm", 1, "Gamla_stan", T("Stockholm", "Stockholm", "Estocolmo"), [0.5, 0.6]),
-    city("guanajuato", 2, "Guanajuato_City", same("Guanajuato"), [0.4, 0.6]),
-    city("amsterdam", 2, "Amsterdam", same("Amsterdam"), [0.5, 0.55]),
-    city("cape-town", 2, "Cape_Town", T("Cape Town", "Kapstaden", "Ciudad del Cabo"), [0.3, 0.75]),
-    city("istanbul", 2, "Istanbul", T("Istanbul", "Istanbul", "Estambul"), [0.12, 0.2]),
-    city("dubrovnik", 3, "Dubrovnik", same("Dubrovnik"), [0.6, 0.5]),
-    city("visby", 2, "Visby", same("Visby"), [0.6, 0.5]),
-    city("prague", 2, "Prague", T("Prague", "Prag", "Praga"), [0.75, 0.45]),
-    city("barcelona", 2, "Barcelona", same("Barcelona"), [0.5, 0.5]),
-    city("tokyo", 2, "Tokyo", T("Tokyo", "Tokyo", "Tokio"), [0.4, 0.75]),
-    city("mexico-city", 2, "Mexico_City", T("Mexico City", "Mexico City", "Ciudad de México"), [0.5, 0.6]),
-    city("las-vegas", 1, "Las_Vegas", same("Las Vegas"), [0.3, 0.6]),
-    city("paris", 1, "Paris", T("Paris", "Paris", "París"), [0.8, 0.75]),
-    city("london", 1, "London", T("London", "London", "Londres"), [0.85, 0.75])
   );
 })();

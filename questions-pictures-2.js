@@ -8,14 +8,11 @@
   const same = (s) => T(s, s, s);
   const WHAT = T("What is this?", "Vad är det här?", "¿Qué es esto?");
   const FLAG = T("Which country's flag is this?", "Vilket lands flagga är det här?", "¿De qué país es esta bandera?");
-  const CITY = T("Which city is this?", "Vilken stad är det här?", "¿Qué ciudad es esta?");
   const base = { points: 3 };
   const zoom = (id, cat, level, wiki, answer, focus, more = {}) =>
     ({ ...base, id: `zoom-${id}`, cat, type: "zoom", level, prompt: WHAT, wiki, answer, focus, ...more });
   const flag = (id, level, file, answer, more = {}) =>
     ({ ...base, id: `flag-${id}`, cat: "geo", type: "flag", level, prompt: FLAG, file, answer, ...more });
-  const city = (id, level, wiki, answer, focus, more = {}) =>
-    ({ ...base, id: `city-${id}`, cat: "geo", type: "city", level, prompt: CITY, wiki, answer, focus, ...more });
 
   window.QUESTIONS.push(
     // ───────────── Zoom out ─────────────
@@ -73,29 +70,7 @@
     flag("peru", 2, "Flag_of_Peru.svg", T("Peru", "Peru", "Perú")),
     flag("thailand", 3, "Flag_of_Thailand.svg", T("Thailand", "Thailand", "Tailandia")),
     flag("guatemala", 3, "Flag_of_Guatemala.svg", T("Guatemala", "Guatemala", "Guatemala"),
-      { note: T("The bird in the middle is a quetzal, which is also the name of the money.", "Fågeln i mitten är en quetzal, som också är namnet på valutan.", "El ave del centro es un quetzal, que también da nombre a la moneda.") }),
+      { note: T("The bird in the middle is a quetzal, which is also the name of the money.", "Fågeln i mitten är en quetzal, som också är namnet på valutan.", "El ave del centro es un quetzal, que también da nombre a la moneda.") })
 
-    // ───────────── Which city? ─────────────
-    city("sydney", 1, "Sydney_Opera_House", T("Sydney", "Sydney", "Sídney"), [0.45, 0.4]),
-    city("san-francisco", 1, "Golden_Gate_Bridge", same("San Francisco"), [0.5, 0.3]),
-    city("singapore", 2, "Marina_Bay_Sands", T("Singapore", "Singapore", "Singapur"), [0.5, 0.35]),
-    city("rome", 1, "Rome", T("Rome", "Rom", "Roma"), [0.5, 0.5]),
-    city("lisbon", 3, "Lisbon", T("Lisbon", "Lissabon", "Lisboa"), [0.5, 0.6]),
-    city("edinburgh", 3, "Edinburgh", T("Edinburgh", "Edinburgh", "Edimburgo"), [0.68, 0.48]),
-    city("copenhagen", 2, "Nyhavn", T("Copenhagen", "Köpenhamn", "Copenhague"), [0.3, 0.5]),
-    city("havana", 3, "Havana", T("Havana", "Havanna", "La Habana"), [0.65, 0.55]),
-    city("buenos-aires", 2, "Buenos_Aires", same("Buenos Aires"), [0.85, 0.4]),
-    city("moscow", 1, "Saint_Basil's_Cathedral", T("Moscow", "Moskva", "Moscú"), [0.5, 0.4]),
-    city("athens", 2, "Acropolis_of_Athens", T("Athens", "Aten", "Atenas"), [0.55, 0.35]),
-    city("florence", 2, "Florence", T("Florence", "Florens", "Florencia"), [0.62, 0.62]),
-    city("kyoto", 3, "Kyoto", T("Kyoto", "Kyoto", "Kioto"), [0.6, 0.45]),
-    city("chicago", 2, "Chicago", same("Chicago"), [0.5, 0.4]),
-    city("gothenburg", 2, "Gothenburg", T("Gothenburg", "Göteborg", "Gotemburgo"), [0.4, 0.3]),
-    city("budapest", 2, "Hungarian_Parliament_Building", same("Budapest"), [0.5, 0.45]),
-    city("berlin", 1, "Brandenburg_Gate", T("Berlin", "Berlin", "Berlín"), [0.5, 0.3]),
-    city("reykjavik", 2, "Hallgrímskirkja", T("Reykjavík", "Reykjavik", "Reikiavik"), [0.4, 0.35]),
-    city("agra", 2, "Taj_Mahal", same("Agra"), [0.5, 0.45],
-      { note: T("The Taj Mahal is in Agra, about 200 km from Delhi.", "Taj Mahal ligger i Agra, ungefär 20 mil från Delhi.", "El Taj Mahal está en Agra, a unos 200 km de Delhi.") }),
-    city("guadalajara", 3, "Guadalajara", same("Guadalajara"), [0.6, 0.5])
   );
 })();

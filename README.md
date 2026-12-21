@@ -57,7 +57,7 @@ Questions live in `questions.js` (which also lists the categories) plus
 `questions-years.js`, `questions-more.js`, `questions-pictures.js`, `questions-play.js`
 and the second batches `questions-songs-2.js`, `questions-years-2.js`, `questions-emoji-2.js`,
 `questions-faces-2.js`, `questions-numbers-2.js` (higher or lower, timelines, head to head),
-`questions-maps-2.js` and `questions-pictures-2.js`, which add to the same list.
+`questions-maps-2.js`, `questions-pictures-2.js` and `questions-cities.js`, which add to the same list.
 
 `questions-years.js` holds the When did it happen? questions. Each one sets its own rule:
 `tol: 0` means only the exact year counts, `tol: N` means within ±N years counts, and no
@@ -80,10 +80,13 @@ Natural Earth 1:10m built by `tools/build-map-detail.py` (see the script for the
 source files).
 
 `questions-pictures.js` has questions revealed in three clues (zoom out, blurred
-faces, flags under 24 tiles, cities): teams note the clue they were sure at and score 3, 2 or 1 (on the board the tile scales the
+faces, flags under 24 tiles): teams note the clue they were sure at and score 3, 2 or 1 (on the board the tile scales the
 ladder: 3 · 2 · 1, 2 · 1½ · 1 or 1 · ½ · ½). Questions with several parts give half points by a
 rule shown with the points (for example "½ if two neighbours are swapped").
 Pictures are Wikipedia lead pictures or Commons files, loaded large when shown.
+`questions-cities.js` has Which city?: one satellite picture (Esri World Imagery, fetched for
+`sat: [lat, lon, km across]`), named from the picture alone for full points or from four options
+for half.
 `questions-play.js` has emoji puzzles, higher or lower, "the price is right" and songs in
 clips of 0.75, 2 and 10 seconds from a random spot in the song (scored the same way;
 the preview link takes `&secs=0.3,1,3` and `&from=0`, `&from=10` or `&from=rand` to try other settings).

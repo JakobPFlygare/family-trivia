@@ -757,3 +757,9 @@ input, button { -webkit-appearance: none; appearance: none; }
 .qmeta .rule { font-size: 0.85rem; color: var(--gold); opacity: 0.9; align-self: center; }
 .rule-line { margin: -4px 0 8px; font-size: 0.9rem; color: var(--gold); }
 .seg button.step small { display: block; font-size: 0.6rem; font-weight: 600; opacity: 0.75; line-height: 1; }
+
+/* Which city? The satellite picture's credit, and the four options on the second clue. */
+.sp-credit { position: absolute; right: 6px; bottom: 4px; font-size: 0.6rem; color: #fff; opacity: 0.7; text-shadow: 0 0 3px #000; pointer-events: none; }
+.city-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.city-opt { background: rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 1.1rem; }
+.city-opt b { color: var(--gold); margin-right: 6px; }
