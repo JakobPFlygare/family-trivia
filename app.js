@@ -969,12 +969,16 @@
     r.phase = "summary";
   }
 
+  const FINAL_TYPES = ["order", "timeline", "duel", "match", "pair", "estimate", "hilo", "mapname", "mapplace", "mapzones"];
   function startFinal() {
     const g = S.game;
     const onBoard = new Set(g.tiles.flatMap((tl) => tl.qs));
+    // The final is one of the types a team talks through together; never a quick guess like an
+    // emoji puzzle or a blurred picture. Other types only if the filters leave none of these.
+    const good = (q) => FINAL_TYPES.includes(q.type);
     const avail = QUESTIONS.filter(allowed);
     const off = avail.filter((q) => !onBoard.has(q.id) || DEMO);
-    const list = [off, avail, QUESTIONS].find((l) => l.length);
+    const list = [off.filter(good), avail.filter(good), QUESTIONS.filter(good), off, avail, QUESTIONS].find((l) => l.length);
     const from = freshest(list);
     g.run = null;
     g.final = { id: from[Math.floor(Math.random() * from.length)].id, phase: "wager", tier: {}, delta: {} };

@@ -38,7 +38,9 @@ run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand fin
   - *Pick:* take over the next tile pick (tap the card under the board).
 - **Golden questions:** about one in eight board questions is worth double, announced
   when the question opens.
-- **Grand final:** each team bets 0, ¼, ½ or all of its score on one question.
+- **Grand final:** each team bets 0, ¼, ½ or all of its score on one question. It is always a type a
+  team talks through together: put in order, timeline, head to head, match & pair, closest wins,
+  higher or lower, map pins or map zones.
 
 **Free play** is the original mode: one random question after another.
 
