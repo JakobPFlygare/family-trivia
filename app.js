@@ -628,15 +628,9 @@
       alert(t(UI.noneLeft));
       return render();
     }
-    // Avoid repeating the last category or question type when possible.
-    // The demo goes through its questions in order, one per type.
-    const f = freshest(p);
-    let from = DEMO ? [f[0]] : null;
-    if (!from)
-      from = f.filter((q) => q.cat !== S.lastCat && q.type !== S.lastType);
-    if (!from.length) from = f.filter((q) => q.cat !== S.lastCat);
-    if (!from.length) from = f;
-    const q = from[Math.floor(Math.random() * from.length)];
+    // The demo goes through its questions in order, one per type. Otherwise pick a question
+    // type first (see mixPick), then a question of it, avoiding the last topic and type.
+    const q = DEMO ? freshest(p)[0] : mixPick(p, { theme: S.lastTheme, cat: S.lastCat });
     S.current = { id: q.id, revealed: false, marks: {} };
     S.count += 1;
     save();
@@ -656,6 +650,7 @@
     }
     markSeen(q.id);
     S.lastCat = q.cat;
+    S.lastTheme = themeOf(q);
     S.lastType = q.type;
     nextQuestion();
   }
@@ -695,6 +690,30 @@
   }
   const themeOf = (q) => TYPE_THEMES.find((th) => th.types.includes(q.type))?.ik;
   const allowed = (q) => DEMO || S.types.includes(themeOf(q));
+
+  // Keeps the mix of question types even when some types have many more questions than
+  // others: choose a type first, weighted by the square root of its unplayed questions
+  // (so big types come up a little more often, not ten times more), then a topic within
+  // it, then one of its freshest questions. `avoid` skips the last type and topic if it can.
+  function mixPick(list, avoid = {}) {
+    const groups = new Map();
+    for (const q of list) {
+      const k = themeOf(q);
+      if (!groups.has(k)) groups.set(k, []);
+      groups.get(k).push(q);
+    }
+    let keys = [...groups.keys()];
+    if (keys.length > 1) keys = keys.filter((k) => k !== avoid.theme);
+    const weight = (k) => Math.sqrt(Math.max(1, groups.get(k).filter((q) => !seenAt(q.id)).length));
+    let r = Math.random() * keys.reduce((a, k) => a + weight(k), 0);
+    const key = keys.find((k) => (r -= weight(k)) < 0) || keys[keys.length - 1];
+    let qs = freshest(groups.get(key));
+    if (qs.some((q) => q.cat !== avoid.cat)) qs = qs.filter((q) => q.cat !== avoid.cat);
+    const cats = [...new Set(qs.map((q) => q.cat))];
+    const cat = cats[Math.floor(Math.random() * cats.length)];
+    qs = qs.filter((q) => q.cat === cat);
+    return qs[Math.floor(Math.random() * qs.length)];
+  }
   const team = (id) => S.players.find((p) => p.id === id);
   const teamName = (id) => esc(team(id)?.name || "?");
   const fill = (s, vars) => s.replace(/\{(\w)\}/g, (_, k) => vars[k]);
@@ -709,9 +728,12 @@
       if (free.length < 3) return null;
       const chosen = [];
       const newType = (q) => !chosen.some((c) => themeOf(c) === themeOf(q));
+      // One easy, one medium, one hard, each of a type not yet on the tile, the type
+      // chosen as in free play so big types don't fill every tile.
       for (const lv of [1, 2, 3]) {
-        const q = free.find((x) => level(x) === lv && newType(x)) || free.find((x) => level(x) === lv && !chosen.includes(x));
-        if (q) chosen.push(q);
+        const at = free.filter((x) => level(x) === lv && !chosen.includes(x));
+        const fresh = at.filter(newType);
+        if (fresh.length || at.length) chosen.push(DEMO ? (fresh[0] || at[0]) : mixPick(fresh.length ? fresh : at));
       }
       for (const q of free) if (chosen.length < 3 && !chosen.includes(q) && newType(q)) chosen.push(q);
       for (const q of free) if (chosen.length < 3 && !chosen.includes(q)) chosen.push(q);
