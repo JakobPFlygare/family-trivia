@@ -56,7 +56,9 @@ list, so it never spoils or uses up real questions. The samples live in `demo.js
 Questions live in `questions.js` (which also lists the categories) plus
 `questions-nature.js`, `questions-world.js`, `questions-culture.js`,
 `questions-maps.js`, `questions-hard.js`, `questions-zones.js`, `questions-tunes.js`,
-`questions-years.js` and `questions-more.js`, which add to the same list.
+`questions-years.js`, `questions-more.js`, `questions-pictures.js`, `questions-play.js`
+and the second batches `questions-songs-2.js`, `questions-years-2.js`, `questions-emoji-2.js`
+and `questions-faces-2.js`, which add to the same list.
 
 `questions-years.js` holds the When did it happen? questions. Each one sets its own rule:
 `tol: 0` means only the exact year counts, `tol: N` means within ±N years counts, and no
