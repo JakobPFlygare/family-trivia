@@ -643,3 +643,18 @@ input, button { -webkit-appearance: none; appearance: none; }
 
 /* A set where any picture is missing shows none (see setImg). */
 .textonly .item .img { display: none !important; }
+
+/* ---------- rooms ---------- */
+.room-code { font-size: 3.2rem; font-weight: 900; letter-spacing: 0.1em; color: var(--gold); text-align: center; padding-left: 0.1em; margin: 6px 0 4px; }
+.room-panel .btn { margin-top: 6px; }
+.room-panel .join-row { margin-top: 12px; }
+.room-panel .join-row input { text-transform: uppercase; letter-spacing: 0.15em; font-weight: 700; }
+#roomTag { position: fixed; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 50; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; background: rgba(20, 16, 48, 0.85); color: var(--light); border: 2px solid #e5484d; pointer-events: none; }
+#roomTag.up { border-color: #3dd68c; }
+#roomTag[hidden] { display: none; }
+/* Team iPads show what the game master sees, without the controls. */
+.viewer [data-act]:not([data-act="lang"]):not([data-act="leaveRoom"]) { pointer-events: none; }
+.viewer .btn[data-act], .viewer .qactions, .viewer .topbar [data-act="home"], .viewer .topbar [data-act="board"], .viewer .adj, .viewer .tune-play { display: none !important; }
+.viewer .modal-bg .btn { display: none; }
+.viewer-tune { display: flex; flex-direction: column; align-items: center; gap: 10px; text-align: center; color: var(--soft); padding: 24px 12px; }
+.viewer-tune svg { color: var(--gold); }

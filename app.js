@@ -11,6 +11,18 @@
   const UI = {
     demoOn: { en: "Demo mode: sample questions, one per type. Nothing here touches the real game.", sv: "Demoläge: exempelfrågor, en per typ. Inget här påverkar det riktiga spelet.", es: "Modo demo: preguntas de ejemplo, una por tipo. Nada aquí afecta al juego real." },
     demoTry: { en: "Try every question type (demo)", sv: "Testa alla frågetyper (demo)", es: "Prueba todos los tipos de pregunta (demo)" },
+    roomTitle: { en: "One iPad per team", sv: "En iPad per lag", es: "Un iPad por equipo" },
+    roomPitch: { en: "Start a room here and join it with the code on the other iPads. They show what this one shows, while this iPad runs the game.", sv: "Starta ett rum här och gå med med koden på de andra iPadsen. De visar samma sak som den här, och den här iPaden styr spelet.", es: "Abre una sala aquí y únete con el código en los otros iPads. Muestran lo mismo que este, y este iPad dirige el juego." },
+    roomStart: { en: "Start a room", sv: "Starta ett rum", es: "Abrir una sala" },
+    roomCode: { en: "Room code", sv: "Rumskod", es: "Código de sala" },
+    roomJoin: { en: "Join", sv: "Gå med", es: "Unirse" },
+    roomHost: { en: "Join this code on the other iPads:", sv: "Gå med med den här koden på de andra iPadsen:", es: "Únete con este código en los otros iPads:" },
+    roomStop: { en: "Close the room", sv: "Stäng rummet", es: "Cerrar la sala" },
+    roomWait: { en: "Waiting for the game master…", sv: "Väntar på spelledaren…", es: "Esperando al anfitrión…" },
+    roomConnecting: { en: "Connecting…", sv: "Ansluter…", es: "Conectando…" },
+    roomClosed: { en: "The game master closed the room.", sv: "Spelledaren har stängt rummet.", es: "El anfitrión cerró la sala." },
+    roomLeave: { en: "Leave the room", sv: "Lämna rummet", es: "Salir de la sala" },
+    roomTune: { en: "Listen: the song plays on the game master's iPad.", sv: "Lyssna: låten spelas på spelledarens iPad.", es: "Escucha: la canción suena en el iPad del anfitrión." },
     demoExit: { en: "Leave demo", sv: "Lämna demo", es: "Salir del demo" },
     players: { en: "Players", sv: "Spelare", es: "Jugadores" },
     addPlayer: { en: "Add a player…", sv: "Lägg till spelare…", es: "Añadir jugador…" },
@@ -166,6 +178,7 @@
     }
   }
   function save() {
+    if (room && !room.host) return;
     try { localStorage.setItem(STORE, JSON.stringify(S)); } catch { /* private mode: play without saving */ }
   }
 
@@ -208,6 +221,7 @@
     pause: "M8 5v14 M16 5v14",
     colors: "M12 2a10 10 0 1 0 0 20c1.4 0 2-1 2-2 0-.6-.3-1-.6-1.4-.3-.4-.5-.8-.5-1.3 0-1 .9-1.8 2-1.8H17a5 5 0 0 0 5-5c0-4.7-4.5-8.5-10-8.5z M7.5 11h.01 M10 7h.01 M15 7h.01",
     menu: "M4 6h16 M4 12h16 M4 18h16",
+    devices: "M3 5h12v14H3z M17 8h4v11h-4z M8 16h2",
     trophy: "M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M17 5h3v2a3 3 0 0 1-3 3 M7 5H4v2a3 3 0 0 0 3 3",
     eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
     sparkle: "M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z",
@@ -375,6 +389,7 @@
       .finally(() => delete pendingTrack[id]));
   }
   function tuneBlock(q, full) {
+    if (room && !room.host && !full) return `<div class="tune viewer-tune">${ic("tune", 40)}<p>${t(UI.roomTune)}</p></div>`;
     return `<div class="tune ${full ? "full" : ""}" data-tune="${q.id}" data-secs="${full ? 30 : q.secs || 12}">
       <button class="tune-play" data-play disabled aria-label="${t(UI.tunePlay)}">
         <svg class="tune-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="prog" cx="50" cy="50" r="46" pathLength="100"/></svg>
@@ -717,16 +732,214 @@
       .join("")}</div>`;
   }
 
+  // ---------- rooms: one iPad runs the game, the others mirror it ----------
+  // The game master's iPad posts its whole state (a few kB, never the play history) as a
+  // retained message on a free public MQTT relay; team iPads draw it with the controls hidden.
+  // It posts to two relays and team iPads keep the newest message, so one relay being down is fine.
+  // Anyone who guesses the topic could read along; it only ever holds questions and team names.
+  const ROOM_KEY = "familyTrivia.room";
+  const RELAYS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
+  const ROOM_CHARS = "ACDEFHJKMNPRTVWXY34679"; // no 0/O, 1/I/L, 2/Z, 5/S, 8/B lookalikes
+  let room = null; // { code, host, lang }
+  try { room = JSON.parse(localStorage.getItem(ROOM_KEY)); } catch { /* none */ }
+  let links = [];
+  let remote = null; // newest message from the game master: { at, S, board } or { at, closed }
+  let viewKey = "";
+  const topicOf = (code) => `family-trivia-r8k2/${DEMO ? "demo-" : ""}${code}`;
+  const roomUp = () => links.some((l) => l.up);
+
+  // A minimal MQTT 3.1.1 client over WebSocket: connect, subscribe, publish retained, ping.
+  function mqttLink(url, topic, { listen, onMsg, onState }) {
+    const enc = new TextEncoder(), dec = new TextDecoder();
+    const str = (x) => { const b = enc.encode(x); return [b.length >> 8, b.length & 255, ...b]; };
+    const packet = (head, body) => {
+      const len = [];
+      let n = body.length;
+      do { const d = n % 128; n = Math.floor(n / 128); len.push(n ? d | 128 : d); } while (n);
+      return new Uint8Array([head, ...len, ...body]);
+    };
+    let ws = null, ping = 0, timer = 0, retry = 1000, closed = false, pending = null, buf = new Uint8Array(0);
+    const link = { up: false };
+    const send = (bytes) => { try { ws.send(bytes); } catch { /* reconnects on close */ } };
+    const flush = () => { if (link.up && pending != null) { send(packet(0x31, [...str(topic), ...enc.encode(pending)])); pending = null; } };
+    function open() {
+      clearTimeout(timer);
+      try { ws = new WebSocket(url, "mqtt"); } catch { return later(); }
+      ws.binaryType = "arraybuffer";
+      ws.onopen = () => send(packet(0x10, [...str("MQTT"), 4, 2, 0, 60, ...str("ft" + uid() + uid())]));
+      ws.onmessage = (e) => {
+        const add = new Uint8Array(e.data);
+        const all = new Uint8Array(buf.length + add.length);
+        all.set(buf);
+        all.set(add, buf.length);
+        buf = all;
+        for (;;) {
+          if (buf.length < 2) break;
+          let len = 0, mul = 1, i = 1;
+          for (; i < buf.length && i < 5; i++) { len += (buf[i] & 127) * mul; mul *= 128; if (!(buf[i] & 128)) break; }
+          if (i >= buf.length || buf.length < i + 1 + len) break;
+          const head = buf[0], body = buf.slice(i + 1, i + 1 + len);
+          buf = buf.slice(i + 1 + len);
+          if (head >> 4 === 2 && body[1] === 0) {
+            link.up = true;
+            retry = 1000;
+            if (listen) send(packet(0x82, [0, 1, ...str(topic), 0]));
+            flush();
+            clearInterval(ping);
+            ping = setInterval(() => send(new Uint8Array([0xc0, 0])), 25000);
+            onState();
+          } else if (head >> 4 === 3) {
+            let at = 2 + ((body[0] << 8) | body[1]);
+            if ((head >> 1) & 3) at += 2;
+            onMsg(dec.decode(body.slice(at)));
+          }
+        }
+      };
+      ws.onclose = () => {
+        link.up = false;
+        buf = new Uint8Array(0);
+        clearInterval(ping);
+        onState();
+        if (!closed) later();
+      };
+    }
+    function later() {
+      clearTimeout(timer);
+      timer = setTimeout(open, retry);
+      retry = Math.min(retry * 2, 15000);
+    }
+    link.publish = (text) => { pending = text; flush(); };
+    link.kick = () => { if (!closed && !link.up && (!ws || ws.readyState > 1)) { retry = 1000; open(); } };
+    link.close = () => { closed = true; clearTimeout(timer); clearInterval(ping); try { ws.close(); } catch { /* gone */ } };
+    open();
+    return link;
+  }
+
+  function roomConnect() {
+    links.forEach((l) => l.close());
+    links = [];
+    if (!room) return roomTag();
+    const onMsg = (text) => {
+      if (room.host || !text) return;
+      let m;
+      try { m = JSON.parse(text); } catch { return; }
+      if (remote && m.at <= remote.at) return; // the other relay already brought this one
+      remote = m;
+      render();
+    };
+    links = RELAYS.map((url) => mqttLink(url, topicOf(room.code), { listen: !room.host, onMsg, onState: roomTag }));
+    if (room.host) publishNow();
+  }
+  function roomSave() {
+    try { room ? localStorage.setItem(ROOM_KEY, JSON.stringify(room)) : localStorage.removeItem(ROOM_KEY); } catch { /* ignore */ }
+  }
+  function publishNow() {
+    const { seen, tick, ...rest } = S;
+    const text = JSON.stringify({ at: Date.now(), S: rest, board: showBoard });
+    links.forEach((l) => l.publish(text));
+  }
+  let pubTimer = 0;
+  const publishSoon = () => { clearTimeout(pubTimer); pubTimer = setTimeout(publishNow, 120); };
+
+  function startRoom() {
+    const pick = () => ROOM_CHARS[Math.floor(Math.random() * ROOM_CHARS.length)];
+    room = { code: pick() + pick(), host: true };
+    roomSave();
+    roomConnect();
+  }
+  function stopRoom() {
+    const text = JSON.stringify({ at: Date.now(), closed: true });
+    const old = links;
+    old.forEach((l) => l.publish(text));
+    links = [];
+    setTimeout(() => old.forEach((l) => l.close()), 1500);
+    room = null;
+    roomSave();
+    roomTag();
+  }
+  function joinRoom(code) {
+    code = code.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (code.length < 2) return;
+    room = { code, host: false, lang: S.lang };
+    remote = null;
+    viewKey = "";
+    roomSave();
+    roomConnect();
+    keepAwake();
+  }
+  function leaveRoom() {
+    links.forEach((l) => l.close());
+    links = [];
+    room = null;
+    remote = null;
+    roomSave();
+    S = load();
+    roomTag();
+  }
+
+  // The little code badge in the corner, green while connected.
+  const tagEl = document.createElement("div");
+  tagEl.id = "roomTag";
+  document.body.appendChild(tagEl);
+  function roomTag() {
+    tagEl.hidden = !room;
+    if (!room) return;
+    tagEl.className = roomUp() ? "up" : "down";
+    tagEl.innerHTML = `${ic("devices", 16)} ${esc(room.code)}`;
+  }
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible") links.forEach((l) => l.kick());
+  });
+
+  function roomPanel() {
+    if (room?.host) {
+      return `<div class="panel room-panel"><h2>${ic("devices")} ${t(UI.roomTitle)}</h2><p class="hint">${t(UI.roomHost)}</p>
+        <div class="room-code">${esc(room.code)}</div>
+        <div class="small-links"><button data-act="stopRoom">${t(UI.roomStop)}</button></div></div>`;
+    }
+    return `<div class="panel room-panel"><h2>${ic("devices")} ${t(UI.roomTitle)}</h2><p class="hint">${t(UI.roomPitch)}</p>
+      <button class="btn secondary" data-act="startRoom">${t(UI.roomStart)}</button>
+      <form class="add-row join-row">
+        <input name="code" maxlength="3" placeholder="${t(UI.roomCode)}" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go">
+        <button class="chip" type="submit">${t(UI.roomJoin)}</button>
+      </form></div>`;
+  }
+  function waitView() {
+    const msg = !remote ? (roomUp() ? UI.roomWait : UI.roomConnecting) : remote.closed ? UI.roomClosed : UI.roomWait;
+    return `<div class="topbar"><div class="spacer"></div>${langSwitch()}</div>
+      <div class="hero"><h1>Family Trivia</h1></div>
+      <div class="stage small"><div class="room-code">${esc(room.code)}</div><p>${t(msg)}</p></div>
+      ${S.players.length ? teamStrip() : ""}
+      <div class="small-links"><button data-act="leaveRoom">${t(UI.roomLeave)}</button></div>`;
+  }
+
   function render() {
+    const viewer = !!room && !room.host;
+    if (viewer) S = remote?.S ? { ...defaults, ...remote.S, seen: {}, lang: room.lang || "en" } : { ...defaults, lang: room.lang || "en" };
     document.documentElement.lang = S.lang;
+    document.body.classList.toggle("viewer", viewer);
     const q = S.current && !S.paused && byId(S.current.id);
     const inGame = S.game && !S.paused;
     stopTune();
-    app.innerHTML = (q ? questionView(q) : inGame ? gameView() : homeView()) + (showBoard ? boardView() : "");
+    app.innerHTML = (q ? questionView(q) : inGame ? gameView() : viewer ? waitView() : homeView()) + ((viewer ? remote?.board : showBoard) ? boardView() : "");
     fitGrids();
     hydrateImages();
     hydrateMaps();
     hydrateTunes();
+    roomTag();
+    if (room?.host) publishSoon();
+    if (viewer) {
+      // Follow the game master: to the top on a new screen, down to the answer on reveal.
+      const key = q ? `${q.id}:${S.current.revealed}` : inGame ? `g${S.game.done}:${S.game.run?.tile}:${S.game.run?.phase}:${S.game.final?.phase}` : "home";
+      if (key !== viewKey) {
+        const revealedNow = q && S.current.revealed && viewKey === `${q.id}:false`;
+        viewKey = key;
+        const a = revealedNow && app.querySelector(".answer");
+        if (a) window.scrollTo({ top: a.getBoundingClientRect().top + window.scrollY - app.querySelector(".topbar").offsetHeight - 8, behavior: "smooth" });
+        else window.scrollTo(0, 0);
+      }
+      if (q) keepAwake();
+    }
   }
 
   // On iPad and wider the question fills exactly one screen (see .qscreen.ask in the CSS).
@@ -813,6 +1026,7 @@
       </div>
 
       ${main}
+      ${roomPanel()}
       <div class="row" style="margin-top:10px">
         <button class="btn secondary" data-act="board">${ic("trophy")} ${t(UI.scores)}</button>
       </div>
@@ -1149,6 +1363,11 @@
     if (!el) return;
     if (el.dataset.act === "closeBoard" && e.target.closest("[data-stop]") && !e.target.closest("button")) return;
     const v = el.dataset.v;
+    if (room && !room.host) {
+      if (el.dataset.act === "lang") { room.lang = v; roomSave(); render(); }
+      if (el.dataset.act === "leaveRoom") { leaveRoom(); render(); window.scrollTo(0, 0); }
+      return;
+    }
     let top = false;
     switch (el.dataset.act) {
       case "lang": S.lang = v; break;
@@ -1165,6 +1384,8 @@
       case "board": showBoard = true; break;
       case "closeBoard": showBoard = false; break;
       case "retryMap": break;
+      case "startRoom": startRoom(); break;
+      case "stopRoom": stopRoom(); break;
       // board game
       case "runs": S.runs = Number(v); break;
       case "newGame": newGame(); top = true; break;
@@ -1209,6 +1430,12 @@
 
   app.addEventListener("submit", (e) => {
     e.preventDefault();
+    if (e.target.classList.contains("join-row")) {
+      joinRoom(e.target.code.value);
+      render();
+      window.scrollTo(0, 0);
+      return;
+    }
     const name = e.target.name.value.trim();
     if (!name) return;
     S.players.push({ id: uid(), name, score: 0 });
@@ -1217,5 +1444,6 @@
     app.querySelector(".add-row input")?.focus();
   });
 
+  roomConnect();
   render();
 })();
