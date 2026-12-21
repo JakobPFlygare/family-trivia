@@ -508,15 +508,15 @@
       .finally(() => delete pendingTrack[id]));
   }
   // "In seconds": clip length per clue, and where in the 30-second preview the clips start
-  // ("rand" = a random spot between 2 and 22 s, the same for all three clues of a question).
+  // ("rand" = a random spot between 2 and 19 s, so the last clip ends inside the preview; the same for all three clues of a question).
   // The ?q= preview can try other settings: &secs=0.3,1,3&from=0 (or from=10, from=rand).
   const SECS_STEPS = (PARAMS.get("secs") || "").split(",").map(Number).filter((x) => x > 0).slice(0, 3);
-  while (SECS_STEPS.length < 3) SECS_STEPS.push([0.5, 2, 5][SECS_STEPS.length]);
+  while (SECS_STEPS.length < 3) SECS_STEPS.push([0.75, 2, 10][SECS_STEPS.length]);
   const SECS_FROM = PARAMS.get("from") || "rand";
   function clipFrom(q) {
     if (q.type !== "seconds") return 0;
-    if (SECS_FROM !== "rand") return Math.max(0, Math.min(24, Number(SECS_FROM) || 0));
-    return Math.round((2 + seeded(S.seed + q.id + "from")() * 20) * 10) / 10;
+    if (SECS_FROM !== "rand") return Math.max(0, Math.min(20, Number(SECS_FROM) || 0));
+    return Math.round((2 + seeded(S.seed + q.id + "from")() * 17) * 10) / 10;
   }
   const secsText = (s) => (s === 1 ? t(UI.tuneClip1) : fill(t(UI.tuneClip), { s: S.lang === "en" ? String(s) : String(s).replace(".", ",") }));
   function tuneBlock(q, full) {

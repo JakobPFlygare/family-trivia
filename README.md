@@ -57,8 +57,9 @@ Questions live in `questions.js` (which also lists the categories) plus
 `questions-nature.js`, `questions-world.js`, `questions-culture.js`,
 `questions-maps.js`, `questions-hard.js`, `questions-zones.js`, `questions-tunes.js`,
 `questions-years.js`, `questions-more.js`, `questions-pictures.js`, `questions-play.js`
-and the second batches `questions-songs-2.js`, `questions-years-2.js`, `questions-emoji-2.js`
-and `questions-faces-2.js`, which add to the same list.
+and the second batches `questions-songs-2.js`, `questions-years-2.js`, `questions-emoji-2.js`,
+`questions-faces-2.js`, `questions-numbers-2.js` (higher or lower, timelines, head to head),
+`questions-maps-2.js` and `questions-pictures-2.js`, which add to the same list.
 
 `questions-years.js` holds the When did it happen? questions. Each one sets its own rule:
 `tol: 0` means only the exact year counts, `tol: N` means within ±N years counts, and no
@@ -84,7 +85,7 @@ source files).
 faces, flags under 24 tiles, cities): teams note the clue they were sure at and score 3, 2 or 1.
 Pictures are Wikipedia lead pictures or Commons files, loaded large when shown.
 `questions-play.js` has emoji puzzles, higher or lower, "the price is right" and songs in
-clips of 0.5, 2 and 5 seconds from a random spot in the song (scored the same way;
+clips of 0.75, 2 and 10 seconds from a random spot in the song (scored the same way;
 the preview link takes `&secs=0.3,1,3` and `&from=0`, `&from=10` or `&from=rand` to try other settings).
 
 To check particular questions, open the site with `?q=` and their ids, comma-separated
