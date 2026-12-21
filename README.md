@@ -33,7 +33,9 @@ run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand fin
 
 **Free play** is the original mode: one random question after another.
 
-**Points:** every question is worth 3. Questions with several parts give 2 for one slip and 1
+**Points:** every question is worth 3, except map colours ("What do the coloured countries have
+in common?"): 5 for naming it from the map alone, 3 once the four options are shown.
+Questions with several parts give 2 for one slip and 1
 for two, by a rule shown with the points ("2 if two neighbours are swapped, 1 if two pairs are").
 Ordering, timelines and map questions come up more often, zoom, blur and emoji puzzles rarely
 (`THEME_WEIGHT` in `app.js`). Emoji puzzles must work in every language: no sayings or shows

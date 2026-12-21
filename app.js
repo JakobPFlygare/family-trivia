@@ -87,7 +87,8 @@
     bc: { en: "{y} BC", sv: "{y} f.Kr.", es: "{y} a. C." },
     ad: { en: "AD {y}", sv: "{y} e.Kr.", es: "{y} d. C." },
     writeZonePick: { en: "Write one letter.", sv: "Skriv en bokstav.", es: "Escribe una letra." },
-    writeMapColor: { en: "Write the letter of the right answer.", sv: "Skriv bokstaven för rätt svar.", es: "Escribe la letra de la respuesta correcta." },
+    writeMapColor: { en: "Write what they have in common for 5 points, or open four options for 3.", sv: "Skriv vad de har gemensamt för 5 poäng, eller visa fyra alternativ för 3.", es: "Escribe qué tienen en común por 5 puntos, o abre cuatro opciones por 3." },
+    writeMapColorPick: { en: "Write the letter of the right answer.", sv: "Skriv bokstaven för rätt svar.", es: "Escribe la letra de la respuesta correcta." },
     mapLoading: { en: "Loading map…", sv: "Laddar karta…", es: "Cargando mapa…" },
     mapFail: { en: "The map needs internet the first time. Tap to try again.", sv: "Kartan behöver internet första gången. Tryck för att försöka igen.", es: "El mapa necesita internet la primera vez. Toca para reintentar." },
     // board game
@@ -384,11 +385,12 @@
   // ---------- stepped questions (zoom, blur, flag, sat, seconds) ----------
   // Three clues, each giving more away; a team scores 3, 2 or 1 by the clue it was sure at.
   // Every question is worth POINTS (doubled on a golden board question).
-  const STEPPED = ["zoom", "blur", "flag", "sat", "seconds"];
+  const STEPPED = ["zoom", "blur", "flag", "sat", "seconds", "mapcolor"];
   const STEPS = 3;
   const POINTS = 3;
-  // Satellite has two clues: the picture, then four options.
-  const stepsOf = (q) => (q?.type === "sat" ? 2 : STEPS);
+  // Satellite and map colours have two clues: the picture or map, then four options.
+  const OPTION_STEPS = ["sat", "mapcolor"];
+  const stepsOf = (q) => (OPTION_STEPS.includes(q?.type) ? 2 : STEPS);
   const stageOf = () => S.current?.stage || 0;
   const half = (x) => (x % 1 === 0.5 ? `${Math.floor(x) || ""}½` : fmt(x));
 
@@ -420,13 +422,21 @@
   // Older notes carry their own score tip; the rule above replaces it.
   const noteOf = (q) => (q.note ? t(q.note).replace(/\s*(Scoring tip|Score tip|Poängtips|Puntuación):[^]*$/, "") : "");
 
-  // Stepped questions: the points at each clue, 3 · 2 · 1 (satellite 3 · 1: its second clue
-  // is four options), doubled on a golden board question. The grand final is a share of the bet.
+  // Stepped questions: the points at each clue, 3 · 2 · 1; satellite 3 · 1 (its second clue is
+  // four options); map colours 5 · 3, a bonus for naming what the countries share before the
+  // options. Doubled on a golden board question. The grand final is a share of the bet.
+  const LADDERS = { sat: [3, 1], mapcolor: [5, 3] };
   function ladder(q) {
     const g = S.game;
     if (g?.final) return null;
     const k = g?.run && g.golden.includes(S.current.id) ? 2 : 1;
-    return (stepsOf(q) === 2 ? [3, 1] : [3, 2, 1]).map((x) => x * k);
+    return (LADDERS[q.type] || [3, 2, 1]).map((x) => x * k);
+  }
+  // Full points for a question: the top of its ladder, else POINTS (doubled when golden).
+  function fullPoints(q) {
+    const lad = STEPPED.includes(q.type) && ladder(q);
+    if (lad) return lad[0];
+    return POINTS * (S.game?.run && S.game.golden.includes(S.current?.id) ? 2 : 1);
   }
   const ZOOMS = { zoom: [7, 3, 1] };
   const BLURS = [7, 2.6, 0]; // in % of the picture's width (cqw); the last clue is sharp
@@ -693,7 +703,7 @@
     }
     const q = byId(S.current.id);
     if (score) {
-      for (const p of S.players) p.score += (S.current.marks[p.id] || 0) * POINTS;
+      for (const p of S.players) p.score += (S.current.marks[p.id] || 0) * fullPoints(q);
     }
     markSeen(q.id);
     S.lastCat = q.cat;
@@ -860,7 +870,7 @@
   function stepValue() {
     const g = S.game;
     if (!g?.run || !S.current) return null;
-    return POINTS * (g.golden.includes(S.current.id) ? 2 : 1);
+    return fullPoints(byId(S.current.id));
   }
 
   function gameFinish(score) {
@@ -1411,7 +1421,7 @@
       case "pair": return t(UI.writePair);
       case "mapname": return t(UI.writeMapName);
       case "mapplace": return `${t(UI.writeMatch)} <b>1C 2A …</b>`;
-      case "mapcolor": return t(UI.writeMapColor);
+      case "mapcolor": return t(stageOf() > 0 ? UI.writeMapColorPick : UI.writeMapColor);
       case "tune": return t(q.ask === "film" ? UI.writeTuneFilm : q.ask === "year" ? UI.writeTuneYear : UI.writeTuneSong);
       case "sat": return t(UI.writeSat);
       case "zoom": case "blur": case "flag": case "seconds": return t(UI.writeSteps);
@@ -1430,7 +1440,7 @@
       case "match": return `<div class="match rows" style="--n: ${d.left.length}">${d.left.map((it, i) => itemCard(it, "compact") + itemCard(d.right[i], "compact")).join("")}</div>`;
       case "mapname": return mapBlock(q, d, false);
       case "mapplace": return mapBlock(q, d, false) + `<div class="items names">${d.names.map((n) => itemCard({ label: n.label, letter: n.letter }, "compact")).join("")}</div>`;
-      case "mapcolor": return mapBlock(q, d, false) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>`;
+      case "mapcolor": return mapBlock(q, d, false) + (stageOf() > 0 ? `<div class="items names">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>` : "");
       case "tune": case "seconds": return tuneBlock(q, false);
       case "zoom": case "blur": case "flag": return stagePic(q, d, stageOf(), false);
       case "sat": return stagePic(q, d, 0, false) + (stageOf() > 0 ? satOptions(d) : "");
@@ -1509,7 +1519,7 @@
     const rev = S.current.revealed;
     const g = S.game;
     const golden = g?.run && g.golden.includes(q.id);
-    const pts = g ? (g.final ? null : stepValue()) : POINTS;
+    const pts = g ? (g.final ? null : stepValue()) : fullPoints(q);
     const top = g
       ? gameTopbar(g.final ? t(UI.final) : `${runLabel(g)} · ${g.run.step + 1}/3`)
       : gameTopbar(PREVIEW ? `Preview ${QUESTIONS.findIndex((x) => x.id === S.current.id) + 1}/${QUESTIONS.length} · ${S.current.id}` : `${t(UI.question)} ${S.count}`);
@@ -1526,7 +1536,7 @@
       </div>
       ${STEPPED.includes(q.type) && !rev ? `<div class="clue-row">${[...Array(stepsOf(q)).keys()].map((i) => `<span class="clue-dot ${i <= stageOf() ? "on" : ""}">${i + 1}</span>`).join("")}
         <span class="clue-txt">${fill(t(UI.clueOf), { n: stageOf() + 1, m: stepsOf(q) })}</span>
-        ${stageOf() < stepsOf(q) - 1 ? `<button class="btn secondary more-btn" data-act="more">${ic("eye", 18)} ${t(q.type === "sat" ? UI.showOptions : UI.more)}</button>` : ""}</div>` : ""}
+        ${stageOf() < stepsOf(q) - 1 ? `<button class="btn secondary more-btn" data-act="more">${ic("eye", 18)} ${t(stepsOf(q) === 2 ? UI.showOptions : UI.more)}</button>` : ""}</div>` : ""}
       ${rev ? `<div class="rev-wrap">${answerView(q, d)}<div class="rev-side">${scoringView()}</div></div>` : `<div class="qbody">${questionBody(q, d)}</div>
         <div class="qactions"><button class="btn gold reveal-btn" data-act="reveal">${ic("eye", 22)} ${t(UI.reveal)}</button>
           <button class="btn secondary reroll" data-act="reroll">${ic("dice", 20)} <span>${t(UI.reroll)}</span></button></div>`}
