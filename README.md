@@ -50,6 +50,11 @@ Ordering, timelines and map questions come up more often, zoom, blur and emoji p
 (`THEME_WEIGHT` in `app.js`). Emoji puzzles must work in every language: no sayings or shows
 only one country knows.
 
+**Timelines:** every numbered event must land in its own gap between the fixed events, so an
+answer like 1A · 2A can't happen, and at least one gap should stay empty so it's about where
+things fit, not only their order. The app leaves out a timeline that breaks this and names it
+in the browser console.
+
 ## Run locally
 
 ```bash

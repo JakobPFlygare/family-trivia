@@ -10,6 +10,15 @@
   const PICK = DEMO ? [] : (PARAMS.get("q") || "").split(",").map((x) => x.trim()).filter(Boolean);
   const PREVIEW = PICK.length > 0;
   const STORE = DEMO ? "familyTrivia.demo" : PREVIEW ? "familyTrivia.preview" : "familyTrivia.v1";
+  // A timeline must give every event to place its own gap (no answer like 1A and 2A), so one
+  // that breaks this is left out of the game and named in the console.
+  const gapClash = (q) => {
+    if (q.type !== "timeline") return false;
+    const g = q.items.map((it) => q.anchors.filter((a) => a.value < it.value).length);
+    return new Set(g).size < g.length;
+  };
+  for (const q of window.QUESTIONS.filter(gapClash)) console.error(`Timeline ${q.id}: two events share a gap, left out`);
+  window.QUESTIONS = window.QUESTIONS.filter((q) => !gapClash(q));
   const QUESTIONS = DEMO
     ? window.DEMO_QUESTIONS
     : PREVIEW
@@ -1540,11 +1549,11 @@
     const anchor = (a) => `<div class="tl-anchor ${revealed ? "" : "ask"}"><div class="tl-year">${revealed ? yr(a) : ""}</div><div class="tl-dot"></div><div class="tl-name">${esc(t(a.label))}</div></div>`;
     let html = zone(0);
     d.anchors.forEach((a, i) => (html += anchor(a) + zone(i + 1)));
-    // Gaps share the width equally while asking; once revealed, a gap gets room for what landed in it.
-    const w = (i) => { const k = d.items.filter((it) => it.slot === L(i)).length; return revealed ? (k ? 1 + k : 0.6) : 1; };
-    const cols = [`minmax(0, ${w(0)}fr)`, ...d.anchors.map((a, i) => `minmax(76px, ${revealed ? 104 : 180}px) minmax(0, ${w(i + 1)}fr)`)].join(" ");
+    // Asking, the time axis runs left to right across the screen with equal gaps. The answer
+    // sits in a narrower column beside the scores, so there it runs top to bottom (class rev).
+    const cols = [`minmax(0, 1fr)`, ...d.anchors.map(() => `minmax(76px, 180px) minmax(0, 1fr)`)].join(" ");
     return `${revealed ? "" : `<div class="items mystery fit">${d.items.map((it) => itemCard(it)).join("")}</div>`}
-      <div class="tl" style="--tl-cols: ${cols}">${html}</div>`;
+      <div class="tl ${revealed ? "rev" : ""}" style="--tl-cols: ${cols}">${html}</div>`;
   }
 
   // Higher or lower: the first value is given; the rest are guessed against the one before.

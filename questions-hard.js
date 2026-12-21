@@ -19,11 +19,11 @@
       anchors: [
         { label: T("Mexico's War of Independence begins", "Mexikos frihetskrig börjar", "Comienza la Guerra de Independencia de México"), value: 1810, show: "1810", emoji: "🔔" },
         { label: T("Sweden's last war (against Norway)", "Sveriges senaste krig (mot Norge)", "La última guerra de Suecia (contra Noruega)"), value: 1814, show: "1814", emoji: "⚔️" },
+        { label: T("Mexico loses half its territory to the USA", "Mexiko förlorar halva sitt territorium till USA", "México pierde la mitad de su territorio ante EE. UU."), value: 1848, show: "1848", wiki: "Treaty_of_Guadalupe_Hidalgo" },
         { label: T("The Mexican Revolution begins", "Mexikanska revolutionen börjar", "Comienza la Revolución mexicana"), value: 1910, show: "1910", wiki: "Mexican_Revolution" },
       ],
       items: [
         { label: T("Tenochtitlan falls to Cortés", "Tenochtitlan faller för Cortés", "Cae Tenochtitlan ante Cortés"), value: 1521, show: "1521", wiki: "Fall_of_Tenochtitlan" },
-        { label: T("Mexico loses half its territory to the USA", "Mexiko förlorar halva sitt territorium till USA", "México pierde la mitad de su territorio ante EE. UU."), value: 1848, show: "1848", wiki: "Treaty_of_Guadalupe_Hidalgo" },
         { label: T("Alfred Nobel signs the will that creates the Nobel Prize", "Alfred Nobel skriver testamentet som skapar Nobelpriset", "Alfred Nobel firma el testamento que crea el Premio Nobel"), value: 1895, show: "1895", wiki: "Alfred_Nobel" },
         { label: T("Women win the right to vote in Mexican national elections", "Kvinnor får rösta i Mexikos nationella val", "Las mujeres obtienen el voto en las elecciones federales de México"), value: 1953, show: "1953", emoji: "🗳️" },
       ],
@@ -132,12 +132,12 @@
       anchors: [
         { label: T("The Beatles' first album", "Beatles första album", "El primer álbum de los Beatles"), value: 1963, show: "1963", wiki: "The_Beatles" },
         { label: T("MTV goes on air", "MTV börjar sända", "MTV sale al aire"), value: 1981, show: "1981", emoji: "📺" },
+        { label: T("Michael Jackson's Thriller", "Michael Jacksons Thriller", "Thriller de Michael Jackson"), value: 1982, show: "1982", wiki: "Thriller_(album)" },
         { label: T("Spotify launches", "Spotify lanseras", "Se lanza Spotify"), value: 2008, show: "2008", emoji: "🎧" },
       ],
       items: [
         { label: T("Elvis releases his first single", "Elvis släpper sin första singel", "Elvis lanza su primer sencillo"), value: 1954, show: "1954", wiki: "Elvis_Presley" },
         { label: T("The Woodstock festival", "Woodstockfestivalen", "El festival de Woodstock"), value: 1969, show: "1969", wiki: "Woodstock" },
-        { label: T("Michael Jackson's Thriller", "Michael Jacksons Thriller", "Thriller de Michael Jackson"), value: 1982, show: "1982", wiki: "Thriller_(album)" },
         { label: T("Nirvana's Nevermind", "Nirvanas Nevermind", "Nevermind de Nirvana"), value: 1991, show: "1991", wiki: "Nevermind" },
         { label: "Despacito", value: 2017, show: "2017", wiki: "Despacito" },
       ],
@@ -197,12 +197,12 @@
       prompt: TIMELINE,
       anchors: [
         { label: T("The first modern Olympics (Athens)", "De första moderna olympiska spelen (Aten)", "Los primeros Juegos Olímpicos modernos (Atenas)"), value: 1896, show: "1896", emoji: "🏛️" },
+        { label: T("The first Tour de France", "Det första Tour de France", "El primer Tour de Francia"), value: 1903, show: "1903", emoji: "🚴" },
         { label: T("The first football World Cup", "Det första fotbolls-VM", "El primer Mundial de fútbol"), value: 1930, show: "1930", emoji: "⚽" },
         { label: T("The first Super Bowl", "Den första Super Bowl", "El primer Super Bowl"), value: 1967, show: "1967", emoji: "🏈" },
       ],
       items: [
         { label: T("The first Wimbledon", "Den första Wimbledonturneringen", "El primer Wimbledon"), value: 1877, show: "1877", emoji: "🎾" },
-        { label: T("The first Tour de France", "Det första Tour de France", "El primer Tour de Francia"), value: 1903, show: "1903", emoji: "🚴" },
         { label: T("Stockholm hosts the Olympics", "Stockholm arrangerar OS", "Estocolmo organiza los Juegos Olímpicos"), value: 1912, show: "1912", wiki: "Stockholm_Olympic_Stadium" },
         { label: T("Jesse Owens wins four golds in Berlin", "Jesse Owens vinner fyra guld i Berlin", "Jesse Owens gana cuatro oros en Berlín"), value: 1936, show: "1936", wiki: "Jesse_Owens" },
         { label: T("Pelé wins his third World Cup", "Pelé vinner sitt tredje VM", "Pelé gana su tercer Mundial"), value: 1970, show: "1970", wiki: "Pelé" },
@@ -405,12 +405,12 @@
       anchors: [
         { label: T("The first Moon landing", "Den första månlandningen", "La primera llegada a la Luna"), value: 1969, show: "1969", emoji: "🌕" },
         { label: T("The Berlin Wall falls", "Berlinmuren faller", "Cae el Muro de Berlín"), value: 1989, show: "1989", emoji: "🧱" },
+        { label: T("The first text message is sent", "Det första sms:et skickas", "Se envía el primer SMS"), value: 1992, show: "1992", emoji: "💬" },
         { label: T("The first iPhone", "Den första iPhonen", "El primer iPhone"), value: 2007, show: "2007", emoji: "📱" },
       ],
       items: [
         { label: T("The first Barbie doll", "Den första Barbiedockan", "La primera muñeca Barbie"), value: 1959, show: "1959", wiki: "Barbie" },
         { label: T("The Rubik's Cube is invented", "Rubiks kub uppfinns", "Se inventa el cubo de Rubik"), value: 1974, show: "1974", wiki: "Rubik's_Cube" },
-        { label: T("The first text message is sent", "Det första sms:et skickas", "Se envía el primer SMS"), value: 1992, show: "1992", emoji: "💬" },
         { label: T("The first Pokémon games", "De första Pokémon-spelen", "Los primeros juegos de Pokémon"), value: 1996, show: "1996", emoji: "⚡" },
         { label: T("Fortnite comes out", "Fortnite släpps", "Sale Fortnite"), value: 2017, show: "2017", emoji: "🎮" },
       ],

@@ -484,21 +484,21 @@ button.chip { color: var(--light); }
 
 /* ---------- iPad and wider: the question fills one screen, no scrolling ---------- */
 @media (min-width: 768px) {
-  /* Time axis runs left to right: gaps are boxes on the line, markers sit on it. */
-  .tl { grid-template-columns: var(--tl-cols); gap: 0; align-items: start; position: relative; }
-  .tl::before { content: ""; position: absolute; left: 0; right: 0; top: 40px; height: 4px; border-radius: 2px; background: var(--soft); opacity: 0.5; }
-  .tl-zone { position: relative; min-height: 80px; margin: 0 4px; justify-content: flex-start; background: rgba(18, 15, 46, 0.85); }
-  .tl-zhead { flex-direction: column; gap: 2px; text-align: center; min-height: 60px; justify-content: center; }
-  .tl-letter { font-size: 2rem; }
-  .tl-range { font-size: 0.8rem; }
-  .tl-anchor { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; background: none; color: var(--light); padding: 0 4px; text-align: center; }
-  .tl-anchor .tl-year { order: 0; color: var(--gold); font-size: 1.2rem; line-height: 26px; height: 26px; }
-  .tl-anchor .tl-dot { order: 0; width: 22px; height: 22px; margin: 1px 0 6px; background: var(--gold); border: 4px solid var(--bg); box-sizing: content-box; }
-  .tl-anchor .tl-name { order: 0; font-size: 0.8rem; color: var(--soft); }
-  .tl-anchor.ask .tl-name { font-size: 0.9rem; font-weight: 700; color: var(--light); }
-  .tl-chip { flex-wrap: wrap; font-size: 0.85rem; padding: 6px 8px; row-gap: 4px; }
-  .tl-chip b { margin-left: auto; }
-  .tl-chip .tl-cl { flex-basis: 100%; order: 3; overflow-wrap: anywhere; hyphens: auto; }
+  /* Time axis runs left to right while asking: gaps are boxes on the line, markers sit on it. */
+  .tl:not(.rev) { grid-template-columns: var(--tl-cols); gap: 0; align-items: start; position: relative; }
+  .tl:not(.rev)::before { content: ""; position: absolute; left: 0; right: 0; top: 40px; height: 4px; border-radius: 2px; background: var(--soft); opacity: 0.5; }
+  .tl:not(.rev) .tl-zone { position: relative; min-height: 80px; margin: 0 4px; justify-content: flex-start; background: rgba(18, 15, 46, 0.85); }
+  .tl:not(.rev) .tl-zhead { flex-direction: column; gap: 2px; text-align: center; min-height: 60px; justify-content: center; }
+  .tl:not(.rev) .tl-letter { font-size: 2rem; }
+  .tl:not(.rev) .tl-range { font-size: 0.8rem; }
+  .tl:not(.rev) .tl-anchor { position: relative; display: flex; flex-direction: column; align-items: center; gap: 0; background: none; color: var(--light); padding: 0 4px; text-align: center; }
+  .tl:not(.rev) .tl-anchor .tl-year { order: 0; color: var(--gold); font-size: 1.2rem; line-height: 26px; height: 26px; }
+  .tl:not(.rev) .tl-anchor .tl-dot { order: 0; width: 22px; height: 22px; margin: 1px 0 6px; background: var(--gold); border: 4px solid var(--bg); box-sizing: content-box; }
+  .tl:not(.rev) .tl-anchor .tl-name { order: 0; font-size: 0.8rem; color: var(--soft); }
+  .tl:not(.rev) .tl-anchor.ask .tl-name { font-size: 0.9rem; font-weight: 700; color: var(--light); }
+  .tl:not(.rev) .tl-chip { flex-wrap: wrap; font-size: 0.85rem; padding: 6px 8px; row-gap: 4px; }
+  .tl:not(.rev) .tl-chip b { margin-left: auto; }
+  .tl:not(.rev) .tl-chip .tl-cl { flex-basis: 100%; order: 3; overflow-wrap: anywhere; hyphens: auto; }
 
   .qscreen.ask {
     height: calc(100vh - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 36px);
@@ -785,3 +785,11 @@ button.card-chip.pick { background: var(--gold); cursor: pointer; }
 .score-row.run .seg { flex: 1 1 100%; }
 .score-row.run .seg button { flex: 1; }
 .score-row.run .seg .copies { flex: 1; justify-content: center; min-height: 40px; }
+
+/* The revealed timeline runs top to bottom, earliest first, compact enough for the answer column. */
+.tl.rev { gap: 4px; }
+.tl.rev .tl-zone { padding: 4px 10px; gap: 4px; }
+.tl.rev .tl-zone:not(.filled) { padding: 2px 10px; }
+.tl.rev .tl-letter { font-size: 1.2rem; }
+.tl.rev .tl-anchor { padding: 4px 10px; }
+.tl.rev .tl-chip { padding: 4px 8px; }
