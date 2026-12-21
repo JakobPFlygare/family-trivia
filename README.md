@@ -12,13 +12,13 @@ one out, or guess a number where the closest wins.
   are never used up: unplayed ones come first, then the ones played longest ago, so repeats
   are rare and the game never runs dry. Reset ends the game and zeroes scores but keeps the
   history. Any question can be swapped before the answer is shown ("Other question") for
-  another that fits the same spot: same category in free play, same tile theme on the
+  another that fits the same spot: same topic in free play, same tile topic on the
   board, a hard one in the final.
 - Photos come from Wikipedia thumbnails (needs internet; falls back to emoji or no picture).
 
 ## Board game
 
-The main mode, for teams. A 3×3 board of themes (half categories, half question types)
+The main mode, for teams. A 3×3 board of topics (Music, Film & TV, F1…, each tile mixing question types)
 is built from the least recently played questions. The picking team chooses a tile and everyone plays a
 run of three questions worth 1, 2 and 3 points, easiest first. The team that wins the
 run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand final.

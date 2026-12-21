@@ -40,7 +40,7 @@
     players: { en: "Players", sv: "Spelare", es: "Jugadores" },
     addPlayer: { en: "Add a player…", sv: "Lägg till spelare…", es: "Añadir jugador…" },
     add: { en: "Add", sv: "Lägg till", es: "Añadir" },
-    categories: { en: "Categories", sv: "Kategorier", es: "Categorías" },
+    categories: { en: "Question types", sv: "Frågetyper", es: "Tipos de pregunta" },
     left: { en: "new", sv: "nya", es: "nuevas" },
     reroll: { en: "Other question", sv: "Annan fråga", es: "Otra pregunta" },
     noReroll: { en: "No other question fits here.", sv: "Ingen annan fråga passar här.", es: "No hay otra pregunta que encaje aquí." },
@@ -56,7 +56,7 @@
     skip: { en: "Skip", sv: "Hoppa över", es: "Saltar" },
     home: { en: "Menu", sv: "Meny", es: "Menú" },
     close: { en: "Close", sv: "Stäng", es: "Cerrar" },
-    noneLeft: { en: "Pick at least one category first.", sv: "Välj minst en kategori först.", es: "Elige al menos una categoría primero." },
+    noneLeft: { en: "Pick at least one question type first.", sv: "Välj minst en frågetyp först.", es: "Elige al menos un tipo de pregunta primero." },
     question: { en: "Question", sv: "Fråga", es: "Pregunta" },
     pt: { en: "pt", sv: "p", es: "pt" },
     pts: { en: "pts", sv: "p", es: "pts" },
@@ -136,7 +136,7 @@
     all: { en: "All", sv: "Allt", es: "Todo" },
     wins: { en: "wins!", sv: "vinner!", es: "¡gana!" },
     newGame: { en: "New board game", sv: "Nytt brädspel", es: "Nuevo juego" },
-    noBoard: { en: "Too few questions in these categories for a board. Pick more categories.", sv: "För få frågor i de här kategorierna för ett bräde. Välj fler kategorier.", es: "Muy pocas preguntas en estas categorías para un tablero. Elige más categorías." },
+    noBoard: { en: "Too few questions of these types for a board. Pick more question types.", sv: "För få frågor av de här typerna för ett bräde. Välj fler frågetyper.", es: "Muy pocas preguntas de estos tipos para un tablero. Elige más tipos de pregunta." },
     types: {
       order: { en: "Put in order", sv: "Sortera", es: "Ordena" },
       group: { en: "Sort into groups", sv: "Dela in i grupper", es: "Agrupa" },
@@ -175,7 +175,7 @@
     players: [],
     seen: {}, // question id -> play number; never-played questions come first
     tick: 0,
-    cats: Object.keys(CATEGORIES),
+    types: null, // question-type chips that are on (TYPE_THEMES keys); null = all
     current: null, // { id, revealed, marks: {playerId: 0|0.5|1} }
     paused: false, // true while the menu is open on top of a question
     count: 0,
@@ -200,8 +200,7 @@
         s.used.forEach((id) => (s.seen[id] ??= ++s.tick));
         delete s.used;
       }
-      s.cats = s.cats.filter((k) => CATEGORIES[k]);
-      if (!s.cats.length) s.cats = Object.keys(CATEGORIES);
+      delete s.cats; // older saves filtered by topic
       if (s.current && !QUESTIONS.some((q) => q.id === s.current.id)) s.current = null;
       if (s.game && !s.game.tiles.every((tl) => tl.qs.every((id) => QUESTIONS.some((q) => q.id === id)))) s.game = null;
       return s;
@@ -597,7 +596,7 @@
   // Shuffled, then least recently played first.
   const byFreshness = (qs) => shuffle(qs, Math.random).sort((a, b) => seenAt(a.id) - seenAt(b.id));
   function pool() {
-    return QUESTIONS.filter((q) => S.cats.includes(q.cat));
+    return QUESTIONS.filter(allowed);
   }
   function nextQuestion() {
     keepAwake();
@@ -654,54 +653,61 @@
   //   run: null | { tile, step 0–2, phase "intro"|"q"|"wager"|"summary", joker: [ids], pts, dbl, lost, last, stole },
   //   final: null | { id, phase "wager"|"q"|"done", tier: { teamId: 0|0.25|0.5|1 }, delta } }
   const level = (q) => q.level || (window.LEVELS || {})[q.id] || 2;
+  // Question types, as the home screen filters them (one chip each, close kin together).
+  // Kept above UI use; the key doubles as the icon key unless "icon" says otherwise.
   const TYPE_THEMES = [
     { ik: "order", types: ["order"], name: { en: "Put in order", sv: "Sortera", es: "Ordena" } },
     { ik: "timeline", types: ["timeline"], name: { en: "Timelines", sv: "Tidslinjer", es: "Líneas del tiempo" } },
+    { ik: "year", types: ["year"], name: UI.types.year },
     { ik: "duel", types: ["duel"], name: UI.types.duel },
     { ik: "match", types: ["match", "pair"], name: { en: "Match & pair", sv: "Para ihop", es: "Relaciona" } },
     { ik: "odd", types: ["odd", "group"], name: { en: "Odd ones & groups", sv: "Udda & grupper", es: "Intrusos y grupos" } },
     { ik: "estimate", types: ["estimate"], name: UI.types.estimate },
+    { ik: "hilo", types: ["hilo"], name: UI.types.hilo },
     { ik: "pins", types: ["mapname", "mapplace"], name: { en: "Map pins", sv: "Kartnålar", es: "Puntos en el mapa" } },
     { ik: "colors", types: ["mapcolor"], name: UI.types.mapcolor },
     { ik: "zones", types: ["mapzones"], name: UI.types.mapzones },
-    { ik: "tune", types: ["tune", "seconds"], name: UI.types.tune },
-    { ik: "pics", types: ["zoom", "blur", "city"], name: { en: "Pictures", sv: "Bilder", es: "Imágenes" } },
+    { ik: "tune", types: ["tune"], name: UI.types.tune },
+    { ik: "seconds", icon: "tune", types: ["seconds"], name: UI.types.seconds },
+    { ik: "zoom", icon: "pics", types: ["zoom"], name: UI.types.zoom },
+    { ik: "blur", icon: "pics", types: ["blur"], name: UI.types.blur },
+    { ik: "city", icon: "geo", types: ["city"], name: UI.types.city },
     { ik: "flag", types: ["flag"], name: UI.types.flag },
     { ik: "emoji", types: ["emoji"], name: UI.types.emoji },
-    { ik: "hilo", types: ["hilo"], name: UI.types.hilo },
-    { ik: "year", types: ["year"], name: UI.types.year },
   ];
+  {
+    const keys = TYPE_THEMES.map((th) => th.ik);
+    S.types = (S.types || keys).filter((k) => keys.includes(k));
+    if (!S.types.length) S.types = keys;
+  }
+  const themeOf = (q) => TYPE_THEMES.find((th) => th.types.includes(q.type))?.ik;
+  const allowed = (q) => DEMO || S.types.includes(themeOf(q));
   const team = (id) => S.players.find((p) => p.id === id);
   const teamName = (id) => esc(team(id)?.name || "?");
   const fill = (s, vars) => s.replace(/\{(\w)\}/g, (_, k) => vars[k]);
 
-  // Nine themes (about half categories, half question types), three unplayed
-  // questions each: one easy, one medium, one hard when there are.
+  // Nine topics, three unplayed questions each: one easy, one medium, one hard when
+  // there are, and of different question types when there are.
   function buildBoard() {
-    const avail = QUESTIONS.filter((q) => DEMO || S.cats.includes(q.cat));
+    const avail = QUESTIONS.filter(allowed);
     const taken = new Set();
     const pick3 = (qs) => {
       const free = byFreshness(DEMO ? qs : qs.filter((q) => !taken.has(q.id)));
       if (free.length < 3) return null;
       const chosen = [];
+      const newType = (q) => !chosen.some((c) => themeOf(c) === themeOf(q));
       for (const lv of [1, 2, 3]) {
-        const q = free.find((x) => level(x) === lv);
+        const q = free.find((x) => level(x) === lv && newType(x)) || free.find((x) => level(x) === lv && !chosen.includes(x));
         if (q) chosen.push(q);
       }
+      for (const q of free) if (chosen.length < 3 && !chosen.includes(q) && newType(q)) chosen.push(q);
       for (const q of free) if (chosen.length < 3 && !chosen.includes(q)) chosen.push(q);
       chosen.sort((a, b) => level(a) - level(b));
       chosen.forEach((q) => taken.add(q.id));
       return chosen.map((q) => q.id);
     };
-    const cats = shuffle(Object.entries(CATEGORIES), Math.random)
-      .map(([k, c]) => ({ ik: k, name: c.name, test: (q) => q.cat === k }));
-    // The demo has one question per type, so its tiles just take any three.
-    const types = shuffle(TYPE_THEMES, Math.random).map((th) => ({ ...th, test: (q) => DEMO || th.types.includes(q.type) }));
-    const order = [];
-    while (cats.length || types.length) {
-      if (cats.length) order.push(cats.shift());
-      if (types.length) order.push(types.shift());
-    }
+    const order = shuffle(Object.entries(CATEGORIES), Math.random)
+      .map(([k, c]) => ({ ik: k, name: c.name, test: (q) => DEMO || q.cat === k }));
     const tiles = [];
     for (const th of order) {
       if (tiles.length === 9) break;
@@ -741,24 +747,24 @@
     S.current = { id: g.tiles[g.run.tile].qs[g.run.step], revealed: false, marks: {} };
   }
 
-  // Which questions belong on a board tile: its category, or its question types.
+  // Which questions belong on a board tile: its topic (older saved games also had type tiles).
   function tileFits(tl, old) {
     if (DEMO) return () => true;
-    if (CATEGORIES[tl.ik]) return (q) => q.cat === tl.ik;
+    if (CATEGORIES[tl.ik]) return (q) => q.cat === tl.ik && allowed(q);
     const th = TYPE_THEMES.find((x) => x.ik === tl.ik);
     if (th) return (q) => th.types.includes(q.type);
     return (q) => q.cat === old.cat || q.type === old.type; // games saved before tiles had a key
   }
 
   // Swap the question on screen (before the reveal) for another that fits the same spot:
-  // same category in free play, same tile theme on the board, any hard one in the final.
+  // same topic in free play (among the chosen question types), same tile theme on the board, any hard one in the final.
   // Prefers the same difficulty, and the question that was swapped out counts as played.
   function reroll() {
     if (PREVIEW && !S.game) return nextQuestion(); // "Another question" just steps on
     const g = S.game;
     const old = byId(S.current.id);
     const onBoard = new Set(g ? [...g.tiles.flatMap((tl) => tl.qs), g.final?.id] : []);
-    const fits = g?.final ? () => true : g?.run ? tileFits(g.tiles[g.run.tile], old) : (q) => q.cat === old.cat;
+    const fits = g?.final ? () => true : g?.run ? tileFits(g.tiles[g.run.tile], old) : (q) => q.cat === old.cat && allowed(q);
     const cands = QUESTIONS.filter((q) => q.id !== old.id && (DEMO || !onBoard.has(q.id)) && fits(q));
     if (!cands.length) return alert(t(UI.noReroll));
     const same = cands.filter((q) => level(q) === level(old));
@@ -833,7 +839,7 @@
   function startFinal() {
     const g = S.game;
     const onBoard = new Set(g.tiles.flatMap((tl) => tl.qs));
-    const avail = QUESTIONS.filter((q) => DEMO || S.cats.includes(q.cat));
+    const avail = QUESTIONS.filter(allowed);
     const off = avail.filter((q) => !onBoard.has(q.id) || DEMO);
     const list = [off.filter((q) => level(q) === 3), off, avail, QUESTIONS].find((l) => l.length);
     const from = freshest(list);
@@ -1174,7 +1180,7 @@
   function homeView() {
     const left = pool().filter((q) => !seenAt(q.id)).length;
     const counts = {};
-    for (const q of QUESTIONS) if (!seenAt(q.id)) counts[q.cat] = (counts[q.cat] || 0) + 1;
+    for (const q of QUESTIONS) if (!seenAt(q.id)) counts[themeOf(q)] = (counts[themeOf(q)] || 0) + 1;
     const rules = `<details class="rules"><summary>${t(UI.rulesTitle)}</summary><ul>${t(UI.rules).map((r) => `<li>${esc(r)}</li>`).join("")}</ul></details>`;
     const main = S.game
       ? `<button class="btn gold" data-act="resume">▶ ${t(UI.continueGame)}</button>${rules}
@@ -1206,7 +1212,7 @@
       <div class="panel">
         <h2>${t(UI.categories)}</h2>
         <div class="cats">
-          ${Object.entries(CATEGORIES).map(([k, c]) => `<button data-act="cat" data-v="${k}" class="${S.cats.includes(k) ? "on" : ""}">${ic(k, 18)} ${t(c.name)}<span class="count">${counts[k] || 0}</span></button>`).join("")}
+          ${TYPE_THEMES.map((th) => `<button data-act="cat" data-v="${th.ik}" class="${S.types.includes(th.ik) ? "on" : ""}">${ic(th.icon || th.ik, 18)} ${t(th.name)}<span class="count">${counts[th.ik] || 0}</span></button>`).join("")}
         </div>
       </div>
 
@@ -1590,7 +1596,7 @@
     switch (el.dataset.act) {
       case "lang": S.lang = v; break;
       case "delPlayer": S.players = S.players.filter((p) => p.id !== v); break;
-      case "cat": S.cats = S.cats.includes(v) ? S.cats.filter((c) => c !== v) : [...S.cats, v]; break;
+      case "cat": S.types = S.types.includes(v) ? S.types.filter((c) => c !== v) : [...S.types, v]; break;
       case "start": return nextQuestion();
       case "resume": S.paused = false; keepAwake(); top = true; break;
       case "home": S.paused = true; top = true; break;
@@ -1631,7 +1637,7 @@
       }
       case "reset":
         if (confirm(t(UI.confirmReset))) {
-          Object.assign(S, { game: null, current: null, paused: false, count: 0, seed: uid(), cats: Object.keys(CATEGORIES) });
+          Object.assign(S, { game: null, current: null, paused: false, count: 0, seed: uid(), types: TYPE_THEMES.map((th) => th.ik) });
           S.players.forEach((p) => (p.score = 0));
         }
         break;
