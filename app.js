@@ -507,9 +507,21 @@
       .catch(() => null)
       .finally(() => delete pendingTrack[id]));
   }
+  // "In seconds": clip length per clue, and where in the 30-second preview the clips start
+  // ("rand" = a random spot between 2 and 22 s, the same for all three clues of a question).
+  // The ?q= preview can try other settings: &secs=0.3,1,3&from=0 (or from=10, from=rand).
+  const SECS_STEPS = (PARAMS.get("secs") || "").split(",").map(Number).filter((x) => x > 0).slice(0, 3);
+  while (SECS_STEPS.length < 3) SECS_STEPS.push([0.5, 2, 5][SECS_STEPS.length]);
+  const SECS_FROM = PARAMS.get("from") || "rand";
+  function clipFrom(q) {
+    if (q.type !== "seconds") return 0;
+    if (SECS_FROM !== "rand") return Math.max(0, Math.min(24, Number(SECS_FROM) || 0));
+    return Math.round((2 + seeded(S.seed + q.id + "from")() * 20) * 10) / 10;
+  }
+  const secsText = (s) => (s === 1 ? t(UI.tuneClip1) : fill(t(UI.tuneClip), { s: S.lang === "en" ? String(s) : String(s).replace(".", ",") }));
   function tuneBlock(q, full) {
     if (room && !room.host && !full) return `<div class="tune viewer-tune">${ic("tune", 40)}<p>${t(UI.roomTune)}</p></div>`;
-    return `<div class="tune ${full ? "full" : ""}" data-tune="${q.id}" data-secs="${full ? 30 : q.type === "seconds" ? q.steps[stageOf()] : q.secs || 12}">
+    return `<div class="tune ${full ? "full" : ""}" data-tune="${q.id}" data-secs="${full ? 30 : q.type === "seconds" ? SECS_STEPS[stageOf()] : q.secs || 12}" data-from="${full ? 0 : clipFrom(q)}">
       <button class="tune-play" data-play disabled aria-label="${t(UI.tunePlay)}">
         <svg class="tune-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="prog" cx="50" cy="50" r="46" pathLength="100"/></svg>
         <span class="tune-ico play">${ic("play", full ? 34 : 64)}</span><span class="tune-ico pause">${ic("pause", full ? 34 : 64)}</span>
@@ -527,9 +539,9 @@
   }
   function tuneTick() {
     if (!tuneEl) return;
-    const secs = Number(tuneEl.dataset.secs);
-    tuneEl.style.setProperty("--p", Math.min(100, (player.currentTime / secs) * 100));
-    if (player.currentTime >= secs || player.ended) return stopTune();
+    const secs = Number(tuneEl.dataset.secs), played = player.currentTime - Number(tuneEl.dataset.from);
+    tuneEl.style.setProperty("--p", Math.min(100, Math.max(0, played / secs) * 100));
+    if (played >= secs || player.ended) return stopTune();
     tuneRaf = requestAnimationFrame(tuneTick);
   }
   function toggleTune(el) {
@@ -537,7 +549,7 @@
     stopTune();
     if (again) return;
     if (player.src !== el.dataset.url) player.src = el.dataset.url;
-    player.currentTime = 0;
+    player.currentTime = Number(el.dataset.from);
     tuneEl = el;
     el.classList.add("playing");
     player.play().then(tuneTick, () => { stopTune(); el.querySelector(".tune-msg").textContent = t(UI.tuneFail); });
@@ -562,7 +574,7 @@
         if (!v) { msg.textContent = t(UI.tuneFail); return; }
         el.dataset.url = v.u;
         el.querySelector("[data-play]").disabled = false;
-        msg.textContent = el.classList.contains("full") ? t(UI.tuneFull) : (el.dataset.secs === "1" ? t(UI.tuneClip1) : fill(t(UI.tuneClip), { s: el.dataset.secs }));
+        msg.textContent = el.classList.contains("full") ? t(UI.tuneFull) : secsText(Number(el.dataset.secs));
       });
     });
   }

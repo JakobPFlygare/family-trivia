@@ -82,7 +82,8 @@ source files).
 faces, flags under 24 tiles, cities): teams note the clue they were sure at and score 3, 2 or 1.
 Pictures are Wikipedia lead pictures or Commons files, loaded large when shown.
 `questions-play.js` has emoji puzzles, higher or lower, "the price is right" and songs in
-1-, 3- and 6-second clips (scored the same way).
+clips of 0.5, 2 and 5 seconds from a random spot in the song (scored the same way;
+the preview link takes `&secs=0.3,1,3` and `&from=0`, `&from=10` or `&from=rand` to try other settings).
 
 To check particular questions, open the site with `?q=` and their ids, comma-separated
 (`*` at the end matches a prefix), optionally with `&lang=sv`:
