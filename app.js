@@ -653,7 +653,7 @@
       }
     } catch { /* not supported or refused */ }
   }
-  document.addEventListener("visibilitychange", () => S.current && keepAwake());
+  document.addEventListener("visibilitychange", () => (S.current || room) && keepAwake());
 
   // ---------- picking ----------
   // Play history: questions are never used up. Unplayed ones come first, then the ones
@@ -1006,6 +1006,7 @@
   let links = [];
   let remote = null; // newest message from the game master: { at, S, board } or { at, closed }
   let viewKey = "";
+  let heardAt = 0; // when a team iPad last heard from the game master (repeats included)
   const topicOf = (code) => `family-trivia-r8k2/${DEMO ? "demo-" : ""}${code}`;
   const roomUp = () => links.some((l) => l.up);
 
@@ -1092,8 +1093,10 @@
     links.forEach((l) => l.close());
     links = [];
     if (!room) return roomTag();
+    heardAt = Date.now();
     const onMsg = (text) => {
       if (room.host || !text) return;
+      heardAt = Date.now();
       let m;
       try { m = JSON.parse(text); } catch { return; }
       if (remote && m.at <= remote.at) return; // the other relay already brought this one
@@ -1102,15 +1105,25 @@
     };
     links = RELAYS.map((url) => mqttLink(url, topicOf(room.code), { listen: !room.host, onMsg, onState: roomTag }));
     if (room.host) publishNow();
+    else heardAt = Date.now();
   }
   function roomSave() {
     try { room ? localStorage.setItem(ROOM_KEY, JSON.stringify(room)) : localStorage.removeItem(ROOM_KEY); } catch { /* ignore */ }
   }
+  let lastText = "";
   function publishNow() {
     const { seen, tick, ...rest } = S;
-    const text = JSON.stringify({ at: Date.now(), S: rest, board: showBoard });
-    links.forEach((l) => l.publish(text));
+    lastText = JSON.stringify({ at: Date.now(), S: rest, board: showBoard });
+    links.forEach((l) => l.publish(lastText));
   }
+  // A link can go quiet without closing (a relay or the wifi drops it), so the game master
+  // repeats its current screen every 5 s, and a team iPad that has heard nothing for 20 s
+  // connects again and gets the newest screen. Repeats are ignored unless something changed.
+  setInterval(() => {
+    if (!room) return;
+    if (room.host) { if (lastText) links.forEach((l) => l.publish(lastText)); return; }
+    if (Date.now() - heardAt > 20000) { heardAt = Date.now(); links.forEach((l) => l.restart()); }
+  }, 5000);
   let pubTimer = 0;
   const publishSoon = () => { clearTimeout(pubTimer); pubTimer = setTimeout(publishNow, 120); };
 
@@ -1220,8 +1233,9 @@
         if (a) window.scrollTo({ top: a.getBoundingClientRect().top + window.scrollY - app.querySelector(".topbar").offsetHeight - 8, behavior: "smooth" });
         else window.scrollTo(0, 0);
       }
-      if (q) keepAwake();
     }
+    // Every iPad in a room keeps its screen on, so nobody's falls asleep between questions.
+    if (room) keepAwake();
   }
 
   // On iPad and wider the question fills exactly one screen (see .qscreen.ask in the CSS).
