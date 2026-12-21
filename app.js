@@ -2,10 +2,21 @@
 (() => {
   // ?demo swaps in throwaway sample questions with their own saved state,
   // so trying the app never spoils or uses up real questions.
-  const DEMO = new URLSearchParams(location.search).has("demo");
-  const STORE = DEMO ? "familyTrivia.demo" : "familyTrivia.v1";
-  const QUESTIONS = DEMO ? window.DEMO_QUESTIONS : window.QUESTIONS;
+  const PARAMS = new URLSearchParams(location.search);
+  const DEMO = PARAMS.has("demo");
+  // ?q=id1,id2,… previews just those questions in that order (a trailing * matches every id
+  // starting with it, e.g. ?q=map-*), with two test teams and its own throwaway state.
+  // &lang=sv picks the language. Made for checking changed questions quickly.
+  const PICK = DEMO ? [] : (PARAMS.get("q") || "").split(",").map((x) => x.trim()).filter(Boolean);
+  const PREVIEW = PICK.length > 0;
+  const STORE = DEMO ? "familyTrivia.demo" : PREVIEW ? "familyTrivia.preview" : "familyTrivia.v1";
+  const QUESTIONS = DEMO
+    ? window.DEMO_QUESTIONS
+    : PREVIEW
+      ? [...new Set(PICK.flatMap((k) => window.QUESTIONS.filter((q) => (k.endsWith("*") ? q.id.startsWith(k.slice(0, -1)) : q.id === k))))]
+      : window.QUESTIONS;
   const CATEGORIES = DEMO ? window.DEMO_CATEGORIES : window.CATEGORIES;
+  if (PREVIEW) try { localStorage.removeItem(STORE); } catch { /* ignore */ }
 
   // ---------- UI strings ----------
   const UI = {
@@ -160,6 +171,11 @@
   };
   let S = load();
   let showBoard = false;
+  if (PREVIEW) {
+    if (["en", "sv", "es"].includes(PARAMS.get("lang"))) S.lang = PARAMS.get("lang");
+    S.players = [{ id: "pa", name: "Team A", score: 0 }, { id: "pb", name: "Team B", score: 0 }];
+    S.current = QUESTIONS[0] ? { id: QUESTIONS[0].id, revealed: false, marks: {} } : null;
+  }
 
   function load() {
     try {
@@ -485,6 +501,13 @@
   function nextQuestion() {
     keepAwake();
     S.paused = false;
+    if (PREVIEW && QUESTIONS.length) {
+      const i = QUESTIONS.findIndex((q) => q.id === S.current?.id);
+      S.current = { id: QUESTIONS[(i + 1) % QUESTIONS.length].id, revealed: false, marks: {} };
+      save();
+      render();
+      return window.scrollTo(0, 0);
+    }
     const p = pool();
     if (!p.length) {
       S.current = null;
@@ -626,6 +649,7 @@
   // same category in free play, same tile theme on the board, any hard one in the final.
   // Prefers the same difficulty, and the question that was swapped out counts as played.
   function reroll() {
+    if (PREVIEW && !S.game) return nextQuestion(); // "Another question" just steps on
     const g = S.game;
     const old = byId(S.current.id);
     const onBoard = new Set(g ? [...g.tiles.flatMap((tl) => tl.qs), g.final?.id] : []);
@@ -743,7 +767,7 @@
   const RELAYS = ["wss://broker.emqx.io:8084/mqtt", "wss://broker.hivemq.com:8884/mqtt"];
   const ROOM_CHARS = "ACDEFHJKMNPRTVWXY34679"; // no 0/O, 1/I/L, 2/Z, 5/S, 8/B lookalikes
   let room = null; // { code, host, lang }
-  try { room = JSON.parse(localStorage.getItem(ROOM_KEY)); } catch { /* none */ }
+  if (!PREVIEW) try { room = JSON.parse(localStorage.getItem(ROOM_KEY)); } catch { /* none */ }
   let links = [];
   let remote = null; // newest message from the game master: { at, S, board } or { at, closed }
   let viewKey = "";
@@ -1080,7 +1104,7 @@
       </div>
 
       ${main}
-      ${roomPanel()}
+      ${PREVIEW ? "" : roomPanel()}
       <div class="row" style="margin-top:10px">
         <button class="btn secondary" data-act="board">${ic("trophy")} ${t(UI.scores)}</button>
       </div>
@@ -1280,7 +1304,7 @@
     const pts = g ? (g.final ? null : stepValue()) : q.points || 1;
     const top = g
       ? gameTopbar(g.final ? t(UI.final) : `${runLabel(g)} · ${g.run.step + 1}/3`)
-      : gameTopbar(`${t(UI.question)} ${S.count}`);
+      : gameTopbar(PREVIEW ? `Preview ${QUESTIONS.findIndex((x) => x.id === S.current.id) + 1}/${QUESTIONS.length} · ${S.current.id}` : `${t(UI.question)} ${S.count}`);
     return `<div class="qscreen ${rev ? "rev" : "ask"}">${top}
       ${golden ? `<div class="golden-banner">${ic("sparkle", 22)} ${t(UI.golden)} ${ic("sparkle", 22)}</div>` : ""}
       <div class="qhead">

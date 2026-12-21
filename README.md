@@ -77,6 +77,11 @@ state/province borders, lakes and rivers from `map-detail.json`, a trimmed copy 
 Natural Earth 1:10m built by `tools/build-map-detail.py` (see the script for the
 source files).
 
+To check particular questions, open the site with `?q=` and their ids, comma-separated
+(`*` at the end matches a prefix), optionally with `&lang=sv`:
+`?q=year-black-death,hard-map-africa-countries,map-*&lang=sv`. It plays just those, in
+that order, with two test teams, and never touches the real game.
+
 ## Hosting on GitHub Pages
 
 Push the repo to GitHub, then *Settings → Pages → Deploy from a branch → main / root*.
