@@ -21,6 +21,8 @@
     roomWait: { en: "Waiting for the game master…", sv: "Väntar på spelledaren…", es: "Esperando al anfitrión…" },
     roomConnecting: { en: "Connecting…", sv: "Ansluter…", es: "Conectando…" },
     roomClosed: { en: "The game master closed the room.", sv: "Spelledaren har stängt rummet.", es: "El anfitrión cerró la sala." },
+    roomLeaveShort: { en: "Leave", sv: "Lämna", es: "Salir" },
+    roomLeaveQ: { en: "Leave room {c}? This iPad goes back to its own home screen.", sv: "Lämna rum {c}? Den här iPaden går tillbaka till sin egen startsida.", es: "¿Salir de la sala {c}? Este iPad vuelve a su propia pantalla de inicio." },
     roomLeave: { en: "Leave the room", sv: "Lämna rummet", es: "Salir de la sala" },
     roomTune: { en: "Listen: the song plays on the game master's iPad.", sv: "Lyssna: låten spelas på spelledarens iPad.", es: "Escucha: la canción suena en el iPad del anfitrión." },
     demoExit: { en: "Leave demo", sv: "Lämna demo", es: "Salir del demo" },
@@ -758,16 +760,32 @@
       do { const d = n % 128; n = Math.floor(n / 128); len.push(n ? d | 128 : d); } while (n);
       return new Uint8Array([head, ...len, ...body]);
     };
-    let ws = null, ping = 0, timer = 0, retry = 1000, closed = false, pending = null, buf = new Uint8Array(0);
+    // A sleeping iPad can wake up with a socket that still looks open but is dead, so the link
+    // pings every 10 s and starts over when nothing has come back for 25 s, and starts over
+    // whenever the page becomes visible again. The newest state is resent on every connect.
+    let ws = null, ping = 0, timer = 0, retry = 1000, closed = false, last = null, lastRx = 0, buf = new Uint8Array(0);
     const link = { up: false };
-    const send = (bytes) => { try { ws.send(bytes); } catch { /* reconnects on close */ } };
-    const flush = () => { if (link.up && pending != null) { send(packet(0x31, [...str(topic), ...enc.encode(pending)])); pending = null; } };
+    const send = (bytes) => { try { ws.send(bytes); } catch { /* the liveness check starts over */ } };
+    const sendLast = () => { if (link.up && last != null) send(packet(0x31, [...str(topic), ...enc.encode(last)])); };
+    function drop() {
+      clearInterval(ping);
+      if (ws) {
+        ws.onopen = ws.onmessage = ws.onclose = ws.onerror = null;
+        try { ws.close(); } catch { /* gone */ }
+        ws = null;
+      }
+      buf = new Uint8Array(0);
+      if (link.up) { link.up = false; onState(); }
+    }
     function open() {
       clearTimeout(timer);
+      drop();
       try { ws = new WebSocket(url, "mqtt"); } catch { return later(); }
+      lastRx = Date.now();
       ws.binaryType = "arraybuffer";
       ws.onopen = () => send(packet(0x10, [...str("MQTT"), 4, 2, 0, 60, ...str("ft" + uid() + uid())]));
       ws.onmessage = (e) => {
+        lastRx = Date.now();
         const add = new Uint8Array(e.data);
         const all = new Uint8Array(buf.length + add.length);
         all.set(buf);
@@ -784,9 +802,7 @@
             link.up = true;
             retry = 1000;
             if (listen) send(packet(0x82, [0, 1, ...str(topic), 0]));
-            flush();
-            clearInterval(ping);
-            ping = setInterval(() => send(new Uint8Array([0xc0, 0])), 25000);
+            sendLast();
             onState();
           } else if (head >> 4 === 3) {
             let at = 2 + ((body[0] << 8) | body[1]);
@@ -795,22 +811,20 @@
           }
         }
       };
-      ws.onclose = () => {
-        link.up = false;
-        buf = new Uint8Array(0);
-        clearInterval(ping);
-        onState();
-        if (!closed) later();
-      };
+      ws.onclose = () => { drop(); if (!closed) later(); };
+      ping = setInterval(() => {
+        if (Date.now() - lastRx > 25000) return open(); // dead: no answer to the last pings
+        send(new Uint8Array([0xc0, 0]));
+      }, 10000);
     }
     function later() {
       clearTimeout(timer);
       timer = setTimeout(open, retry);
       retry = Math.min(retry * 2, 15000);
     }
-    link.publish = (text) => { pending = text; flush(); };
-    link.kick = () => { if (!closed && !link.up && (!ws || ws.readyState > 1)) { retry = 1000; open(); } };
-    link.close = () => { closed = true; clearTimeout(timer); clearInterval(ping); try { ws.close(); } catch { /* gone */ } };
+    link.publish = (text) => { last = text; sendLast(); };
+    link.restart = () => { if (!closed) { retry = 1000; open(); } };
+    link.close = () => { closed = true; clearTimeout(timer); drop(); };
     open();
     return link;
   }
@@ -880,15 +894,22 @@
   // The little code badge in the corner, green while connected.
   const tagEl = document.createElement("div");
   tagEl.id = "roomTag";
+  tagEl.addEventListener("click", () => {
+    if (!room || room.host || !confirm(fill(t(UI.roomLeaveQ), { c: room.code }))) return;
+    leaveRoom();
+    render();
+    window.scrollTo(0, 0);
+  });
   document.body.appendChild(tagEl);
   function roomTag() {
     tagEl.hidden = !room;
     if (!room) return;
-    tagEl.className = roomUp() ? "up" : "down";
-    tagEl.innerHTML = `${ic("devices", 16)} ${esc(room.code)}`;
+    tagEl.className = (roomUp() ? "up" : "down") + (room.host ? "" : " leave");
+    tagEl.innerHTML = `${ic("devices", 16)} ${esc(room.code)}${room.host ? "" : ` <span class="tag-x">${t(UI.roomLeaveShort)} ×</span>`}`;
   }
+  window.addEventListener("pageshow", (e) => { if (e.persisted) links.forEach((l) => l.restart()); });
   document.addEventListener("visibilitychange", () => {
-    if (document.visibilityState === "visible") links.forEach((l) => l.kick());
+    if (document.visibilityState === "visible") links.forEach((l) => l.restart());
   });
 
   function roomPanel() {

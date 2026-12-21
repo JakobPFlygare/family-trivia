@@ -652,6 +652,8 @@ input, button { -webkit-appearance: none; appearance: none; }
 #roomTag { position: fixed; right: 10px; bottom: calc(10px + env(safe-area-inset-bottom)); z-index: 50; display: inline-flex; align-items: center; gap: 6px; padding: 5px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: 800; letter-spacing: 0.1em; background: rgba(20, 16, 48, 0.85); color: var(--light); border: 2px solid #e5484d; pointer-events: none; }
 #roomTag.up { border-color: #3dd68c; }
 #roomTag[hidden] { display: none; }
+#roomTag.leave { pointer-events: auto; cursor: pointer; padding: 8px 12px; font-size: 0.85rem; }
+#roomTag .tag-x { letter-spacing: 0; font-weight: 700; opacity: 0.8; margin-left: 4px; padding-left: 8px; border-left: 1px solid rgba(255, 255, 255, 0.25); }
 /* Team iPads show what the game master sees, without the controls. */
 .viewer [data-act]:not([data-act="lang"]):not([data-act="leaveRoom"]) { pointer-events: none; }
 .viewer .btn[data-act], .viewer .qactions, .viewer .topbar [data-act="home"], .viewer .topbar [data-act="board"], .viewer .adj, .viewer .tune-play { display: none !important; }

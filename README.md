@@ -83,7 +83,8 @@ Push the repo to GitHub, then *Settings → Pages → Deploy from a branch → m
 On the home screen, **Start a room** gives a two-letter code. On every other iPad, open the
 same page, type the code under **Join** and that iPad shows whatever the game master's iPad
 shows (questions, pictures, maps, answers, the board and scores) with no buttons. Each one
-keeps its own language. Music plays on the game master's iPad only. **Close the room** ends it.
+keeps its own language. Music plays on the game master's iPad only. **Close the room** ends it,
+and on a team iPad the code badge in the corner (**Leave ×**) takes it out of the room.
 
 The iPads talk through free public MQTT relays (EMQX and HiveMQ, both at once), so they need
 internet but not the same Wi-Fi. Only the game state passes through: questions, team names and
