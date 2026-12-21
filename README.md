@@ -29,8 +29,6 @@ run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand fin
 - **Joker:** once per game, a team can double everything it scores in one run.
 - **Golden questions:** about one in eight board questions is worth double, announced
   when the question opens.
-- **Steal tile:** one tile secretly lets the team that picked it take 3 points from
-  the leader if it gets the last question right.
 - **Grand final:** each team bets 0, ¼, ½ or all of its score on one hard question.
 
 Difficulty per question (1–3) lives in `levels.js`. **Free play** is the original mode:

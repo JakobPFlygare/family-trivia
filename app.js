@@ -105,16 +105,15 @@
     freePlay: { en: "Free play", sv: "Fritt spel", es: "Juego libre" },
     rulesTitle: { en: "Rules", sv: "Regler", es: "Reglas" },
     rules: {
-      en: ["Each run is three questions on one theme, worth 1, 2 and 3 points.", "Double or nothing: before the third question, write D on your paper to go all in. Right doubles that question, wrong loses everything your team won in the run.", "Joker: once per game, a team can play its joker when a run starts. Everything it scores in that run counts double.", "Golden questions turn up at random and are worth double.", "One tile hides a steal: if the team that picked it gets the last question right, it takes 3 points from the leader.", "Grand final: one last question. Each team bets 0, ¼, ½ or all of its score."],
-      sv: ["Varje runda är tre frågor på ett tema, värda 1, 2 och 3 poäng.", "Dubbelt eller inget: före tredje frågan skriver man D på lappen för att satsa allt. Rätt dubblar frågan, fel kostar allt laget vann i rundan.", "Joker: en gång per spel kan ett lag spela sin joker när en runda börjar. Allt laget får i den rundan räknas dubbelt.", "Gyllene frågor dyker upp slumpvis och ger dubbla poäng.", "En ruta döljer en stöld: om laget som valde den svarar rätt på sista frågan tar det 3 poäng från ledaren.", "Final: en sista fråga. Varje lag satsar 0, ¼, ½ eller alla sina poäng."],
-      es: ["Cada ronda son tres preguntas de un tema, de 1, 2 y 3 puntos.", "Doble o nada: antes de la tercera pregunta, escribe D en tu papel para ir con todo. Si aciertas, esa pregunta vale doble; si fallas, pierdes todo lo ganado en la ronda.", "Comodín: una vez por juego, un equipo puede jugar su comodín al empezar una ronda. Todo lo que gane en esa ronda vale doble.", "Las preguntas doradas aparecen al azar y valen doble.", "Una casilla esconde un robo: si el equipo que la eligió acierta la última pregunta, le quita 3 puntos al líder.", "Gran final: una última pregunta. Cada equipo apuesta 0, ¼, ½ o todos sus puntos."],
+      en: ["Each run is three questions on one theme, worth 1, 2 and 3 points.", "Double or nothing: before the third question, write D on your paper to go all in. Right doubles that question, wrong loses everything your team won in the run.", "Joker: once per game, a team can play its joker when a run starts. Everything it scores in that run counts double.", "Golden questions turn up at random and are worth double.", "Grand final: one last question. Each team bets 0, ¼, ½ or all of its score."],
+      sv: ["Varje runda är tre frågor på ett tema, värda 1, 2 och 3 poäng.", "Dubbelt eller inget: före tredje frågan skriver man D på lappen för att satsa allt. Rätt dubblar frågan, fel kostar allt laget vann i rundan.", "Joker: en gång per spel kan ett lag spela sin joker när en runda börjar. Allt laget får i den rundan räknas dubbelt.", "Gyllene frågor dyker upp slumpvis och ger dubbla poäng.", "Final: en sista fråga. Varje lag satsar 0, ¼, ½ eller alla sina poäng."],
+      es: ["Cada ronda son tres preguntas de un tema, de 1, 2 y 3 puntos.", "Doble o nada: antes de la tercera pregunta, escribe D en tu papel para ir con todo. Si aciertas, esa pregunta vale doble; si fallas, pierdes todo lo ganado en la ronda.", "Comodín: una vez por juego, un equipo puede jugar su comodín al empezar una ronda. Todo lo que gane en esa ronda vale doble.", "Las preguntas doradas aparecen al azar y valen doble.", "Gran final: una última pregunta. Cada equipo apuesta 0, ¼, ½ o todos sus puntos."],
     },
     run: { en: "Run", sv: "Runda", es: "Ronda" },
     of: { en: "of", sv: "av", es: "de" },
     pickTile: { en: "Pick a tile", sv: "Välj en ruta", es: "Elige una casilla" },
     picks: { en: "picks", sv: "väljer", es: "elige" },
     pickedBy: { en: "Picked by", sv: "Vald av", es: "Elegida por" },
-    stealTile: { en: "Steal tile! If {t} gets the last question right, it takes 3 points from the leader.", sv: "Stöldruta! Om {t} svarar rätt på sista frågan tar laget 3 poäng från ledaren.", es: "¡Casilla de robo! Si {t} acierta la última pregunta, le quita 3 puntos al líder." },
     jokerQ: { en: "Play your joker on this run? Everything you score in it counts double. One per game.", sv: "Spela jokern i den här rundan? Allt ni får i den räknas dubbelt. En per spel.", es: "¿Jugáis el comodín en esta ronda? Todo lo que ganéis vale doble. Uno por juego." },
     joker: { en: "Joker", sv: "Joker", es: "Comodín" },
     jokerUsed: { en: "used", sv: "använd", es: "usado" },
@@ -127,8 +126,6 @@
     golden: { en: "Golden question: double points!", sv: "Gyllene fråga: dubbla poäng!", es: "¡Pregunta dorada: puntos dobles!" },
     winsRun: { en: "wins the run", sv: "vinner rundan", es: "gana la ronda" },
     lostAll: { en: "went double or nothing and lost the run's points", sv: "satsade allt och förlorade rundans poäng", es: "fue a doble o nada y perdió los puntos de la ronda" },
-    stole: { en: "{t} steals {n} points from {v}!", sv: "{t} stjäl {n} poäng från {v}!", es: "¡{t} le roba {n} puntos a {v}!" },
-    stealMissed: { en: "The steal failed.", sv: "Stölden misslyckades.", es: "El robo falló." },
     toBoard: { en: "Back to the board", sv: "Tillbaka till brädet", es: "Volver al tablero" },
     toFinal: { en: "On to the grand final", sv: "Vidare till finalen", es: "A la gran final" },
     final: { en: "Grand final", sv: "Final", es: "Gran final" },
@@ -262,7 +259,6 @@
     trophy: "M8 21h8 M12 17v4 M7 4h10v5a5 5 0 0 1-10 0z M17 5h3v2a3 3 0 0 1-3 3 M7 5H4v2a3 3 0 0 0 3 3",
     eye: "M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M15 12a3 3 0 1 1-6 0a3 3 0 1 1 6 0",
     sparkle: "M12 3l1.9 5.6L19.5 10l-5.6 1.9L12 17.5l-1.9-5.6L4.5 10l5.6-1.4z M19 17l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z",
-    mask: "M2 10c3-3 17-3 20 0 0 4-3 7-6 7-2 0-3-2-4-2s-2 2-4 2c-3 0-6-3-6-7z M7.5 11h3 M13.5 11h3",
     joker: "M6 3h12v18H6z M12 8l2 4-2 4-2-4z",
     medal: "M7 2l5 8 5-8 M12 10a6 6 0 1 1 0 12a6 6 0 1 1 0-12 M12 13.5v5",
     dice: "M3 3h18v18H3z M8 8h.01 M16 8h.01 M12 12h.01 M8 16h.01 M16 16h.01",
@@ -700,9 +696,9 @@
   }
 
   // ---------- board game ----------
-  // S.game = { rounds, done, tiles: [{ icon, name, qs: [3 ids], done, winner }], steal: tile index,
+  // S.game = { rounds, done, tiles: [{ icon, name, qs: [3 ids], done, winner }],
   //   golden: [ids], picker: team id, jokers: { teamId: true once used },
-  //   run: null | { tile, step 0–2, phase "intro"|"q"|"wager"|"summary", joker: [ids], pts, dbl, lost, last, stole },
+  //   run: null | { tile, step 0–2, phase "intro"|"q"|"wager"|"summary", joker: [ids], pts, dbl, lost, last },
   //   final: null | { id, phase "wager"|"q"|"done", tier: { teamId: 0|0.25|0.5|1 }, delta } }
   const level = (q) => q.level || (window.LEVELS || {})[q.id] || 2;
   // Question types, as the home screen filters them (one chip each, close kin together).
@@ -739,6 +735,8 @@
   // others: choose a type first, weighted by the square root of its unplayed questions
   // (so big types come up a little more often, not ten times more), then a topic within
   // it, then one of its freshest questions. `avoid` skips the last type and topic if it can.
+  // Types that turn up less often than the rest (emoji puzzles: about a quarter as often).
+  const THEME_WEIGHT = { emoji: 0.25 };
   function mixPick(list, avoid = {}) {
     const groups = new Map();
     for (const q of list) {
@@ -748,7 +746,7 @@
     }
     let keys = [...groups.keys()];
     if (keys.length > 1) keys = keys.filter((k) => k !== avoid.theme);
-    const weight = (k) => Math.sqrt(Math.max(1, groups.get(k).filter((q) => !seenAt(q.id)).length));
+    const weight = (k) => (THEME_WEIGHT[k] ?? 1) * Math.sqrt(Math.max(1, groups.get(k).filter((q) => !seenAt(q.id)).length));
     let r = Math.random() * keys.reduce((a, k) => a + weight(k), 0);
     const key = keys.find((k) => (r -= weight(k)) < 0) || keys[keys.length - 1];
     let qs = freshest(groups.get(key));
@@ -808,7 +806,6 @@
       rounds: Math.min(S.runs, tiles.length),
       done: 0,
       tiles,
-      steal: Math.floor(Math.random() * tiles.length),
       golden: tiles.flatMap((tl) => tl.qs).filter(() => Math.random() < odds),
       picker: S.players[Math.floor(Math.random() * S.players.length)].id,
       jokers: {},
@@ -896,15 +893,6 @@
     const g = S.game;
     const r = g.run;
     const tile = g.tiles[r.tile];
-    if (r.tile === g.steal && r.last[g.picker] === 1) {
-      const victim = S.players.filter((p) => p.id !== g.picker && p.score > 0).sort((a, b) => b.score - a.score)[0];
-      if (victim) {
-        const n = Math.min(3, victim.score);
-        victim.score -= n;
-        team(g.picker).score += n;
-        r.stole = { from: victim.id, n };
-      }
-    }
     // Most points in the run wins; a tie goes to the team that is further behind.
     const best = Math.max(...S.players.map((p) => r.pts[p.id] || 0));
     const tied = S.players.filter((p) => (r.pts[p.id] || 0) === best).sort((a, b) => a.score - b.score);
@@ -1364,7 +1352,6 @@
     const tile = g.tiles[r.tile];
     const head = `<div class="stage"><div class="stage-icon">${tileIcon(tile, 64)}</div><h1>${esc(t(tile.name))}</h1>`;
     if (r.phase === "intro") {
-      const steal = r.tile === g.steal ? `<div class="surprise">${ic("mask", 22)} ${fill(t(UI.stealTile), { t: teamName(g.picker) })}</div>` : "";
       const jokers = S.players
         .map((p) => {
           const on = r.joker.includes(p.id);
@@ -1372,7 +1359,7 @@
           return `<button class="joker ${on ? "on" : ""}" data-act="joker" data-v="${p.id}" ${used ? "disabled" : ""}>${ic("joker", 18)} ${esc(p.name)}${used ? ` · ${t(UI.jokerUsed)}` : ""}</button>`;
         })
         .join("");
-      return `${gameTopbar(runLabel(g))}${head}<p>${t(UI.pickedBy)} <b>${teamName(g.picker)}</b></p></div>${steal}
+      return `${gameTopbar(runLabel(g))}${head}<p>${t(UI.pickedBy)} <b>${teamName(g.picker)}</b></p></div>
         <div class="panel"><p class="hint">${t(UI.jokerQ)}</p><div class="jokers">${jokers}</div></div>
         <button class="btn gold" data-act="runGo">${t(UI.startRun)}</button>`;
     }
@@ -1383,9 +1370,6 @@
     }
     // summary
     const winner = tile.winner;
-    const steal = r.tile === g.steal
-      ? `<div class="surprise">${ic("mask", 22)} ${r.stole ? fill(t(UI.stole), { t: teamName(g.picker), n: fmt(r.stole.n), v: teamName(r.stole.from) }) : t(UI.stealMissed)}</div>`
-      : "";
     const rows = [...S.players]
       .sort((a, b) => (r.pts[b.id] || 0) - (r.pts[a.id] || 0))
       .map((p) => `<div class="board-row"><span class="name">${esc(p.name)}${r.joker.includes(p.id) ? " " + ic("joker", 16) : ""}${r.dbl[p.id] ? ` <span class="dtag">D</span>` : ""}
@@ -1394,7 +1378,7 @@
       .join("");
     const last = g.done >= g.rounds || g.tiles.every((tl) => tl.done);
     return `${gameTopbar(`${t(UI.run)} ${g.done} ${t(UI.of)} ${g.rounds}`)}${head}
-        <h2 class="sub-h">${winner ? `${ic("medal", 28)} ${teamName(winner)} ${t(UI.winsRun)}` : ""}</h2></div>${steal}
+        <h2 class="sub-h">${winner ? `${ic("medal", 28)} ${teamName(winner)} ${t(UI.winsRun)}` : ""}</h2></div>
         <div class="panel">${rows}</div>
         <button class="btn gold" data-act="${last ? "toFinal" : "toBoard"}">${t(last ? UI.toFinal : UI.toBoard)}</button>
         ${last ? "" : `<p class="center-note"><b>${teamName(g.picker)}</b> ${t(UI.picks)}</p>`}`;
@@ -1718,7 +1702,7 @@
       case "newGame": newGame(); top = true; break;
       case "endGame": if (confirm(t(UI.confirmEnd))) { S.game = null; S.current = null; } break;
       case "closeGame": S.game = null; top = true; break;
-      case "tile": S.game.run = { tile: Number(v), step: 0, phase: "intro", joker: [], pts: {}, dbl: {}, lost: {}, last: {}, stole: null }; top = true; break;
+      case "tile": S.game.run = { tile: Number(v), step: 0, phase: "intro", joker: [], pts: {}, dbl: {}, lost: {}, last: {} }; top = true; break;
       case "joker": {
         const r = S.game.run;
         const on = r.joker.includes(v);

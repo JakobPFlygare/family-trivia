@@ -374,11 +374,6 @@ button.chip:active { background: rgba(255, 255, 255, 0.2); }
 .team-pill .stake { font-weight: 800; color: var(--light); background: var(--red); border-radius: 999px; padding: 2px 10px; }
 .panel .team-strip { justify-content: flex-start; }
 
-.surprise {
-  background: linear-gradient(135deg, #4B2C9E, #A33A6B); border: 2px solid var(--gold);
-  border-radius: var(--radius); padding: 14px 16px; margin-bottom: 16px; font-weight: 700; text-align: center;
-  animation: pop 0.5s ease-out;
-}
 .jokers { display: flex; flex-wrap: wrap; gap: 8px; }
 .joker {
   background: rgba(255,255,255,0.1); color: var(--light); border: 2px solid transparent;
@@ -479,13 +474,12 @@ button.chip { color: var(--light); }
 .joker .ic { color: var(--violet); }
 .joker-dot { display: inline-flex; align-items: center; gap: 4px; background: var(--violet); color: var(--ink); border-radius: 999px; padding: 4px 10px; font-size: 0.7rem; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; }
 .joker.on .ic { color: var(--ink); }
-.surprise { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .golden-banner { display: flex; align-items: center; justify-content: center; gap: 10px; }
 .dtag { display: inline-block; background: var(--red); color: var(--ink); font-family: var(--display); font-weight: 800; font-size: 0.8rem; border-radius: 6px; padding: 1px 6px; vertical-align: 0.1em; }
 .map .pin circle, .map .pin path.tip { stroke: var(--light); }
 .map .pin.rev circle, .map .pin.rev path.tip { fill: var(--green); }
 @media (prefers-reduced-motion: reduce) {
-  .stage-icon, .surprise, .golden-banner { animation: none; }
+  .stage-icon, .golden-banner { animation: none; }
 }
 
 /* ---------- iPad and wider: the question fills one screen, no scrolling ---------- */
