@@ -763,3 +763,25 @@ input, button { -webkit-appearance: none; appearance: none; }
 .sat-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
 .sat-opt { background: rgba(255,255,255,0.1); border-radius: 12px; padding: 10px 14px; font-weight: 700; font-size: 1.1rem; }
 .sat-opt b { color: var(--gold); margin-right: 6px; }
+
+/* Territory: a claimed tile takes its team's colour; tiles in a three-in-a-row glow. */
+.tdot { display: inline-block; width: 12px; height: 12px; border-radius: 50%; flex: none; margin-right: 6px; vertical-align: middle; }
+.team-pill .tdot { margin-right: 0; }
+.tile.done.owned { border: 4px solid var(--tc); background: color-mix(in srgb, var(--tc) 24%, transparent); color: #fff; }
+.tile.done.owned .ticon { opacity: 0.8; }
+.tile.owned .twin { color: var(--tc); }
+.tile.done.line { box-shadow: 0 0 0 3px var(--tc), 0 0 22px var(--tc); }
+.line-bonus { font-weight: 800; color: var(--gold); font-size: 1.2rem; margin-top: 6px; }
+/* Cards: the ones a team still has, under the board; Pick can be played from there. */
+.cards { display: inline-flex; flex-wrap: wrap; gap: 4px; }
+.card-chip { background: var(--violet); color: var(--ink); border: 0; border-radius: 999px; padding: 4px 10px; font-size: 0.7rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.04em; }
+button.card-chip.pick { background: var(--gold); cursor: pointer; }
+.score-row .steal { border: 2px solid var(--violet); background: transparent; color: var(--violet); border-radius: 999px; padding: 6px 10px; font-weight: 800; font-size: 0.75rem; text-transform: uppercase; }
+.score-row .steal.on { background: var(--violet); color: var(--ink); }
+.seg .copies { display: flex; align-items: center; padding: 0 12px; font-weight: 700; color: var(--violet); white-space: nowrap; }
+/* On a board run each team gets two lines: name, total, Steal and D, then the score buttons. */
+.score-row.run { flex-wrap: wrap; row-gap: 6px; }
+.score-row.run .name { flex: 1 1 auto; overflow-wrap: normal; }
+.score-row.run .seg { flex: 1 1 100%; }
+.score-row.run .seg button { flex: 1; }
+.score-row.run .seg .copies { flex: 1; justify-content: center; min-height: 40px; }

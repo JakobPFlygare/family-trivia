@@ -26,7 +26,13 @@ run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand fin
 - **Double or nothing:** before a run's last question, teams write D on their paper.
   The host taps D next to those teams; right doubles the question, wrong loses the
   run's points.
-- **Joker:** once per game, a team can double everything it scores in one run.
+- **Territory:** winning a run claims its tile in the team's colour. Three of a team's tiles
+  in a row (across, down or diagonal) pay +10 at once, and the line glows on the board.
+- **Cards:** each team has three, each once per game, shown under the board:
+  - *Double:* everything the team scores in one run counts double (played when the run starts).
+  - *Steal:* before the boards go up the team says whom it copies; it scores whatever that
+    team scores. The host taps Steal on the team's score row until it names the right team.
+  - *Pick:* take over the next tile pick (tap the card under the board).
 - **Golden questions:** about one in eight board questions is worth double, announced
   when the question opens.
 - **Grand final:** each team bets 0, ¼, ½ or all of its score on one question.
