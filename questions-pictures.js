@@ -2,8 +2,8 @@
  * Picture questions in three clues (3, 2 or 1 point by the clue a team was sure at):
  *   zoom  – starts zoomed far into the picture and pulls back (`focus: [x, y]` as fractions
  *           of the picture picks where it starts; default the middle)
- *   blur  – a face (or famous painting) that sharpens
- *   flag  – a flag under 12 tiles; 3, 6, then all of them come off
+ *   blur  – a face (or famous painting) that sharpens; the last clue is the sharp picture
+ *   flag  – a flag under 24 tiles; 2, 5, then all of them come off
  *   city  – a city photo, zoomed in like `zoom` but less far
  * Pictures are an article's lead picture on English Wikipedia (`wiki`) or a Commons file
  * (`file`), loaded large when shown. Check new ones for text that gives the answer away.

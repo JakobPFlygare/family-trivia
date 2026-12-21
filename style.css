@@ -723,7 +723,7 @@ input, button { -webkit-appearance: none; appearance: none; }
 .sp-fail { display: none; position: absolute; inset: 0; place-items: center; text-align: center; padding: 20px; color: var(--soft); }
 .stage-pic.failed .sp-fail { display: grid; }
 .stage-pic.failed .sp-frame { display: none; }
-.flag-tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(4, 1fr); grid-template-rows: repeat(3, 1fr); }
+.flag-tiles { position: absolute; inset: 0; display: grid; grid-template-columns: repeat(var(--fc), 1fr); grid-template-rows: repeat(var(--fr), 1fr); }
 .flag-tiles i { background: var(--bg2); box-shadow: inset 0 0 0 1px #0E0B26; transition: background 0.5s; }
 .flag-tiles i.open { background: transparent; box-shadow: none; }
 .answer .stage-pic { height: min(46vh, 440px); margin-top: 8px; }

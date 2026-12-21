@@ -323,7 +323,7 @@
     if (q.type === "mapname") {
       return { pins: q.pins.map((p, i) => ({ ...p, letter: String(i + 1) })) };
     }
-    if (q.type === "flag") return { tiles: shuffle([...Array(12).keys()], rnd) };
+    if (q.type === "flag") return { tiles: shuffle([...Array(FLAG_GRID[0] * FLAG_GRID[1]).keys()], rnd) };
     if (q.type === "hilo") {
       const items = shuffle(q.items, rnd).map((it, i) => ({ ...it, letter: String(i + 1) }));
       items.forEach((it, i) => { if (i) it.dir = it.value > items[i - 1].value ? "↑" : "↓"; });
@@ -384,14 +384,15 @@
   const STEPS = 3;
   const stageOf = () => S.current?.stage || 0;
   const ZOOMS = { zoom: [7, 3, 1], city: [5, 2.2, 1] };
-  const BLURS = [7, 3.2, 1.2]; // in % of the picture's width (cqw)
-  const FLAG_TILES = [3, 6, 12];
+  const BLURS = [7, 2.6, 0]; // in % of the picture's width (cqw); the last clue is sharp
+  const FLAG_GRID = [6, 4]; // columns × rows of tiles over a flag
+  const FLAG_TILES = [2, 5, 24]; // tiles uncovered at each clue
   function picStyle(q, stage) {
     if (q.type === "zoom" || q.type === "city") {
       const [fx, fy] = q.focus || [0.5, 0.5];
       return `transform: scale(${(q.zooms || ZOOMS[q.type])[stage]}); transform-origin: ${fx * 100}% ${fy * 100}%`;
     }
-    if (q.type === "blur") return `filter: blur(${BLURS[stage]}cqw); transform: scale(1.06)`;
+    if (q.type === "blur") return BLURS[stage] ? `filter: blur(${BLURS[stage]}cqw); transform: scale(1.06)` : "";
     return "";
   }
   // Big pictures: a Commons file (file: Flag_of_Kenya.svg) or a Wikipedia article's lead picture.
@@ -403,7 +404,7 @@
     const from = !done && stage > 0 && animFrom === `${q.id}:${stage - 1}` ? picStyle(q, stage - 1) : "";
     const style = done ? "" : picStyle(q, stage);
     const tiles = q.type === "flag" && !done
-      ? `<div class="flag-tiles">${[...Array(12).keys()].map((i) => `<i class="${d.tiles.indexOf(i) < FLAG_TILES[stage] ? "open" : ""}"></i>`).join("")}</div>`
+      ? `<div class="flag-tiles" style="--fc: ${FLAG_GRID[0]}; --fr: ${FLAG_GRID[1]}">${[...Array(FLAG_GRID[0] * FLAG_GRID[1]).keys()].map((i) => `<i class="${d.tiles.indexOf(i) < FLAG_TILES[stage] ? "open" : ""}"></i>`).join("")}</div>`
       : "";
     if (!done) animFrom = key;
     return `<div class="stage-pic ${q.type}" data-big="${esc(src)}"><div class="sp-frame"><img alt="" style="${from || style}" ${from ? `data-to="${style}"` : ""}>${tiles}</div>
