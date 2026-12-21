@@ -162,6 +162,7 @@
       hilo: { en: "Higher or lower", sv: "Högre eller lägre", es: "¿Más o menos?" },
     },
     more: { en: "Show more", sv: "Visa mer", es: "Mostrar más" },
+    clue: { en: "clue", sv: "ledtråd", es: "pista" },
     clueOf: { en: "Clue {n} of {m}", sv: "Ledtråd {n} av {m}", es: "Pista {n} de {m}" },
     writeSteps: { en: "Write your guess and the clue number as soon as you know. Earlier = more points.", sv: "Skriv er gissning och ledtrådens nummer så fort ni vet. Tidigare = fler poäng.", es: "Escribid la respuesta y el número de pista en cuanto lo sepáis. Antes = más puntos." },
     whoRightStep: { en: "Who got it, at which clue?", sv: "Vem hade rätt, vid vilken ledtråd?", es: "¿Quién acertó y en qué pista?" },
@@ -383,6 +384,49 @@
   const STEPPED = ["zoom", "blur", "flag", "city", "seconds"];
   const STEPS = 3;
   const stageOf = () => S.current?.stage || 0;
+  const half = (x) => (x % 1 === 0.5 ? `${Math.floor(x) || ""}½` : fmt(x));
+
+  // Partial credit: when a question with several parts gets half points. Shown with the
+  // points while the question is up and again by the score buttons.
+  const RULES = {
+    swap: { en: "½ if two neighbours are swapped", sv: "½ om två grannar bytt plats", es: "½ si dos vecinos están cambiados" },
+    slot: { en: "½ if one card is in the wrong slot", sv: "½ om ett kort ligger fel", es: "½ si una carta está mal colocada" },
+    mixed: { en: "½ if only two are mixed up", sv: "½ om bara två är förväxlade", es: "½ si solo dos están confundidos" },
+    group: { en: "½ if one is in the wrong group", sv: "½ om en är i fel grupp", es: "½ si uno está en el grupo equivocado" },
+    oneOfTwo: { en: "½ for one of the two", sv: "½ för en av de två", es: "½ por uno de los dos" },
+    allBut1: { en: "½ for all but one", sv: "½ för alla utom en", es: "½ con todos menos uno" },
+    range: { en: "½ for {a}–{b} right", sv: "½ för {a}–{b} rätt", es: "½ con {a}–{b} aciertos" },
+  };
+  function ruleOf(q) {
+    switch (q.type) {
+      case "order": return t(RULES.swap);
+      case "mapzones": return q.rank ? t(RULES.swap) : "";
+      case "timeline": return t(RULES.slot);
+      case "match": case "mapplace": return t(RULES.mixed);
+      case "pair": return t(RULES.oneOfTwo);
+      case "group": return t(RULES.group);
+      case "duel": return t(RULES.allBut1);
+      case "mapname": return fill(t(RULES.range), { a: q.pins.length - 2, b: q.pins.length - 1 });
+      case "hilo": return fill(t(RULES.range), { a: q.items.length - 3, b: q.items.length - 2 });
+      default: return "";
+    }
+  }
+  // Older notes carry their own score tip; the rule above replaces it.
+  const noteOf = (q) => (q.note ? t(q.note).replace(/\s*(Scoring tip|Score tip|Poängtips|Puntuación):[^]*$/, "") : "");
+
+  // Stepped questions: the points at each clue. Free play uses the question's points
+  // (3 · 2 · 1); a board run scales the tile: 3 → 3 · 2 · 1, 2 → 2 · 1½ · 1, 1 → 1 · ½ · ½,
+  // doubled on a golden question. The grand final is a share of the bet, by clue.
+  function ladder(q) {
+    const g = S.game;
+    if (g?.final) return null;
+    if (g?.run) {
+      const k = g.golden.includes(S.current.id) ? 2 : 1;
+      return [[1, 0.5, 0.5], [2, 1.5, 1], [3, 2, 1]][g.run.step].map((x) => x * k);
+    }
+    const p = q.points || 3;
+    return [p, (p * 2) / 3, p / 3].map((x) => Math.round(x * 2) / 2);
+  }
   const ZOOMS = { zoom: [7, 3, 1], city: [5, 2.2, 1] };
   const BLURS = [7, 2.6, 0]; // in % of the picture's width (cqw); the last clue is sharp
   const FLAG_GRID = [6, 4]; // columns × rows of tiles over a flag
@@ -521,7 +565,7 @@
   const secsText = (s) => (s === 1 ? t(UI.tuneClip1) : fill(t(UI.tuneClip), { s: S.lang === "en" ? String(s) : String(s).replace(".", ",") }));
   function tuneBlock(q, full) {
     if (room && !room.host && !full) return `<div class="tune viewer-tune">${ic("tune", 40)}<p>${t(UI.roomTune)}</p></div>`;
-    return `<div class="tune ${full ? "full" : ""}" data-tune="${q.id}" data-secs="${full ? 30 : q.type === "seconds" ? SECS_STEPS[stageOf()] : q.secs || 12}" data-from="${full ? 0 : clipFrom(q)}">
+    return `<div class="tune ${full ? "full" : ""}" data-tune="${q.id}" data-secs="${full ? 30 : q.type === "seconds" ? SECS_STEPS[stageOf()] : q.secs || 12}" data-worth="${!full && q.type === "seconds" && ladder(q) ? `${half(ladder(q)[stageOf()])} ${t(UI.pts)}` : ""}" data-from="${full ? 0 : clipFrom(q)}">
       <button class="tune-play" data-play disabled aria-label="${t(UI.tunePlay)}">
         <svg class="tune-ring" viewBox="0 0 100 100"><circle cx="50" cy="50" r="46"/><circle class="prog" cx="50" cy="50" r="46" pathLength="100"/></svg>
         <span class="tune-ico play">${ic("play", full ? 34 : 64)}</span><span class="tune-ico pause">${ic("pause", full ? 34 : 64)}</span>
@@ -574,7 +618,7 @@
         if (!v) { msg.textContent = t(UI.tuneFail); return; }
         el.dataset.url = v.u;
         el.querySelector("[data-play]").disabled = false;
-        msg.textContent = el.classList.contains("full") ? t(UI.tuneFull) : secsText(Number(el.dataset.secs));
+        msg.textContent = el.classList.contains("full") ? t(UI.tuneFull) : secsText(Number(el.dataset.secs)).replace(" · ", el.dataset.worth ? ` · ${el.dataset.worth} · ` : " · ");
       });
     });
   }
@@ -1458,6 +1502,16 @@
       .join("")}</div>`;
   }
 
+  function ptsBadge(q, pts, golden, rev) {
+    const lad = STEPPED.includes(q.type) && ladder(q);
+    if (lad) {
+      const steps = lad.map((x, i) => `<b class="${!rev && i === stageOf() ? "on" : ""}">${half(x)}</b>`).join(`<i>·</i>`);
+      return `<span class="badge pts ladder ${golden ? "gold" : ""}">${steps} ${t(UI.pts)}</span>`;
+    }
+    const rule = ruleOf(q);
+    return `<span class="badge pts ${golden ? "gold" : ""}">${half(pts)} ${t(pts === 1 ? UI.pt : UI.pts)}</span>${rule ? `<span class="rule">${esc(rule)}</span>` : ""}`;
+  }
+
   function questionView(q) {
     const d = layout(q);
     const cat = CATEGORIES[q.cat];
@@ -1474,7 +1528,7 @@
         <div class="qmeta">
           <span class="badge">${t(UI.types[q.type])}</span>
           <span class="badge cat">${g?.run ? tileIcon(g.tiles[g.run.tile], 14) + " " + esc(t(g.tiles[g.run.tile].name)) : ic(q.cat, 14) + " " + t(cat.name)}</span>
-          ${pts != null ? `<span class="badge pts ${golden ? "gold" : ""}">${pts} ${t(pts === 1 ? UI.pt : UI.pts)}</span>` : ""}
+          ${pts != null ? ptsBadge(q, pts, golden, rev) : ""}
         </div>
         <h1 class="prompt">${esc(t(q.prompt))}</h1>
         <div class="instr">${instruction(q, d)}</div>
@@ -1556,7 +1610,7 @@
         .map((l) => `<div class="match-row">${itemCard(l, "compact")}<div class="vs">→</div>${itemCard(d.right.find((r) => r.letter === l.answer), "compact odd", true)}</div>`)
         .join("")}</div>`;
     }
-    return `<div class="answer main"><h3>${t(UI.answer)}</h3><div class="ans-in">${key ? `<div class="key">${key}</div>` : ""}${body}${q.note ? `<div class="note">${esc(t(q.note))}</div>` : ""}</div></div>`;
+    return `<div class="answer main"><h3>${t(UI.answer)}</h3><div class="ans-in">${key ? `<div class="key">${key}</div>` : ""}${body}${noteOf(q) ? `<div class="note">${esc(noteOf(q))}</div>` : ""}</div></div>`;
   }
 
   function scoringView() {
@@ -1586,10 +1640,23 @@
     const q = byId(S.current.id);
     const stepped = STEPPED.includes(q?.type);
     // Stepped questions: ✗, or the clue the team was sure at (1 = full points, 3 = a third).
+    const lad = stepped && q && ladder(q);
+    const stepOpts = (p) => {
+      if (!lad) return [...Array(STEPS).keys()].map((i) => opt(p, (STEPS - i) / STEPS, "yes step", String(i + 1))).join("");
+      // Clues worth the same points share one button ("2–3").
+      const out = [];
+      lad.forEach((x, i) => {
+        const last = out[out.length - 1];
+        if (last && last.x === x) last.to = i + 1;
+        else out.push({ x, from: i + 1, to: i + 1 });
+      });
+      return out.map((o) => opt(p, o.x / lad[0], "yes step", `${half(o.x)}<small>${t(UI.clue)} ${o.from}${o.to > o.from ? "–" + o.to : ""}</small>`)).join("");
+    };
     const segs = (p) => stepped
-      ? opt(p, 0, "no", "✗") + [...Array(STEPS).keys()].map((i) => opt(p, (STEPS - i) / STEPS, "yes step", String(i + 1))).join("")
+      ? opt(p, 0, "no", "✗") + stepOpts(p)
       : `${opt(p, 0, "no", "✗")}${opt(p, 0.5, "half", "½")}${opt(p, 1, "yes", "✓")}`;
-    return `<div class="answer"><h3>${t(stepped ? UI.whoRightStep : UI.whoRight)}</h3>
+    const rule = !stepped && q ? ruleOf(q) : "";
+    return `<div class="answer"><h3>${t(stepped ? UI.whoRightStep : UI.whoRight)}</h3>${rule ? `<p class="rule-line">${esc(rule)}</p>` : ""}
       <div class="score-list">${S.players
         .map((p) => `<div class="score-row ${f ? "final" : ""}"><span class="name">${esc(p.name)}${tags(p)}</span><span class="tot">${fmt(p.score)}</span>
           ${extra(p)}<div class="seg">${segs(p)}</div></div>`)

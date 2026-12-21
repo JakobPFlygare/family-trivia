@@ -82,7 +82,9 @@ Natural Earth 1:10m built by `tools/build-map-detail.py` (see the script for the
 source files).
 
 `questions-pictures.js` has questions revealed in three clues (zoom out, blurred
-faces, flags under 24 tiles, cities): teams note the clue they were sure at and score 3, 2 or 1.
+faces, flags under 24 tiles, cities): teams note the clue they were sure at and score 3, 2 or 1 (on the board the tile scales the
+ladder: 3 · 2 · 1, 2 · 1½ · 1 or 1 · ½ · ½). Questions with several parts give half points by a
+rule shown with the points (for example "½ if two neighbours are swapped").
 Pictures are Wikipedia lead pictures or Commons files, loaded large when shown.
 `questions-play.js` has emoji puzzles, higher or lower, "the price is right" and songs in
 clips of 0.75, 2 and 10 seconds from a random spot in the song (scored the same way;

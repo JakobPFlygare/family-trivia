@@ -754,3 +754,12 @@ input, button { -webkit-appearance: none; appearance: none; }
   .clue-txt { display: none; }
 }
 .more-btn { white-space: nowrap; }
+
+/* Points: the clue ladder on stepped questions, the half-points rule on the rest. */
+.badge.pts.ladder { display: inline-flex; align-items: center; gap: 4px; }
+.badge.pts.ladder b { font-weight: 800; opacity: 0.55; }
+.badge.pts.ladder b.on { opacity: 1; background: var(--gold); color: var(--ink); border-radius: 5px; padding: 0 5px; }
+.badge.pts.ladder i { font-style: normal; opacity: 0.5; }
+.qmeta .rule { font-size: 0.85rem; color: var(--gold); opacity: 0.9; align-self: center; }
+.rule-line { margin: -4px 0 8px; font-size: 0.9rem; color: var(--gold); }
+.seg button.step small { display: block; font-size: 0.6rem; font-weight: 600; opacity: 0.75; line-height: 1; }
