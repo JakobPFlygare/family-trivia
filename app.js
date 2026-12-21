@@ -78,6 +78,7 @@
     tunePlay: { en: "Play", sv: "Spela", es: "Reproducir" },
     tuneLoading: { en: "Loading the song…", sv: "Laddar låten…", es: "Cargando la canción…" },
     tuneFail: { en: "Couldn't load the song. Check the internet, or pick Other question.", sv: "Kunde inte ladda låten. Kolla internet, eller välj Annan fråga.", es: "No se pudo cargar la canción. Revisa internet o elige Otra pregunta." },
+    tuneClip1: { en: "1-second clip · tap to play", sv: "1 sekund · tryck för att spela", es: "1 segundo · toca para escuchar" },
     tuneClip: { en: "{s}-second clip · tap to play", sv: "{s} sekunder · tryck för att spela", es: "{s} segundos · toca para escuchar" },
     tuneFull: { en: "Tap to hear more", sv: "Tryck för att höra mer", es: "Toca para escuchar más" },
     writeYearExact: { en: "Write the year. Only the exact year counts.", sv: "Skriv året. Bara exakt rätt år räknas.", es: "Escribe el año. Solo vale el año exacto." },
@@ -561,7 +562,7 @@
         if (!v) { msg.textContent = t(UI.tuneFail); return; }
         el.dataset.url = v.u;
         el.querySelector("[data-play]").disabled = false;
-        msg.textContent = el.classList.contains("full") ? t(UI.tuneFull) : fill(t(UI.tuneClip), { s: el.dataset.secs });
+        msg.textContent = el.classList.contains("full") ? t(UI.tuneFull) : (el.dataset.secs === "1" ? t(UI.tuneClip1) : fill(t(UI.tuneClip), { s: el.dataset.secs }));
       });
     });
   }

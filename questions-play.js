@@ -23,7 +23,7 @@
     ({ id: `price-${id}`, cat, type: "estimate", points: 1, level, prompt, emoji: e, answer, note });
   const SEC = T("Which song is this?", "Vilken låt är det?", "¿Qué canción es?");
   const secs = (id, level, track, title, artist) =>
-    ({ id: `secs-${id}`, cat: "music", type: "seconds", ask: "song", points: 3, level, prompt: SEC, steps: [2, 4, 8], track, title, artist });
+    ({ id: `secs-${id}`, cat: "music", type: "seconds", ask: "song", points: 3, level, prompt: SEC, steps: [1, 3, 6], track, title, artist });
 
   window.QUESTIONS.push(
     // ───────────── Emoji puzzles ─────────────
