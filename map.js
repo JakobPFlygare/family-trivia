@@ -58,7 +58,7 @@ window.WorldMap = (() => {
       const c = big.length ? [big.reduce((s, p) => s + p[0], 0) / big.length, big.reduce((s, p) => s + p[1], 0) / big.length] : [0, 0];
       const all = rings.flat();
       const b = [Math.min(...all.map((p) => p[0])), Math.min(...all.map((p) => p[1])), Math.max(...all.map((p) => p[0])), Math.max(...all.map((p) => p[1]))];
-      return { name: g.properties.name, d, c, b };
+      return { name: g.properties.name, d, c, b, rings };
     });
   }
 
@@ -165,6 +165,22 @@ window.WorldMap = (() => {
    * tag is drawn inside the pin; label (answer) is drawn beside it. Zone countries get
    * the zone's class (its colour); boxes are drawn as tinted outlines over the land.
    */
+  // The country a point lies in (ray casting over its rings), or null at sea.
+  function countryAt(lon, lat) {
+    const list = fine || countries || [];
+    for (const c of list) {
+      if (lon < c.b[0] || lon > c.b[2] || lat < c.b[1] || lat > c.b[3]) continue;
+      let inside = false;
+      for (const r of c.rings)
+        for (let i = 0, j = r.length - 1; i < r.length; j = i++) {
+          const [xi, yi] = r[i], [xj, yj] = r[j];
+          if (yi > lat !== yj > lat && lon < ((xj - xi) * (lat - yi)) / (yj - yi) + xi) inside = !inside;
+        }
+      if (inside) return c.name;
+    }
+    return null;
+  }
+
   function svg({ view = [-170, -57, 180, 80], highlight = [], pins = [], zones = [], boxW = 800, boxH = 600 }) {
     const [vx, vy, vw, vh] = viewBox(view);
     const hl = new Set(highlight);
@@ -180,7 +196,17 @@ window.WorldMap = (() => {
     const landPaths = shapes
       .map((c) => `<path d="${c.d}" class="${hl.has(c.name) ? "hl" : zoneOf.get(c.name) || ""}"/>`)
       .join("");
-    const extra = zoomed && detail ? detail.filter((x) => near(x.b)).map((x) => `<path class="${x.cls}" d="${x.d}"/>`).join("") : "";
+    // State/province borders only help to tell cities apart inside one country; on maps
+    // about several countries they look like extra countries, so those get country borders only.
+    const inOne = (() => {
+      if (highlight.length || zones.length || pins.length < 2) return false;
+      // Coastal cities can fall just offshore of the simplified outline: skip those.
+      const homes = pins.map((p) => countryAt(p.lon, p.lat)).filter((h) => h != null);
+      return homes.length >= 2 && homes.every((h) => h === homes[0]);
+    })();
+    const extra = zoomed && detail
+      ? detail.filter((x) => near(x.b) && (x.cls !== "adm" || inOne)).map((x) => `<path class="${x.cls}" d="${x.d}"/>`).join("")
+      : "";
     // Faint latitude/longitude grid, drawn under the land.
     const step = span > ZOOMED ? 30 : span > 40 ? 10 : 5;
     let grat = "";

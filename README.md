@@ -73,7 +73,8 @@ ones count as medium).
 Maps use Natural Earth country outlines from the `world-atlas` package on jsDelivr,
 drawn by `map.js`: 1:110m for world views, 1:50m when zoomed in. They need internet
 the first time and are then kept on the device. Zoomed-in maps also draw
-state/province borders, lakes and rivers from `map-detail.json`, a trimmed copy of
+lakes and rivers, plus state/province borders when every pin is a city in the same
+country, from `map-detail.json`, a trimmed copy of
 Natural Earth 1:10m built by `tools/build-map-detail.py` (see the script for the
 source files).
 
