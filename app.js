@@ -360,7 +360,7 @@
         }
         const highlight = [...(q.highlight || []), ...(q.pins || []).filter((p) => p.country).map((p) => p.country)];
         el.innerHTML = window.WorldMap.svg({ view: q.view, highlight, pins, zones, boxW: el.clientWidth || 800, boxH: el.closest(".qbody") ? el.clientHeight : window.innerHeight * 0.64 });
-      }),
+      }) || fitAnswerSoon(),
       () => els.forEach((el) => (el.innerHTML = `<button class="map-msg" data-act="retryMap">${t(UI.mapFail)}</button>`))
     );
   }
@@ -947,6 +947,7 @@
     hydrateImages();
     hydrateMaps();
     hydrateTunes();
+    fitAnswer();
     roomTag();
     if (room?.host) publishSoon();
     if (viewer) {
@@ -997,6 +998,37 @@
       el.style.setProperty("--bh", `${Math.max(...[...el.querySelectorAll(".body")].map((b) => b.offsetHeight))}px`);
     }
   }
+  // After the reveal on iPad, the answer, the scoring and the buttons share one screen: the answer
+  // gets the height the rest leaves and is scaled down (to 60 % at most) until it fits, so the
+  // game master never has to scroll to score. Anything still too tall scrolls inside the answer box.
+  function fitAnswer() {
+    const box = app.querySelector(".qscreen.rev .answer.main");
+    const inner = box?.querySelector(".ans-in");
+    if (!inner) return;
+    inner.style.zoom = "";
+    const map = inner.querySelector(".map svg");
+    if (map) map.style.maxHeight = "";
+    if (!FIT.matches) return;
+    const over = () => box.scrollHeight - box.clientHeight;
+    // A map gives up height first, down to 220 px, rather than shrinking everything.
+    if (map && over() > 0) map.style.maxHeight = `${Math.max(220, map.getBoundingClientRect().height - over() - 2)}px`;
+    if (over() <= 1) return;
+    // Largest scale that fits, by bisection: card grids gain columns as they shrink, so the
+    // height drops in steps and a proportional guess overshoots.
+    let lo = 0.6, hi = 1;
+    inner.style.zoom = lo;
+    if (over() > 1) return; // still too tall at the smallest scale: the answer box scrolls
+    for (let i = 0; i < 6; i++) {
+      const mid = (lo + hi) / 2;
+      inner.style.zoom = mid;
+      if (over() <= 1) lo = mid;
+      else hi = mid;
+    }
+    inner.style.zoom = Math.floor(lo * 100) / 100;
+  }
+  let fitAnsRaf = 0;
+  const fitAnswerSoon = () => { clearTimeout(fitAnsRaf); fitAnsRaf = setTimeout(fitAnswer, 30); };
+  app.addEventListener("load", (e) => { if (e.target.tagName === "IMG") fitAnswerSoon(); }, true);
   let resizeTimer;
   window.addEventListener("resize", () => {
     clearTimeout(resizeTimer);
@@ -1004,6 +1036,7 @@
       if (!app.querySelector(".qscreen")) return; // never re-render forms while typing
       fitGrids();
       hydrateMaps();
+      fitAnswer();
     }, 150);
   });
 
@@ -1259,7 +1292,7 @@
         <h1 class="prompt">${esc(t(q.prompt))}</h1>
         <div class="instr">${instruction(q, d)}</div>
       </div>
-      ${rev ? answerView(q, d) + scoringView() : `<div class="qbody">${questionBody(q, d)}</div>
+      ${rev ? `<div class="rev-wrap">${answerView(q, d)}<div class="rev-side">${scoringView()}</div></div>` : `<div class="qbody">${questionBody(q, d)}</div>
         <div class="qactions"><button class="btn gold reveal-btn" data-act="reveal">${ic("eye", 22)} ${t(UI.reveal)}</button>
           <button class="btn secondary reroll" data-act="reroll">${ic("dice", 20)} <span>${t(UI.reroll)}</span></button></div>`}
     </div>`;
@@ -1324,7 +1357,7 @@
         .map((l) => `<div class="match-row">${itemCard(l, "compact")}<div class="vs">→</div>${itemCard(d.right.find((r) => r.letter === l.answer), "compact odd", true)}</div>`)
         .join("")}</div>`;
     }
-    return `<div class="answer"><h3>${t(UI.answer)}</h3>${key ? `<div class="key">${key}</div>` : ""}${body}${q.note ? `<div class="note">${esc(t(q.note))}</div>` : ""}</div>`;
+    return `<div class="answer main"><h3>${t(UI.answer)}</h3><div class="ans-in">${key ? `<div class="key">${key}</div>` : ""}${body}${q.note ? `<div class="note">${esc(t(q.note))}</div>` : ""}</div></div>`;
   }
 
   function scoringView() {
