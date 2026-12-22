@@ -455,7 +455,7 @@
     return POINTS * (S.game?.run && S.game.golden.includes(S.current?.id) ? 2 : 1);
   }
   const ZOOMS = { zoom: [7, 3, 1] };
-  const BLURS = [7, 2.6, 0]; // in % of the picture's width (cqw); the last clue is sharp
+  const BLURS = [4.5, 2.6, 0]; // in % of the picture's width (cqw); the last clue is sharp
   const FLAG_GRID = [6, 4]; // columns × rows of tiles over a flag
   const FLAG_TILES = [2, 5, 24]; // tiles uncovered at each clue
   function picStyle(q, stage) {
@@ -845,6 +845,14 @@
   const NEIGHBOUR_BONUS = 5;
   const neighbours = (i) => [i - 3, i + 3, i % 3 ? i - 1 : -1, i % 3 < 2 ? i + 1 : -1].filter((j) => j >= 0 && j < 9);
   const linked = (g, i) => extraOn(g, "territory") && g.tiles.length === 9 && !!g.tiles[i].winner && neighbours(i).some((j) => g.tiles[j].winner === g.tiles[i].winner);
+  // The +5 a pair of touching tiles paid, drawn as a link across the edge they share. Each tile
+  // draws the links to its right and below, so every pair gets exactly one.
+  const tileLinks = (g, i) => {
+    if (!linked(g, i)) return "";
+    const same = (j) => g.tiles[j]?.winner === g.tiles[i].winner;
+    return [i % 3 < 2 && same(i + 1) ? "right" : "", i < 6 && same(i + 3) ? "below" : ""]
+      .filter(Boolean).map((side) => `<span class="tlink ${side}">+${NEIGHBOUR_BONUS}</span>`).join("");
+  };
   // What a team scores on a question: its own mark, or the mark of the team it steals from.
   function markOf(id, depth = 0) {
     const to = S.current?.steal?.[id];
@@ -1431,7 +1439,7 @@
         <div class="grid">${g.tiles
           .map((tl, i) => `<button class="tile c${i % 5} ${tl.done ? "done" : ""} ${tl.winner ? "owned" : ""} ${linked(g, i) ? "line" : ""}" style="${tl.winner ? `--tc: ${teamColor(tl.winner)}` : ""}" data-act="tile" data-v="${i}" ${tl.done ? "disabled" : ""}>
             <span class="ticon">${tileIcon(tl, 40)}</span><span class="tname">${esc(t(tl.name))}</span>
-            ${tl.done ? `<span class="twin">${tl.winner ? ic("medal", 16) + " " + teamName(tl.winner) : "–"}</span>` : ""}</button>`)
+            ${tl.done ? `<span class="twin">${tl.winner ? ic("medal", 16) + " " + teamName(tl.winner) : "–"}</span>` : ""}${tileLinks(g, i)}</button>`)
           .join("")}</div>
         ${teamStrip((p) => !extraOn(g, "cards") ? "" : `<span class="cards">${CARDS.filter((c) => !cardUsed(g, p.id, c))
           .map((c) => (c === "pick" && g.picker !== p.id

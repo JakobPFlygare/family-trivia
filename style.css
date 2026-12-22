@@ -353,7 +353,7 @@ button.chip:active { background: rgba(255, 255, 255, 0.2); }
 .sub-h { margin: 14px 0 4px; color: var(--gold); }
 .center-note { text-align: center; color: rgba(245, 243, 255, 0.75); }
 
-.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 16px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 16px; }
 .tile {
   height: clamp(110px, 20vh, 190px); background: var(--card); color: var(--ink);
   border-radius: var(--radius); padding: 10px 8px;
@@ -793,3 +793,11 @@ button.card-chip.pick { background: var(--gold); cursor: pointer; }
 .tl.rev .tl-letter { font-size: 1.2rem; }
 .tl.rev .tl-anchor { padding: 4px 10px; }
 .tl.rev .tl-chip { padding: 4px 8px; }
+
+/* The +5 link between two touching tiles of the same team. */
+.tile { position: relative; }
+.tile.done.owned { overflow: visible; }
+.tlink { position: absolute; z-index: 2; transform: translate(-50%, -50%); background: var(--tc); color: var(--ink); border: 3px solid var(--bg); border-radius: 999px; padding: 4px 12px; font-family: var(--display); font-weight: 800; font-size: 1.15rem; line-height: 1.1; pointer-events: none; }
+.tlink.right { left: calc(100% + 9px); top: 50%; }
+.tlink.below { left: 50%; top: calc(100% + 12px); }
+@media (max-width: 600px) { .tlink { font-size: 0.85rem; padding: 2px 7px; border-width: 2px; } }
