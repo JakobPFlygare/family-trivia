@@ -74,8 +74,6 @@
     writeGroups: { en: "Write the letters under each group.", sv: "Skriv bokstäverna under varje grupp.", es: "Escribe las letras debajo de cada grupo." },
     writeOdd: { en: "Write the letter of the odd one out.", sv: "Skriv bokstaven för den som inte hör hemma.", es: "Escribe la letra del que no encaja." },
     writeEstimate: { en: "Write a number. Closest wins.", sv: "Skriv ett tal. Närmast vinner.", es: "Escribe un número. Gana el más cercano." },
-    tlBefore: { en: "before {y}", sv: "före {y}", es: "antes de {y}" },
-    tlAfter: { en: "after {y}", sv: "efter {y}", es: "después de {y}" },
     writeTimeline: { en: "Write the gap letter for each numbered event, e.g.", sv: "Skriv luckans bokstav för varje numrerad händelse, t.ex.", es: "Escribe la letra del hueco para cada evento numerado, p. ej." },
     writePairs: { en: "Write the winning letter for each duel, e.g.", sv: "Skriv vinnarens bokstav i varje duell, t.ex.", es: "Escribe la letra ganadora de cada duelo, p. ej." },
     writeMatch: { en: "Write number + letter, e.g.", sv: "Skriv siffra + bokstav, t.ex.", es: "Escribe número + letra, p. ej." },
@@ -1547,14 +1545,10 @@
   function timelineBlock(d, revealed) {
     const n = d.anchors.length;
     const yr = (a) => esc(t(a.show ?? String(a.value)));
-    const range = (i) =>
-      i === 0 ? fill(t(UI.tlBefore), { y: yr(d.anchors[0]) })
-      : i === n ? fill(t(UI.tlAfter), { y: yr(d.anchors[n - 1]) })
-      : `${yr(d.anchors[i - 1])} – ${yr(d.anchors[i])}`;
     const zone = (i) => {
       const placed = revealed ? d.items.filter((it) => it.slot === L(i)).sort((a, b) => a.value - b.value) : [];
       return `<div class="tl-zone ${placed.length ? "filled" : ""}">
-        <div class="tl-zhead"><span class="tl-letter">${L(i)}</span>${revealed ? `<span class="tl-range">${range(i)}</span>` : ""}</div>
+        <div class="tl-zhead"><span class="tl-letter">${L(i)}</span></div>
         ${placed.map((it) => `<div class="tl-chip"><span class="tl-n">${it.letter}</span><span class="tl-cl">${esc(t(it.label))}</span><b>${esc(t(it.show))}</b></div>`).join("")}
       </div>`;
     };
