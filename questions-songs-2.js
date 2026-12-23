@@ -9,8 +9,8 @@
   const SEC = T("Which song is this?", "Vilken låt är det?", "¿Qué canción es?");
   const SONG = T("Name the song and the artist", "Vad heter låten och vem framför den?", "¿Cómo se llama la canción y quién la canta?");
   const FILM = T("Which film is this song from?", "Vilken film kommer låten från?", "¿De qué película es esta canción?");
-  const secs = (id, cat, level, track, title, artist) =>
-    ({ id: `secs-${id}`, cat, type: "seconds", ask: "song", points: 3, level, prompt: SEC, track, title, artist });
+  const secs = (id, cat, level, track, title, artist, more = {}) =>
+    ({ id: `secs-${id}`, cat, type: "seconds", ask: "song", points: 3, level, prompt: SEC, track, title, artist, ...more });
   const song = (id, cat, level, track, title, artist) =>
     ({ id: `tune-${id}`, cat, type: "tune", ask: "song", points: 2, level, prompt: SONG, track, title, artist });
   const film = (id, level, track, title, artist, name) =>
@@ -51,7 +51,7 @@
     secs("heroes", "culture", 2, 1444434321, "Heroes", "Måns Zelmerlöw"),
     secs("dragostea", "music", 2, 1593082383, "Dragostea Din Tei", "O-Zone"),
     secs("cotton-eye-joe", "music", 2, 1297392650, "Cotton Eye Joe", "Rednex"),
-    secs("mambo-5", "music", 2, 1322068804, "Mambo No. 5", "Lou Bega"),
+    secs("mambo-5", "music", 2, 1322068804, "Mambo No. 5", "Lou Bega", { from: 16.5 }), // opens with silence, then he says the title
     secs("rasputin", "music", 3, 250734685, "Rasputin", "Boney M."),
     secs("cant-stop-feeling", "screen", 2, 1110121977, "Can't Stop the Feeling!", "Justin Timberlake"),
     secs("viva-la-vida", "music", 2, 1122778616, "Viva la Vida", "Coldplay"),

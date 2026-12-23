@@ -112,8 +112,9 @@ pictures: Sentinel-2 cloudless 2023 by EOX IT Services (s2maps.eu), CC BY-NC-SA 
 modified Copernicus Sentinel data 2023. Night pictures: NASA Black Marble 2016 (NASA Earth
 Observatory / GIBS), public domain.
 `questions-play.js` has emoji puzzles, higher or lower, "the price is right" and songs in
-clips of 0.75, 2 and 10 seconds from a random spot in the song (scored the same way;
-the preview link takes `&secs=0.3,1,3` and `&from=0`, `&from=10` or `&from=rand` to try other settings).
+clips of 0.75, 2 and 10 seconds from the start of Apple's 30-second preview, or from the question's own
+`from` in seconds when the preview opens with silence or says the title (scored the same way;
+the preview link takes `&secs=0.3,1,3` and `&from=10` or `&from=rand` to try other settings).
 
 To check particular questions, open the site with `?q=` and their ids, comma-separated
 (`*` at the end matches a prefix), optionally with `&lang=sv`:
