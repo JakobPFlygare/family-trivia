@@ -217,7 +217,7 @@
       pairs: [
         [{ label: T("Ice hockey puck", "Ishockeypuck", "Disco de hockey"), value: 165, show: "≈ 165 g", emoji: "🏒" }, { label: T("Baseball", "Baseboll", "Pelota de béisbol"), value: 145, show: "≈ 145 g", emoji: "⚾" }],
         [{ label: T("Golf ball", "Golfboll", "Pelota de golf"), value: 46, show: "≈ 46 g", emoji: "⛳" }, { label: T("Tennis ball", "Tennisboll", "Pelota de tenis"), value: 58, show: "≈ 58 g", emoji: "🎾" }],
-        [{ label: T("Volleyball", "Volleyboll", "Balón de voleibol"), value: 270, show: "≈ 270 g", emoji: "🏐" }, { label: T("Basketball", "Basketboll", "Balón de baloncesto"), value: 620, show: "≈ 620 g", emoji: "🏀" }],
+        [{ label: T("Volleyball", "Volleyboll", "Balón de voleibol"), value: 270, show: "≈ 270 g", emoji: "🏐" }, { label: T("Basketball", "Basketboll", "Balón de básquetbol"), value: 620, show: "≈ 620 g", emoji: "🏀" }],
         [{ label: T("Table tennis ball", "Pingisboll", "Pelota de ping-pong"), value: 2.7, show: "2.7 g", emoji: "🏓" }, { label: T("Badminton shuttlecock", "Badmintonfjäderboll", "Volante de bádminton"), value: 5, show: "≈ 5 g", emoji: "🏸" }],
       ],
       note: T("Score tip: full points for all four, half for three.", "Poängtips: full pott för alla fyra, halv för tre.", "Puntuación: todo por las cuatro, medio por tres."),

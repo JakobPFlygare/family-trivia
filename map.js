@@ -264,6 +264,13 @@ window.WorldMap = (() => {
       <rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="sea"/><path class="grat" d="${grat}"/>${landPaths}${extra}${boxes}${marks}${labels}</svg>`;
   }
 
+  // Countries as one plain path in any projection: xy([lon, lat]) gives the point to draw.
+  // Used to outline a country on a satellite picture. "" when none of them is known.
+  function outline(list, xy) {
+    return (fine || countries || []).filter((c) => list.includes(c.name))
+      .map((c) => c.rings.map((r) => "M" + r.map((p) => xy(p).map((v) => v.toFixed(1)).join(",")).join("L") + "Z").join("")).join("");
+  }
+
   const names = () => (countries || []).map((c) => c.name);
-  return { load, svg, names, members };
+  return { load, svg, outline, names, members };
 })();

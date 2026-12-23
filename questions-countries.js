@@ -2,8 +2,9 @@
  * Satellite: name the country from a picture taken from space, by day (Sentinel-2 cloudless
  * 2023 by EOX, CC BY-NC-SA 4.0) or by night (NASA Black Marble, public domain). The pictures live in
  * img/sat/ and are made once by tools/build-sat-pictures.py from `box: [west, south, east, north]`.
- * Naming it from the picture alone is worth full points; the second clue shows four options
- * (`wrong` holds the other three) for half.
+ * The pictures show neighbours too, so a pin marks the country (PINS). The second clue is its
+ * outline (`land`: its names in the world-atlas borders), the third four options (`wrong` holds
+ * the other three).
  */
 (() => {
   const T = (en, sv, es) => ({ en, sv, es });
@@ -70,9 +71,25 @@
     if (!NAMES[s]) throw new Error(`questions-countries: no name for ${s}`);
     return NAMES[s];
   };
+  // Where the pin points, [lon, lat].
+  const PINS = {
+    australia: [131.8, -23.1], belgium: [4.7, 50.7], brazil: [-49.4, -12.6], china: [108.1, 32.9], cuba: [-76.5, 20.6],
+    cyprus: [33.205, 35.025], denmark: [9.1, 56.1], egypt: [29.5, 26.2], greece: [21.6, 39.8], iceland: [-18.9, 64.7],
+    india: [79.2, 22.8], indonesia: [102, -1], iran: [55, 32.4], ireland: [-7.6, 53.1], israel: [34.8, 31],
+    italy: [12.6, 42.6], jamaica: [-77.306, 18.139], japan: [138, 36], madagascar: [46.7, -18.2], malta: [14.419, 35.903],
+    mauritius: [57.557, -20.312], mexico: [-102, 23.8], namibia: [17.1, -21.2], netherlands: [5.6, 52.4], "new-zealand": [169.4, -45],
+    nigeria: [7, 9.1], "north-korea": [126.4, 40], panama: [-80.9, 8.3], philippines: [121.4, 17], qatar: [51.2, 25.2],
+    russia: [41.8, 55.6], "saudi-arabia": [45, 23.6], singapore: [103.818, 1.357], somalia: [43.2, 2.7], "south-africa": [23.1, -30.5],
+    "south-korea": [127.9, 36.2], spain: [-3.5, 40.2], "sri-lanka": [80.8, 7.2], taiwan: [120.8, 23.5], "trinidad-and-tobago": [-61.243, 10.325],
+    turkey: [33.9, 39.3], "united-arab-emirates": [54.5, 23.5], "united-kingdom": [-1.5, 52.5], "united-states": [-98.4, 39.3], vietnam: [105.6, 20.8],
+  };
+  // Countries whose borders go by another name, or by two, in the border data.
+  const LAND = {
+    "united-states": ["United States of America"], cyprus: ["Cyprus", "N. Cyprus"], somalia: ["Somalia", "Somaliland"],
+  };
   const sat = (kind, id, level, answer, box, wrong, more = {}) => ({
     id: `sat-${kind}-${id}`, cat: "geo", type: "sat", points: 2, level, night: kind === "night",
-    prompt: PROMPT[kind], answer: n(answer), options: wrong.map(n), box, img: `img/sat/${kind}-${id}.jpg`, ...more,
+    prompt: PROMPT[kind], answer: n(answer), options: wrong.map(n), box, pin: PINS[id], land: LAND[id] || [answer], img: `img/sat/${kind}-${id}.jpg`, ...more,
   });
 
   QUESTIONS.push(

@@ -26,7 +26,7 @@
 window.CATEGORIES = {
   history: { icon: "🏰", name: { en: "History", sv: "Historia", es: "Historia" } },
   geo: { icon: "🌍", name: { en: "Geography", sv: "Geografi", es: "Geografía" } },
-  science: { icon: "🔬", name: { en: "Science & maths", sv: "Vetenskap & matte", es: "Ciencia y mates" } },
+  science: { icon: "🔬", name: { en: "Science & maths", sv: "Vetenskap & matte", es: "Ciencia y matemáticas" } },
   screen: { icon: "🎬", name: { en: "Film & TV", sv: "Film & TV", es: "Cine y TV" } },
   music: { icon: "🎵", name: { en: "Music", sv: "Musik", es: "Música" } },
   f1: { icon: "🏎️", name: { en: "F1", sv: "F1", es: "F1" } },

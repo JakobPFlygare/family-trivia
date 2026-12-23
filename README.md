@@ -13,7 +13,7 @@ one out, or guess a number where the closest wins.
   are rare and the game never runs dry. Reset ends the game and zeroes scores but keeps the
   history. Any question can be swapped before the answer is shown ("Other question") for
   another that fits the same spot: same topic in free play, same tile topic on the
-  board, a hard one in the final.
+  board, another of the final's question types in the final.
 - Photos come from Wikipedia thumbnails (needs internet; falls back to emoji or no picture).
 
 ## Board game
@@ -26,7 +26,7 @@ run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand fin
 - **Double or nothing:** before a run's last question, teams write D on their paper.
   The host taps D next to those teams; right doubles the question, wrong loses the
   run's points.
-- **Extras** (switched on or off on the menu before a game; Territory starts off, Cards on):
+- **Extras** (switched on or off on the menu before a game; both start off, so a first game is simple):
 - **Territory:** winning a run claims its tile in the team's colour. A claimed tile pays +5
   for every tile of the same team it touches (left, right, above or below; not diagonally),
   and a "+5" link joins the two tiles on the board. Two wins side by side already count, so it matters
@@ -42,12 +42,21 @@ run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand fin
   team talks through together: put in order, timeline, head to head, match & pair, closest wins,
   higher or lower, map pins or map zones.
 
+- **Tiebreakers:** when a run or the whole game ends level, the tied teams get one closest-wins
+  question. The closest gets 1 point, which also decides the run. Equally close? Ask another.
+- **Countdown:** the host can start a 30-second countdown on any question; it shows on every iPad.
+
 **Free play** is the original mode: one random question after another.
+
+A wrong tap can be taken back: **Scores > Undo the last scoring** returns to the previous scoring screen.
 
 **Points:** every question is worth 3, except map colours ("What do the coloured countries have
 in common?"): 5 for naming it from the map alone, 3 once the four options are shown.
 Questions with several parts give 2 for one slip and 1
-for two, by a rule shown with the points ("2 if two neighbours are swapped, 1 if two pairs are").
+for two, by a rule shown with the points ("2 if two neighbours are swapped, 1 if two pairs are"). A song gives 2 for the title and 1 for the artist.
+Questions with one right answer, and closest wins, give 3 or nothing.
+In the grand final only a completely right answer wins the bet.
+
 Ordering, timelines and map questions come up more often, zoom, blur and emoji puzzles rarely
 (`THEME_WEIGHT` in `app.js`). Emoji puzzles must work in every language: no sayings or shows
 only one country knows.
@@ -105,7 +114,8 @@ source files).
 faces, flags under 24 tiles): teams note the clue they were sure at and score 3, 2 or 1 (doubled on a golden question).
 Pictures are Wikipedia lead pictures or Commons files, loaded large when shown.
 `questions-countries.js` has Satellite: name the country from a picture taken from space, by day
-or by night: 3 points from the picture alone, 1 with four options. The pictures
+or by night: 3 points with a pin in the country (`PINS`), 2 with its outline (drawn from the map
+borders, `land`), 1 with four options. The pictures
 are in `img/sat/`, made once by `tools/build-sat-pictures.py` from each question's
 `box: [west, south, east, north]` (needs Pillow; run it after adding or reframing a country). Day
 pictures: Sentinel-2 cloudless 2023 by EOX IT Services (s2maps.eu), CC BY-NC-SA 4.0, contains
