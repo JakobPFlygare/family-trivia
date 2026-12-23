@@ -272,5 +272,5 @@ window.WorldMap = (() => {
   }
 
   const names = () => (countries || []).map((c) => c.name);
-  return { load, svg, outline, names, members };
+  return { load, svg, outline, names, members, sources: [SRC, SRC50, DETAIL] };
 })();

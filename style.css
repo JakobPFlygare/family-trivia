@@ -992,3 +992,6 @@ body { font-variant-numeric: lining-nums; }
 .sat-pin text { fill: var(--ink); font: 800 46px var(--display); }
 .sat-over .dim { fill: rgba(8, 12, 34, 0.7); }
 .sat-over .edge { fill: none; stroke: var(--gold); stroke-width: 7; stroke-linejoin: round; }
+
+.off-status { margin: 0 0 10px; font-weight: 700; color: var(--gold); }
+.off-status:empty { display: none; }

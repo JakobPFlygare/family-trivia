@@ -76,6 +76,15 @@ python3 -m http.server 8935
 
 Open http://localhost:8935.
 
+## Playing offline
+
+"Play offline" on the home screen downloads the game to one iPad (about 45 MB: code, fonts, map
+borders, satellite pictures and small versions of the question pictures) and then runs it without
+songs, sounds or rooms. `app.js` fills the browser's cache and `sw.js`, a service worker registered
+only by that download, serves it. While online, an iPad with a download keeps it up to date.
+Safari and a home screen icon keep separate downloads, and Safari may delete one that has not been
+used for a week.
+
 ## Demo mode
 
 Open the site with `?demo` (or use the link at the bottom of the menu) to play one

@@ -31,6 +31,18 @@
   const UI = {
     demoOn: { en: "Demo mode: sample questions, one per type. Nothing here touches the real game.", sv: "Demoläge: exempelfrågor, en per typ. Inget här påverkar det riktiga spelet.", es: "Modo demo: preguntas de ejemplo, una por tipo. Nada aquí afecta al juego real." },
     demoTry: { en: "Try every question type (demo)", sv: "Testa alla frågetyper (demo)", es: "Prueba todos los tipos de pregunta (demo)" },
+    offTitle: { en: "Play offline", sv: "Spela offline", es: "Jugar sin internet" },
+    offPitch: { en: "For a plane, or anywhere without internet: one iPad, no songs and no sounds. Download it at home, in the same browser or home screen icon you will play from.", sv: "För flyget, eller var som helst utan internet: en iPad, inga låtar och inga ljud. Ladda ner hemma, i samma webbläsare eller hemskärmsikon som ni ska spela från.", es: "Para el avión o cualquier lugar sin internet: un iPad, sin canciones ni sonidos. Descárguenlo en casa, en el mismo navegador o icono de inicio desde el que van a jugar." },
+    offGet: { en: "Download (about 45 MB)", sv: "Ladda ner (cirka 45 MB)", es: "Descargar (unos 45 MB)" },
+    offBusy: { en: "Downloading… {n} of {m}", sv: "Laddar ner… {n} av {m}", es: "Descargando… {n} de {m}" },
+    offPrep: { en: "Getting ready…", sv: "Förbereder…", es: "Preparando…" },
+    offReady: { en: "Ready. This iPad can now play without internet.", sv: "Klart. Den här iPaden kan nu spela utan internet.", es: "Listo. Este iPad ya puede jugar sin internet." },
+    offSaved: { en: "Downloaded. Turn it on before you play offline.", sv: "Nedladdat. Slå på det innan ni spelar offline.", es: "Descargado. Actívenlo antes de jugar sin internet." },
+    offFail: { en: "Not everything arrived. Check the internet and try again; it carries on where it stopped.", sv: "Allt kom inte fram. Kolla internet och försök igen; det fortsätter där det slutade.", es: "No llegó todo. Revisen el internet e intenten de nuevo; sigue donde se quedó." },
+    offGame: { en: "End the game first to change this.", sv: "Avsluta spelet först för att ändra det här.", es: "Terminen la partida para cambiar esto." },
+    offOn: { en: "Turn on", sv: "Slå på", es: "Activar" },
+    offOff: { en: "Turn off", sv: "Stäng av", es: "Desactivar" },
+    offIsOn: { en: "On", sv: "På", es: "Activado" },
     roomTitle: { en: "One iPad per team", sv: "En iPad per lag", es: "Un iPad por equipo" },
     roomPitch: { en: "Start a room here and join it with the code on the other iPads. They show what this one shows, while this iPad runs the game.", sv: "Starta ett rum här och gå med med koden på de andra iPadsen. De visar samma sak som den här, och den här iPaden styr spelet.", es: "Abre una sala aquí y únete con el código en los otros iPads. Muestran lo mismo que este, y este iPad dirige el juego." },
     roomStart: { en: "Start a room", sv: "Starta ett rum", es: "Abrir una sala" },
@@ -384,6 +396,138 @@
     return { items: items.map((it, i) => ({ ...it, letter: L(i) })) };
   }
 
+  // ---------- offline play ----------
+  // One iPad without internet: no songs (their previews are most of the bytes), no sounds, no
+  // rooms. The download puts the game, fonts, map borders and small versions of the pictures in
+  // the browser's cache, and sw.js serves them from there. off.pics maps picture keys (as in
+  // imgCache) to the saved addresses. It belongs to the iPad, so it is kept outside S.
+  const OFF_KEY = "familyTrivia.offline", OFF_CACHE = "trivia-offline";
+  const SONG_TYPES = ["tune", "seconds"];
+  const canOffline = !DEMO && !PREVIEW && "serviceWorker" in navigator && "caches" in window;
+  let off = { on: false, ready: false, pics: {} };
+  try { off = { ...off, ...JSON.parse(localStorage.getItem(OFF_KEY) || "{}") }; } catch { /* ignore */ }
+  const saveOff = () => { try { localStorage.setItem(OFF_KEY, JSON.stringify(off)); } catch { /* ignore */ } };
+  const offline = () => off.on && off.ready && !DEMO;
+  let offBusy = "", offFailed = false;
+  const bigKey = (q) => "big:" + (q.img ? `img:${q.img}` : q.file ? `file:${q.file}` : `wiki:${q.wiki}`);
+  // Zoom, blur and flag questions are nothing without their picture.
+  const playsOffline = (q) => !SONG_TYPES.includes(q.type) && (!["zoom", "blur", "flag"].includes(q.type) || !!off.pics[bigKey(q)]);
+
+  // Which pictures the questions use, and how wide each needs to be (Wikimedia's own steps).
+  function offlinePics() {
+    const want = new Map();
+    const add = (k, w) => want.set(k, Math.max(w, want.get(k) || 0));
+    const cards = (o) => {
+      if (Array.isArray(o)) o.forEach(cards);
+      else if (o && typeof o === "object") { if (typeof o.wiki === "string") add(o.wiki, 250); Object.values(o).forEach(cards); }
+    };
+    for (const q of QUESTIONS) {
+      if (SONG_TYPES.includes(q.type) || q.img) continue;
+      if (["zoom", "blur", "flag"].includes(q.type)) add(bigKey(q), q.type === "zoom" ? 960 : 500);
+      else if (["year", "estimate"].includes(q.type)) { if (q.wiki) add(q.wiki, 330); }
+      else cards(q);
+    }
+    return want;
+  }
+  // Looks up picture addresses, 50 to a request. Titles without a picture get null.
+  async function lookUpPics(keys, width) {
+    const files = keys[0].startsWith("big:file:");
+    const title = (k) => { const x = k.replace(/^big:(file|wiki):/, ""); try { return (files ? "File:" : "") + decodeURIComponent(x); } catch { return (files ? "File:" : "") + x; } };
+    const how = files ? { prop: "imageinfo", iiprop: "url", iiurlwidth: width } : { prop: "pageimages", piprop: "thumbnail", pithumbsize: width, pilimit: 50, pilicense: "any" };
+    const r = await fetch("https://en.wikipedia.org/w/api.php?" + new URLSearchParams({ action: "query", format: "json", formatversion: 2, origin: "*", redirects: 1, titles: keys.map(title).join("|"), ...how }));
+    if (!r.ok) throw new Error("pictures " + r.status);
+    const j = (await r.json()).query;
+    const to = new Map([...(j.normalized || []), ...(j.redirects || [])].map((x) => [x.from, x.to]));
+    const url = new Map(j.pages.map((p) => [p.title, p.thumbnail?.source || p.imageinfo?.[0]?.thumburl]));
+    for (const k of keys) {
+      let x = title(k);
+      for (let i = 0; i < 3 && to.has(x); i++) x = to.get(x);
+      off.pics[k] = url.get(x)?.split("?")[0] || null;
+    }
+  }
+  // Downloads whatever is missing, so it can be stopped and run again, and keeps an existing
+  // download up to date. The page goes in last: a half-finished update leaves the old one working.
+  async function syncOffline(progress = () => {}) {
+    await navigator.serviceWorker.register("sw.js");
+    navigator.storage?.persist?.().catch(() => {});
+    const root = new URL("./", location.href).href, full = (u) => new URL(u, root).href;
+    const cache = await caches.open(OFF_CACHE);
+    const res = await fetch(root, { cache: "no-store" });
+    if (!res.ok) throw new Error("page " + res.status);
+    const html = await res.text();
+    const doc = new DOMParser().parseFromString(html, "text/html");
+    const want = new Set([...doc.querySelectorAll('script[src], link[rel="stylesheet"], link[rel="icon"], link[rel="apple-touch-icon"], link[rel="manifest"]')]
+      .map((el) => full(el.getAttribute("src") || el.getAttribute("href"))));
+    for (const u of [...want].filter((x) => x.includes("fonts.googleapis.com"))) {
+      const css = await fetch(u).then((r) => r.text());
+      for (const x of css.matchAll(/\/\* latin(?:-ext)? \*\/[^}]*?url\(([^)]+)\)/g)) want.add(x[1]);
+    }
+    window.WorldMap.sources.forEach((u) => want.add(full(u)));
+    QUESTIONS.forEach((q) => q.img && want.add(full(q.img)));
+
+    const pics = offlinePics(), groups = new Map();
+    for (const [k, w] of pics) {
+      if (off.pics[k] !== undefined) continue;
+      const g = `${k.startsWith("big:file:")}:${w}`;
+      groups.set(g, [...(groups.get(g) || []), k]);
+    }
+    for (const [g, keys] of groups)
+      for (let i = 0; i < keys.length; i += 50) await lookUpPics(keys.slice(i, i + 50), Number(g.split(":")[1]));
+    for (const k of Object.keys(off.pics)) if (!pics.has(k)) delete off.pics[k];
+    saveOff();
+    Object.values(off.pics).forEach((u) => u && want.add(new URL(u).href));
+
+    const have = new Set((await cache.keys()).map((r) => r.url));
+    const todo = [...want].filter((u) => !have.has(u));
+    let next = 0, done = 0, failed = 0;
+    const get = async (u) => {
+      for (let i = 0; i < 3; i++) {
+        try {
+          const r = await fetch(u, { credentials: "omit" });
+          if (r.ok) return await cache.put(u, r);
+          if (r.status !== 429 && r.status < 500) break;
+        } catch { /* try again */ }
+        await new Promise((ok) => setTimeout(ok, 1500 * (i + 1)));
+      }
+      failed++;
+    };
+    progress(have.size ? want.size - todo.length : 0, want.size);
+    await Promise.all([...Array(5)].map(async () => {
+      while (next < todo.length && failed < 10) { await get(todo[next++]); progress(want.size - todo.length + ++done, want.size); }
+    }));
+    if (failed) throw new Error(failed + " files missing");
+    await cache.put(root, new Response(html, { headers: { "Content-Type": "text/html; charset=utf-8" } }));
+    for (const u of have) if (!want.has(u) && u !== root) await cache.delete(u);
+    off.ready = true;
+    saveOff();
+  }
+  async function getOffline() {
+    const show = (text) => { offBusy = text; const el = app.querySelector(".off-status"); if (el) el.textContent = text; };
+    show(t(UI.offPrep));
+    offFailed = false;
+    keepAwake();
+    try {
+      await syncOffline((n, m) => show(fill(t(UI.offBusy), { n, m })));
+      setOffline(true);
+    } catch (e) { console.error("offline:", e); offFailed = true; }
+    offBusy = "";
+    if (!S.current || S.paused) render();
+  }
+  function setOffline(on) {
+    off.on = on && !S.game;
+    if (off.on && S.current && !playsOffline(byId(S.current.id))) S.current = null;
+    saveOff();
+    save();
+  }
+  function offlinePanel() {
+    if (!canOffline || room) return "";
+    const text = offBusy || (offFailed ? t(UI.offFail) : !off.ready ? "" : S.game && !off.on ? t(UI.offGame) : t(off.on ? UI.offReady : UI.offSaved));
+    const btn = !off.ready || offFailed ? ["getOffline", UI.offGet] : ["setOffline", off.on ? UI.offOff : UI.offOn];
+    return `<details class="panel fold" ${foldAttr("offline")}><summary><h2>${t(UI.offTitle)}</h2>${offline() ? `<span class="fold-info">${t(UI.offIsOn)}</span>` : ""}</summary><p class="hint">${t(UI.offPitch)}</p>
+      <p class="off-status" role="status">${esc(text)}</p>
+      <button class="btn secondary" data-act="${btn[0]}" ${offBusy || (off.ready && S.game) ? "disabled" : ""}>${t(btn[1])}</button></details>`;
+  }
+
   // ---------- images (Wikipedia thumbnails, cached) ----------
   const IMG_KEY = "familyTrivia.img";
   let imgCache = {};
@@ -392,6 +536,7 @@
   function hydrateImages() {
     document.querySelectorAll("[data-wiki]").forEach(async (el) => {
       const title = el.dataset.wiki;
+      if (offline()) return setImg(el, off.pics[title]);
       if (imgCache[title] === undefined) {
         pending[title] ??= fetch(`https://en.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(title)}`)
           .then((r) => (r.ok ? r.json() : {}))
@@ -563,7 +708,8 @@
   function hydrateBig() {
     document.querySelectorAll("[data-big]").forEach(async (el) => {
       const k = "big:" + el.dataset.big;
-      if (imgCache[k] === undefined) {
+      const saved = offline() && off.pics[k];
+      if (!saved && imgCache[k] === undefined) {
         pending[k] ??= bigUrl(el.dataset.big).catch(() => undefined);
         const url = await pending[k];
         if (url !== undefined) {
@@ -572,7 +718,7 @@
         }
       }
       const img = el.querySelector("img");
-      if (!imgCache[k]) return el.classList.add("failed");
+      if (!saved && !imgCache[k]) return el.classList.add("failed");
       const settle = () => {
         el.classList.add("loaded");
         fitPics();
@@ -580,7 +726,7 @@
       };
       img.onload = settle;
       img.onerror = () => el.classList.add("failed");
-      img.src = imgCache[k];
+      img.src = saved || imgCache[k];
       if (img.complete && img.naturalWidth) settle();
     });
   }
@@ -739,7 +885,8 @@
   function armAlarm(timer) {
     stopAlarm();
     armed = timer;
-    if (!timer) return;
+    if (offline()) armed = 0; // no sounds on a plane
+    if (!armed) return;
     try {
       if (navigator.audioSession) navigator.audioSession.type = "playback"; // also in silent mode
       alarmCtx ??= new (window.AudioContext || window.webkitAudioContext)();
@@ -923,7 +1070,10 @@
     if (!S.types.length) S.types = keys;
   }
   const themeOf = (q) => TYPE_THEMES.find((th) => th.types.includes(q.type))?.ik;
-  const allowed = (q) => DEMO || S.types.includes(themeOf(q));
+  const allowed = (q) => DEMO || (S.types.includes(themeOf(q)) && (!offline() || playsOffline(q)));
+  // The type chips on offer: no songs in offline play.
+  const typeThemes = () => TYPE_THEMES.filter((th) => !offline() || !SONG_TYPES.includes(th.ik));
+  const typesOn = () => typeThemes().filter((th) => S.types.includes(th.ik)).length;
 
   // Keeps the mix of question types even when some types have many more questions than
   // others: choose a type first, weighted by the square root of its unplayed questions
@@ -1595,7 +1745,7 @@
             <div class="runs"><span>${t(UI.extrasLabel)}</span><div class="toggles">${EXTRAS
               .map((k) => `<button data-act="extra" data-v="${k}" class="${prefs()[k] ? "on" : ""}" aria-pressed="${prefs()[k]}">${t(UI.extraNames[k])}</button>`).join("")}</div></div>
             ${rules}
-            <button class="btn gold" data-act="newGame" ${S.types.length ? "" : "disabled"}>${t(UI.startGame)}</button></div>
+            <button class="btn gold" data-act="newGame" ${pool().length ? "" : "disabled"}>${t(UI.startGame)}</button></div>
           <button class="btn secondary" data-act="start" ${pool().length ? "" : "disabled"}>${t(UI.freePlay)}</button>`;
     return `
       <div class="topbar"><div class="spacer"></div>${langSwitch()}</div>
@@ -1616,15 +1766,16 @@ ${S.game || S.current ? main : ""}
       ${S.game || S.current ? "" : main}
 
       <details class="panel fold" ${foldAttr("types")}>
-        <summary><h2>${t(UI.categories)}</h2><span class="fold-info">${S.types.length === TYPE_THEMES.length ? t(UI.typesAll) : !S.types.length ? t(UI.typesNone) : fill(t(UI.typesOn), { n: S.types.length, m: TYPE_THEMES.length })}</span></summary>
+        <summary><h2>${t(UI.categories)}</h2><span class="fold-info">${typesOn() === typeThemes().length ? t(UI.typesAll) : !typesOn() ? t(UI.typesNone) : fill(t(UI.typesOn), { n: typesOn(), m: typeThemes().length })}</span></summary>
         <div class="type-tools"><button data-act="typesAll">${t(UI.selAll)}</button><button data-act="typesNone">${t(UI.selNone)}</button><span>${t(UI.selHint)}</span></div>
-        ${TYPE_GROUPS.map((gr) => {
+        ${TYPE_GROUPS.filter((gr) => !offline() || gr.key !== "music").map((gr) => {
           const n = gr.of.filter((k) => S.types.includes(k)).length;
           return `<div class="type-group" style="--gc: ${gr.color}"><button class="type-head ${n === gr.of.length ? "on" : n ? "some" : ""}" data-act="typeGroup" data-v="${gr.key}" aria-pressed="${n === gr.of.length ? "true" : n ? "mixed" : "false"}"><i class="tick"></i>${t(gr.name)}</button>
           <div class="cats">${gr.of.map((k) => TYPE_THEMES.find((th) => th.ik === k)).map((th) => `<button data-act="cat" data-v="${th.ik}" class="${S.types.includes(th.ik) ? "on" : ""}" aria-pressed="${S.types.includes(th.ik)}">${t(th.name)}</button>`).join("")}</div></div>`;
         }).join("")}
       </details>
-      ${PREVIEW ? "" : roomPanel()}
+      ${PREVIEW || offline() ? "" : roomPanel()}
+      ${offlinePanel()}
       <div class="small-links">
         <button data-act="board">${t(UI.scores)}</button>
         <button data-act="reset">${t(UI.reset)}</button>
@@ -2090,6 +2241,8 @@ ${S.game || S.current ? main : ""}
       case "closeBoard": showBoard = false; break;
       case "retryMap": break;
       case "startRoom": startRoom(); break;
+      case "getOffline": getOffline(); break;
+      case "setOffline": setOffline(!off.on); break;
       case "stopRoom": stopRoom(); break;
       // board game
       case "runs": S.runs = Number(v); break;
@@ -2181,4 +2334,6 @@ ${S.game || S.current ? main : ""}
 
   roomConnect();
   render();
+  // An iPad with a download fetches new versions of the game while it has internet.
+  if (canOffline && off.ready && navigator.onLine) setTimeout(() => syncOffline().catch(() => {}), 4000);
 })();
