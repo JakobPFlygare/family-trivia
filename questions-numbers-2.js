@@ -425,7 +425,7 @@
       [[T("Cello", "Cello", "Violonchelo"), 4, "4", "🎻"], [T("Banjo", "Banjo", "Banjo"), 5, "5", "🪕"]],
     ]),
     duel("players", "sport", 1, T("Which has more players per team on the field?", "Vilken har flest spelare per lag på planen?", "¿Cuál tiene más jugadores por equipo en el campo?"), [
-      [[T("Football (soccer)", "Fotboll", "Fútbol"), 11, "11", "⚽"], [T("Rugby union", "Rugby union", "Rugby a 15"), 15, "15", "🏉"]],
+      [[T("Football (soccer)", "Fotboll", "Fútbol"), 11, "11", "⚽"], [T("Rugby union", "Rugby union", "Rugby (no rugby league)"), 15, "15", "🏉"]],
       [[T("Basketball", "Basket", "Baloncesto"), 5, "5", "🏀"], [T("Ice hockey", "Ishockey", "Hockey sobre hielo"), 6, "6", "🏒"]],
       [[T("Volleyball", "Volleyboll", "Voleibol"), 6, "6", "🏐"], [T("Handball", "Handboll", "Balonmano"), 7, "7", "🤾"]],
       [[T("Baseball", "Baseboll", "Béisbol"), 9, "9", "⚾"], [T("American football", "Amerikansk fotboll", "Fútbol americano"), 11, "11", "🏈"]],

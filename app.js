@@ -91,6 +91,12 @@
     writeMatch: { en: "Write number + letter, e.g.", sv: "Skriv siffra + bokstav, t.ex.", es: "Escribe número + letra, p. ej." },
     writeFlight: { en: "Exactly three countries lie between take-off and landing. Write three letters. The plane takes the shortest way, which can look bent on a map.", sv: "Exakt tre länder ligger mellan start och landning. Skriv tre bokstäver. Planet tar den kortaste vägen, som kan se böjd ut på en karta.", es: "Hay exactamente tres países entre el despegue y el aterrizaje. Escriban tres letras. El avión toma el camino más corto, que puede verse curvo en un mapa." },
     writeMet: { en: "Write yes or no for each pair, e.g.", sv: "Skriv ja eller nej för varje par, t.ex.", es: "Escriban sí o no para cada pareja, p. ej." },
+    standRank: { en: "Take turns: pick one and say its place, 1 to {n}. Tap it to see. Wrong and your team is out.", sv: "Turas om: välj en och säg dess plats, 1 till {n}. Tryck på den för att se. Fel och laget är ute.", es: "Por turnos: elijan uno y digan su puesto, del 1 al {n}. Tóquenlo para verlo. Si fallan, quedan fuera." },
+    standYesno: { en: "Take turns: pick one and say yes or no. Tap it to see. Wrong and your team is out.", sv: "Turas om: välj en och säg ja eller nej. Tryck på den för att se. Fel och laget är ute.", es: "Por turnos: elijan uno y digan sí o no. Tóquenlo para verlo. Si fallan, quedan fuera." },
+    standOut: { en: "Tap a team when it's out", sv: "Tryck på ett lag när det är ute", es: "Toca un equipo cuando quede fuera" },
+    standStarts: { en: "starts", sv: "börjar", es: "empieza" },
+    standWins: { en: "last one standing!", sv: "sist kvar!", es: "¡el último en pie!" },
+    standLeft: { en: "Places left", sv: "Platser kvar", es: "Puestos libres" },
     metYes: { en: "Yes", sv: "Ja", es: "Sí" },
     metNow: { en: "today", sv: "i dag", es: "hoy" },
     metNo: { en: "No", sv: "Nej", es: "No" },
@@ -182,6 +188,8 @@
     cancel: { en: "Cancel", sv: "Avbryt", es: "Cancelar" },
     ok: { en: "OK", sv: "OK", es: "OK" },
     playCard: { en: "Play the card", sv: "Spela kortet", es: "Jugar la carta" },
+    fanTopics: { en: "Extra topics", sv: "Extra ämnen", es: "Temas extra" },
+    f1Topic: { en: "Formula 1", sv: "Formel 1", es: "Fórmula 1" },
     typesOn: { en: "{n} of {m} on", sv: "{n} av {m} på", es: "{n} de {m} activos" },
     typesNone: { en: "none on", sv: "inga på", es: "ninguno activo" },
     typesAll: { en: "all on", sv: "alla på", es: "todos activos" },
@@ -195,6 +203,7 @@
       year: { en: "When did it happen?", sv: "När hände det?", es: "¿Cuándo pasó?" },
       timeline: { en: "Timeline", sv: "Tidslinje", es: "Línea del tiempo" },
       duel: { en: "Head to head", sv: "Duell", es: "Cara a cara" },
+      standing: { en: "Last team standing", sv: "Sista laget kvar", es: "El último en pie" },
       match: { en: "Match up", sv: "Para ihop", es: "Relaciona" },
       pair: { en: "Find the pair", sv: "Hitta paret", es: "Encuentra la pareja" },
       mapname: { en: "Name the pins", sv: "Namnge nålarna", es: "Nombra los puntos" },
@@ -234,12 +243,13 @@
     seen: {}, // question id -> play number; never-played questions come first
     tick: 0,
     types: null, // question-type chips that are on (TYPE_THEMES keys); null = all
+    f1: false, // the F1 questions: only fun for those who follow it, so off until someone turns them on
     current: null, // { id, revealed, marks: {playerId: 0|0.5|1} }
     paused: false, // true while the menu is open on top of a question
     count: 0,
     runs: 4, // board game: runs before the grand final
     extras: { territory: false, cards: false }, // board game: optional rules, chosen on the menu
-    ver: 0, // 2 = Cards start switched off (older saves had them on without anyone choosing it), 3 = has the types in NEW_TYPES
+    ver: 0, // 2 = Cards start switched off (older saves had them on without anyone choosing it), 3 = has the types in NEW_TYPES, 4 = has "standing"
     game: null, // the board game in progress, see newGame()
     undo: null, // JSON of the state before the last scoring, see undoLast()
     seed: "", // salt for question layouts; new on every game and reset
@@ -264,6 +274,7 @@
       }
       if (s.ver < 2) { s.extras = { ...defaults.extras }; s.ver = 2; }
       if (s.ver < 3) { if (s.types?.length) s.types = [...new Set([...s.types, ...NEW_TYPES])]; s.ver = 3; }
+      if (s.ver < 4) { if (s.types?.length) s.types = [...new Set([...s.types, "standing"])]; s.ver = 4; }
       delete s.cats; // older saves filtered by topic
       if (s.current && !QUESTIONS.some((q) => q.id === s.current.id)) s.current = null;
       if (s.game && !s.game.tiles.every((tl) => tl.qs.every((id) => QUESTIONS.some((q) => q.id === id)))) s.game = null;
@@ -287,6 +298,7 @@
 
   // Line icons (24×24, stroked), keyed by category, board theme or UI use.
   const ICON = {
+    standing: "M5 21h14 M4 17h16l1.5-10-5 4L12 4l-4.5 7-5-4z",
     history: "M3 21h18 M5 21V10 M9 21V10 M15 21V10 M19 21V10 M2 10l10-7 10 7z",
     geo: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M2 12h20 M12 2a15 15 0 0 1 4 10 15 15 0 0 1-4 10 15 15 0 0 1-4-10 15 15 0 0 1 4-10z",
     science: "M9 3h6 M10 3v6L4 20a1 1 0 0 0 1 1.5h14A1 1 0 0 0 20 20L14 9V3 M7 15h10",
@@ -378,6 +390,11 @@
         return { n: i + 1, a: { ...a, letter: "A" }, b: { ...b, letter: "B" }, win: better };
       });
       return { duels };
+    }
+    if (q.type === "standing") {
+      let items = shuffle(q.items, rnd);
+      if (items.every((it, i) => it.place === i + 1)) items.reverse();
+      return { items: items.map((it, i) => ({ ...it, n: i })), teams: shuffle(S.players, rnd) };
     }
     if (q.type === "met") {
       return { pairs: q.pairs.map(([a, b], i) => ({ n: i + 1, a, b, yes: a.born <= (b.died ?? Infinity) && b.born <= (a.died ?? Infinity) })) };
@@ -1068,6 +1085,7 @@
     { ik: "year", types: ["year"], name: UI.types.year },
     { ik: "duel", types: ["duel"], name: UI.types.duel },
     { ik: "met", types: ["met"], name: UI.types.met },
+    { ik: "standing", types: ["standing"], name: UI.types.standing },
     { ik: "match", types: ["match", "pair"], name: { en: "Match & pair", sv: "Para ihop", es: "Relaciona" } },
     { ik: "odd", types: ["odd", "group"], name: { en: "Odd ones & groups", sv: "Udda & grupper", es: "Intrusos y grupos" } },
     { ik: "estimate", types: ["estimate"], name: UI.types.estimate },
@@ -1087,7 +1105,7 @@
   ];
   // The groups the home screen lists them in.
   const TYPE_GROUPS = [
-    { key: "talk", color: "#FFC93C", name: { en: "Order & match", sv: "Ordna & para ihop", es: "Ordenar y relacionar" }, of: ["order", "timeline", "match", "odd", "duel", "met"] },
+    { key: "talk", color: "#FFC93C", name: { en: "Order & match", sv: "Ordna & para ihop", es: "Ordenar y relacionar" }, of: ["order", "timeline", "match", "odd", "duel", "met", "standing"] },
     { key: "nums", color: "#FF9377", name: { en: "Numbers & years", sv: "Tal & årtal", es: "Números y años" }, of: ["year", "estimate", "hilo", "graph"] },
     { key: "maps", color: "#4DBAF5", name: { en: "Maps & flags", sv: "Kartor & flaggor", es: "Mapas y banderas" }, of: ["pins", "colors", "zones", "flight", "sat", "flag"] },
     { key: "music", color: "#FA7CBB", name: { en: "Music", sv: "Musik", es: "Música" }, of: ["tune", "seconds"] },
@@ -1099,7 +1117,9 @@
     if (!S.types.length) S.types = keys;
   }
   const themeOf = (q) => TYPE_THEMES.find((th) => th.types.includes(q.type))?.ik;
-  const allowed = (q) => DEMO || (S.types.includes(themeOf(q)) && (!offline() || playsOffline(q)));
+  const isF1 = (q) => q.cat === "f1" || !!q.f1;
+  const topicOn = (q) => DEMO || PREVIEW || S.f1 || !isF1(q);
+  const allowed = (q) => DEMO || (S.types.includes(themeOf(q)) && topicOn(q) && (!offline() || playsOffline(q)));
   // The type chips on offer: no songs in offline play.
   const typeThemes = () => TYPE_THEMES.filter((th) => !offline() || !SONG_TYPES.includes(th.ik));
   const typesOn = () => typeThemes().filter((th) => S.types.includes(th.ik)).length;
@@ -1110,8 +1130,11 @@
   // it, then one of its freshest questions. `avoid` skips the last type and topic if it can.
   // Types that turn up less often than the rest (emoji puzzles: about a quarter as often).
   // Ordering and geography get the table talking; zoom, blur and emoji come up rarely.
-  const THEME_WEIGHT = { order: 1.5, timeline: 1.5, pins: 1.5, colors: 1.5, zones: 1.5, flight: 1.5, met: 1.5, graph: 1.5, sat: 1.25, zoom: 0.35, blur: 0.35, emoji: 0.1 };
+  const THEME_WEIGHT = { order: 1.5, timeline: 1.5, pins: 1.5, colors: 1.5, zones: 1.5, flight: 1.5, met: 1.5, graph: 1.5, standing: 1.5, sat: 1.25, zoom: 0.35, blur: 0.35, emoji: 0.1 };
   function mixPick(list, avoid = {}) {
+    // A type whose questions are all played waits until the others are too.
+    const unplayed = list.filter((q) => !seenAt(q.id));
+    if (unplayed.length) list = unplayed;
     const groups = new Map();
     for (const q of list) {
       const k = themeOf(q);
@@ -1147,7 +1170,9 @@
       while (chosen.length < 3) {
         const rest = free.filter((x) => !chosen.includes(x));
         const fresh = rest.filter(newType);
-        chosen.push(DEMO ? (fresh[0] || rest[0]) : mixPick(fresh.length ? fresh : rest));
+        // Unplayed comes before a new type: three of a kind beat a repeat.
+        const from = [fresh.filter((q) => !seenAt(q.id)), rest.filter((q) => !seenAt(q.id)), fresh, rest].find((l) => l.length);
+        chosen.push(DEMO ? (fresh[0] || rest[0]) : mixPick(from));
       }
       chosen.forEach((q) => taken.add(q.id));
       return chosen.map((q) => q.id);
@@ -1238,10 +1263,12 @@
   // Which questions belong on a board tile: its topic (older saved games also had type tiles).
   function tileFits(tl, old) {
     if (DEMO) return () => true;
+    // An F1 tile from before F1 was switched off can still swap its questions.
+    if (tl.ik === "f1" && !S.f1) return (q) => q.cat === "f1";
     if (CATEGORIES[tl.ik]) return (q) => q.cat === tl.ik && allowed(q);
     const th = TYPE_THEMES.find((x) => x.ik === tl.ik);
-    if (th) return (q) => th.types.includes(q.type);
-    return (q) => q.cat === old.cat || q.type === old.type; // games saved before tiles had a key
+    if (th) return (q) => th.types.includes(q.type) && topicOn(q);
+    return (q) => (q.cat === old.cat || q.type === old.type) && topicOn(q); // games saved before tiles had a key
   }
 
   // Swap the question on screen (before the reveal) for another that fits the same spot:
@@ -1253,7 +1280,7 @@
     const old = byId(S.current.id);
     if (S.current.tie) { markSeen(old.id); return startTie(S.current.tie, old.id); }
     const onBoard = new Set(g ? [...g.tiles.flatMap((tl) => tl.qs), g.final?.id] : []);
-    const fits = g?.final ? (q) => FINAL_TYPES.includes(q.type) && allowed(q) : g?.run ? tileFits(g.tiles[g.run.tile], old) : (q) => q.cat === old.cat && allowed(q);
+    const fits = g?.final ? (q) => FINAL_TYPES.includes(q.type) && allowed(q) : g?.run ? tileFits(g.tiles[g.run.tile], old) : (q) => (q.cat === old.cat || !topicOn(old)) && allowed(q);
     const cands = QUESTIONS.filter((q) => q.id !== old.id && (DEMO || !onBoard.has(q.id)) && fits(q));
     if (!cands.length) return say(t(UI.noReroll));
     const from = freshest(cands);
@@ -1308,7 +1335,7 @@
   function tieQuestions(not) {
     const g = S.game;
     const used = new Set([...g.tiles.flatMap((tl) => tl.qs), g.final?.id, not]);
-    return QUESTIONS.filter((q) => ["estimate", "year"].includes(q.type) && !used.has(q.id));
+    return QUESTIONS.filter((q) => ["estimate", "year"].includes(q.type) && topicOn(q) && !used.has(q.id));
   }
   const topTeams = () => {
     const best = Math.max(...S.players.map((p) => p.score));
@@ -1372,7 +1399,7 @@
     const good = (q) => FINAL_TYPES.includes(q.type);
     const avail = QUESTIONS.filter(allowed);
     const off = avail.filter((q) => !onBoard.has(q.id) || DEMO);
-    const list = [off.filter(good), avail.filter(good), QUESTIONS.filter(good), off, avail, QUESTIONS].find((l) => l.length);
+    const list = [off.filter(good), avail.filter(good), QUESTIONS.filter((q) => good(q) && topicOn(q)), off, avail, QUESTIONS.filter(topicOn)].find((l) => l.length);
     const from = freshest(list);
     g.run = null;
     g.final = { id: from[Math.floor(Math.random() * from.length)].id, phase: "wager", tier: {}, delta: {} };
@@ -1802,6 +1829,8 @@ ${S.game || S.current ? main : ""}
           return `<div class="type-group" style="--gc: ${gr.color}"><button class="type-head ${n === gr.of.length ? "on" : n ? "some" : ""}" data-act="typeGroup" data-v="${gr.key}" aria-pressed="${n === gr.of.length ? "true" : n ? "mixed" : "false"}"><i class="tick"></i>${t(gr.name)}</button>
           <div class="cats">${gr.of.map((k) => TYPE_THEMES.find((th) => th.ik === k)).map((th) => `<button data-act="cat" data-v="${th.ik}" class="${S.types.includes(th.ik) ? "on" : ""}" aria-pressed="${S.types.includes(th.ik)}">${t(th.name)}</button>`).join("")}</div></div>`;
         }).join("")}
+        <div class="type-group" style="--gc: #FF6259"><div class="type-head">${t(UI.fanTopics)}</div>
+          <div class="cats"><button data-act="f1" class="${S.f1 ? "on" : ""}" aria-pressed="${!!S.f1}">${t(UI.f1Topic)}</button></div></div>
       </details>
       ${PREVIEW || offline() ? "" : roomPanel()}
       ${offlinePanel()}
@@ -1938,6 +1967,7 @@ ${S.game || S.current ? main : ""}
       case "timeline": return `${t(UI.writeTimeline)} <b>1C 2A</b>`;
       case "duel": return `${t(UI.writePairs)} <b>1A 2B 3B</b>`;
       case "flight": return t(UI.writeFlight);
+      case "standing": return fill(t(q.kind === "rank" ? UI.standRank : UI.standYesno), { n: q.items.length });
       case "met": return `${t(UI.writeMet)} <b>1 ${t(UI.metYes).toLowerCase()}, 2 ${t(UI.metNo).toLowerCase()} …</b>`;
       case "graph": return t(UI.writeGraph);
       case "match": return `${t(UI.writeMatch)} <b>1C 2A …</b>`;
@@ -1955,6 +1985,26 @@ ${S.game || S.current ? main : ""}
     }
   }
 
+  // Last team standing: S.current.open lists the uncovered items, S.current.out the teams knocked out.
+  const outOf = () => S.current.out || [];
+  const stillIn = () => S.players.filter((p) => !outOf().includes(p.id));
+  function standBlock(q, d) {
+    const open = S.current.open || [];
+    const left = stillIn();
+    const won = left.length === 1 && S.players.length > 1;
+    const face = (it) => (q.kind === "rank" ? it.place : t(it.yes ? UI.metYes : UI.metNo));
+    const places = d.items.filter((it) => !open.includes(it.n)).map((it) => it.place).sort((a, b) => a - b);
+    return `<div class="stand">${d.items.map((it) => {
+      const on = open.includes(it.n);
+      return `<button class="st-item ${on ? "open" : ""} ${on && q.kind !== "rank" ? (it.yes ? "yes" : "no") : ""}" data-act="uncover" data-v="${it.n}" aria-pressed="${on}"><span class="st-face">${on ? esc(face(it)) : "?"}</span><span class="st-label">${esc(t(it.label))}</span></button>`;
+    }).join("")}</div>
+      ${q.kind === "rank" ? `<div class="st-left"><span>${t(UI.standLeft)}</span> <b>${places.join(" · ") || "–"}</b></div>` : ""}
+      ${S.players.length ? `<div class="st-teams"><span class="st-hint">${t(UI.standOut)}</span>${d.teams.map((p, i) => {
+        const out = outOf().includes(p.id);
+        return `<button class="st-team ${out ? "out" : won ? "won" : ""}" data-act="knock" data-v="${p.id}" aria-pressed="${out}"><i class="tdot" style="background:${teamColor(p.id)}"></i>${esc(p.name)}${won && !out ? ` <small>${t(UI.standWins)}</small>` : !i && !open.length && !outOf().length ? ` <small>${t(UI.standStarts)}</small>` : ""}</button>`;
+      }).join("")}</div>` : ""}`;
+  }
+
   // The board shown before the answer.
   function questionBody(q, d) {
     switch (q.type) {
@@ -1962,6 +2012,7 @@ ${S.game || S.current ? main : ""}
       case "duel": return duelBlock(d, false);
       case "match": return `<div class="match rows" style="--n: ${d.left.length}">${d.left.map((it, i) => itemCard(it, "compact") + itemCard(d.right[i], "compact")).join("")}</div>`;
       case "flight": return mapBlock(q, d, false) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>`;
+      case "standing": return standBlock(q, d);
       case "met": return metBlock(d, false);
       case "graph": return graphBlock(q, false) + `<div class="items names two">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>`;
       case "mapname": return mapBlock(q, d, false);
@@ -2128,6 +2179,12 @@ ${S.game || S.current ? main : ""}
       const right = d.items.filter((i) => i.over);
       key = right.map((i) => i.letter).join(" · ");
       body = mapBlock(q, d, true) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact " + (it.over ? "odd" : "dim"))).join("")}</div>`;
+    } else if (q.type === "standing") {
+      const col = (list, cls) => `<div class="order-list">${list.map((it) => itemCard({ ...it, letter: it.place ?? (it.yes ? "✓" : "✗") }, "compact " + cls, !!t(it.show))).join("")}</div>`;
+      const sorted = [...d.items].sort((a, b) => a.place - b.place);
+      const half10 = Math.ceil(sorted.length / 2);
+      body = `<div class="st-ans">${q.kind === "rank" ? col(sorted.slice(0, half10), "") + col(sorted.slice(half10), "")
+        : col(d.items.filter((i) => i.yes), "st-yes") + col(d.items.filter((i) => !i.yes), "st-no")}</div>`;
     } else if (q.type === "met") {
       key = d.pairs.map((p) => `${p.n} ${t(p.yes ? UI.metYes : UI.metNo).toLowerCase()}`).join(" · ");
       body = metBlock(d, true);
@@ -2291,6 +2348,7 @@ ${S.game || S.current ? main : ""}
       case "lang": S.lang = v; break;
       case "delPlayer": S.players = S.players.filter((p) => p.id !== v); S.undo = null; break;
       case "cat": S.types = S.types.includes(v) ? S.types.filter((c) => c !== v) : [...S.types, v]; break;
+      case "f1": S.f1 = !S.f1; break;
       case "typesAll": S.types = TYPE_THEMES.map((th) => th.ik); break;
       case "typesNone": S.types = []; break;
       case "typeGroup": {
@@ -2309,7 +2367,22 @@ ${S.game || S.current ? main : ""}
         return;
       case "resume": S.paused = false; keepAwake(); top = true; break;
       case "home": S.paused = true; top = true; break;
-      case "reveal": S.current.revealed = true; break;
+      case "reveal": {
+        S.current.revealed = true;
+        // Last team standing scores itself once it is over: the teams still in get the points.
+        const q = byId(S.current.id);
+        if (q.type === "standing" && !Object.keys(S.current.marks).length && (stillIn().length === 1 || (S.current.open || []).length === q.items.length))
+          stillIn().forEach((p) => (S.current.marks[p.id] = 1));
+        break;
+      }
+      case "uncover": case "knock": {
+        // A second tap takes it back.
+        const k = el.dataset.act === "knock" ? "out" : "open";
+        const val = k === "open" ? Number(v) : v;
+        const list = S.current[k] || [];
+        S.current[k] = list.includes(val) ? list.filter((x) => x !== val) : [...list, val];
+        break;
+      }
       case "more": S.current.stage = Math.min(stepsOf(byId(S.current.id)) - 1, stageOf() + 1); break;
       case "reroll": reroll(); top = true; break;
       case "mark": S.current.marks[el.dataset.p] = Number(v); break;
@@ -2377,7 +2450,7 @@ ${S.game || S.current ? main : ""}
       }
       case "reset":
         return ask(t(UI.confirmReset), t(UI.reset), () => {
-          Object.assign(S, { game: null, current: null, undo: null, paused: false, count: 0, seed: uid(), types: TYPE_THEMES.map((th) => th.ik) });
+          Object.assign(S, { game: null, current: null, undo: null, paused: false, count: 0, seed: uid(), types: TYPE_THEMES.map((th) => th.ik), f1: false });
           S.players.forEach((p) => (p.score = 0));
           redraw();
         });

@@ -175,6 +175,19 @@ window.DEMO_QUESTIONS = [
     ],
   },
   {
+    id: "demo-standing",
+    cat: "demo",
+    type: "standing",
+    kind: "rank",
+    prompt: { en: "Rank by size, 1 is the biggest", sv: "Rangordna efter storlek, 1 är störst", es: "Ordena por tamaño, el 1 es el más grande" },
+    items: [
+      { label: { en: "Whale", sv: "Val", es: "Ballena" }, place: 1 },
+      { label: { en: "Horse", sv: "Häst", es: "Caballo" }, place: 2 },
+      { label: { en: "Cat", sv: "Katt", es: "Gato" }, place: 3 },
+      { label: { en: "Ant", sv: "Myra", es: "Hormiga" }, place: 4 },
+    ],
+  },
+  {
     id: "demo-met",
     cat: "demo",
     type: "met",

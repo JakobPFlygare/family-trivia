@@ -474,7 +474,7 @@
       prompt: T("Fewest to most players per team on the field", "Minst till flest spelare per lag på planen", "De menos a más jugadores por equipo en el campo"),
       items: [
         { label: T("Ice hockey", "Ishockey", "Hockey sobre hielo"), value: 6, show: "6", emoji: "🏒" },
-        { label: T("Rugby union", "Rugby union", "Rugby a 15"), value: 15, show: "15", emoji: "🏉" },
+        { label: T("Rugby union", "Rugby union", "Rugby (no rugby league)"), value: 15, show: "15", emoji: "🏉" },
         { label: T("Beach volleyball", "Beachvolleyboll", "Vóley playa"), value: 2, show: "2", emoji: "🏐" },
         { label: T("Baseball", "Baseboll", "Béisbol"), value: 9, show: "9", emoji: "⚾" },
         { label: T("Basketball", "Basket", "Baloncesto"), value: 5, show: "5", emoji: "🏀" },

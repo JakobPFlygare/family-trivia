@@ -14,11 +14,13 @@ one out, or guess a number where the closest wins.
   history. Any question can be swapped before the answer is shown ("Other question") for
   another that fits the same spot: same topic in free play, same tile topic on the
   board, another of the final's question types in the final.
+- Formula 1 questions (topic `f1`, or `f1: true` on a question in another topic) are off until someone
+  turns them on under Question types, since they are only fun for those who follow it.
 - Photos come from Wikipedia thumbnails (needs internet; falls back to emoji or no picture).
 
 ## Board game
 
-The main mode, for teams. A 3×3 board of topics (Music, Film & TV, F1…, each tile mixing question types)
+The main mode, for teams. A 3×3 board of topics (Music, Film & TV, Sport…, each tile mixing question types)
 is built from the least recently played questions. The picking team chooses a tile and everyone plays a
 run of three questions, 3 points each. The team that wins the
 run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand final.
@@ -139,6 +141,11 @@ the preview link takes `&secs=0.3,1,3` and `&from=10` or `&from=rand` to try oth
 two cities: a point for each right one; only routes that cross exactly three; `map.js` works out the route) and
 Could they have met? (five pairs of people or things, such as an empire and a
 company: were they around at the same time?).
+`questions-standing.js` has Last team standing: ten items with their answers covered, either a ranking (say the
+item's place, 1 to 10) or a yes/no statement. Teams take turns, the host taps the item to uncover it, and taps a
+team that was wrong to knock it out. The last team in gets the points; if all ten are uncovered first, every team
+still in does. It is not used in the grand final.
+`questions-topics.js`, `questions-types.js` and `questions-graphs-2.js` hold more questions of the existing types.
 `questions-graphs.js` has Mystery graph: a real curve from Our World in Data with only its years, and
 four options. The comment at the top of each file describes the fields.
 

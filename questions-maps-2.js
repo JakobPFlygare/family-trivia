@@ -267,7 +267,7 @@
       ["Australia", "China", "Japan", "Saudi Arabia", "United States of America", "Italy", "Spain", "Canada", "Austria", "United Kingdom", "Belgium", "Hungary", "Netherlands", "Azerbaijan", "Mexico", "Brazil", "Qatar", "United Arab Emirates"],
       T("They had a Formula 1 race in 2025", "De hade ett F1-lopp 2025", "Tuvieron una carrera de F1 en 2025"),
       [T("They are in the G20", "De är med i G20", "Están en el G20"), T("They have hosted the Olympics", "De har arrangerat OS", "Han organizado unos Juegos Olímpicos"), T("They drive on the right", "De kör på höger sida", "Manejan por la derecha")],
-      T("Bahrain, Monaco and Singapore had races too, but are too small for this map.", "Bahrain, Monaco och Singapore hade också lopp, men är för små för kartan.", "Baréin, Mónaco y Singapur también, pero son demasiado pequeños para el mapa.")),
+      T("Bahrain, Monaco and Singapore had races too, but are too small for this map.", "Bahrain, Monaco och Singapore hade också lopp, men är för små för kartan.", "Baréin, Mónaco y Singapur también, pero son demasiado pequeños para el mapa."), { f1: true }),
     color("russia-neighbours", 2, [-10, 25, 150, 75],
       ["Norway", "Finland", "Estonia", "Latvia", "Lithuania", "Poland", "Belarus", "Ukraine", "Georgia", "Azerbaijan", "Kazakhstan", "China", "Mongolia", "North Korea"],
       T("They border Russia", "De gränsar till Ryssland", "Limitan con Rusia"),
@@ -351,14 +351,14 @@
       zones: [
         { label: T("South America", "Sydamerika", "Sudamérica"), countries: ["Brazil", "Argentina", "Chile", "Uruguay", "Paraguay", "Bolivia", "Peru", "Ecuador", "Colombia", "Venezuela", "Guyana", "Suriname"], at: [-58, -15], value: 10, show: "10" },
         { label: T("Germany & Italy", "Tyskland & Italien", "Alemania e Italia"), countries: ["Germany", "Italy"], at: [11, 47], value: 8, show: "8" },
-        { label: T("France & Spain", "Frankrike & Spanien", "Francia y España"), countries: ["France", "Spain"], at: [0, 44], value: 3, show: "3" },
+        { label: T("France & Spain", "Frankrike & Spanien", "Francia y España"), countries: ["France", "Spain"], at: [0, 44], value: 4, show: "4" },
         { label: T("UK & Ireland", "Storbritannien & Irland", "Reino Unido e Irlanda"), countries: ["United Kingdom", "Ireland"], at: [-4.5, 54.5], value: 1, show: "1" },
         { label: T("Nordic countries", "Norden", "Países nórdicos"), countries: ["Sweden", "Norway", "Finland", "Denmark", "Iceland"], at: [20, 64], value: 0, show: "0" },
       ],
       note: T(
-        "Brazil 5, Argentina 3, Uruguay 2; Germany 4, Italy 4; France 2, Spain 1; England 1. Sweden came closest in the north: the 1958 final, at home.",
-        "Brasilien 5, Argentina 3, Uruguay 2; Tyskland 4, Italien 4; Frankrike 2, Spanien 1; England 1. Sverige kom närmast i norr: finalen 1958, på hemmaplan.",
-        "Brasil 5, Argentina 3, Uruguay 2; Alemania 4, Italia 4; Francia 2, España 1; Inglaterra 1. Suecia fue la más cercana del norte: la final de 1958, en casa."
+        "Brazil 5, Argentina 3, Uruguay 2; Germany 4, Italy 4; France 2, Spain 2; England 1. Sweden came closest in the north: the 1958 final, at home.",
+        "Brasilien 5, Argentina 3, Uruguay 2; Tyskland 4, Italien 4; Frankrike 2, Spanien 2; England 1. Sverige kom närmast i norr: finalen 1958, på hemmaplan.",
+        "Brasil 5, Argentina 3, Uruguay 2; Alemania 4, Italia 4; Francia 2, España 2; Inglaterra 1. Suecia fue la más cercana del norte: la final de 1958, en casa."
       ),
     },
     {
