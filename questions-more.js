@@ -636,14 +636,13 @@
       ],
     },
     {
-      id: "more-cult-nobel-mexico",
+      id: "more-cult-mexico-metro",
       cat: "culture",
       type: "estimate",
       level: 2,
-      prompt: T("How many Mexicans have won a Nobel Prize?", "Hur många mexikaner har fått Nobelpriset?", "¿Cuántos mexicanos han ganado un Premio Nobel?"),
-      emoji: "🏅",
-      answer: "3",
-      note: T("Alfonso García Robles (Peace, 1982), Octavio Paz (Literature, 1990) and Mario Molina (Chemistry, 1995).", "Alfonso García Robles (fred, 1982), Octavio Paz (litteratur, 1990) och Mario Molina (kemi, 1995).", "Alfonso García Robles (Paz, 1982), Octavio Paz (Literatura, 1990) y Mario Molina (Química, 1995)."),
+      prompt: T("How many stations does the Mexico City Metro have?", "Hur många stationer har Mexico Citys tunnelbana?", "¿Cuántas estaciones tiene el Metro de la Ciudad de México?"),
+      emoji: "🚇",
+      answer: "195",
     },
 
     // ───────────── F1 ─────────────

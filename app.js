@@ -88,9 +88,6 @@
     tuneClip1: { en: "1-second clip · tap to play", sv: "1 sekund · tryck för att spela", es: "1 segundo · toca para escuchar" },
     tuneClip: { en: "{s}-second clip · tap to play", sv: "{s} sekunder · tryck för att spela", es: "{s} segundos · toca para escuchar" },
     tuneFull: { en: "Tap to hear more", sv: "Tryck för att höra mer", es: "Toca para escuchar más" },
-    writeYearExact: { en: "Write the year. Only the exact year counts.", sv: "Skriv året. Bara exakt rätt år räknas.", es: "Escribe el año. Solo vale el año exacto." },
-    writeYearTol: { en: "Write the year. Within ±{n} years counts.", sv: "Skriv året. Inom ±{n} år räknas.", es: "Escribe el año. Vale con acertar ±{n} años." },
-    writeYearTol1: { en: "Write the year. One year off still counts.", sv: "Skriv året. Ett år fel räknas ändå.", es: "Escribe el año. Un año de diferencia también vale." },
     writeYearClosest: { en: "Write the year. Closest team wins.", sv: "Skriv året. Närmast vinner.", es: "Escribe el año. Gana el equipo más cercano." },
     bc: { en: "{y} BC", sv: "{y} f.Kr.", es: "{y} a. C." },
     ad: { en: "AD {y}", sv: "{y} e.Kr.", es: "{y} d. C." },
@@ -1132,7 +1129,7 @@
   function tieQuestions(not) {
     const g = S.game;
     const used = new Set([...g.tiles.flatMap((tl) => tl.qs), g.final?.id, not]);
-    return QUESTIONS.filter((q) => (q.type === "estimate" || (q.type === "year" && q.tol == null)) && !used.has(q.id));
+    return QUESTIONS.filter((q) => ["estimate", "year"].includes(q.type) && !used.has(q.id));
   }
   const topTeams = () => {
     const best = Math.max(...S.players.map((p) => p.score));
@@ -1757,7 +1754,7 @@ ${S.game || S.current ? main : ""}
       case "group": return t(UI.writeGroups) + " " + q.groups.map((g) => `<b>${esc(t(g.label))}</b>`).join(" / ");
       case "odd": return t(UI.writeOdd);
       case "estimate": return t(UI.writeEstimate);
-      case "year": return q.tol == null ? t(UI.writeYearClosest) : q.tol === 0 ? t(UI.writeYearExact) : fill(t(q.tol === 1 ? UI.writeYearTol1 : UI.writeYearTol), { n: q.tol });
+      case "year": return t(UI.writeYearClosest);
       case "timeline": return `${t(UI.writeTimeline)} <b>1C 2A</b>`;
       case "duel": return `${t(UI.writePairs)} <b>1A 2B 3B</b>`;
       case "match": return `${t(UI.writeMatch)} <b>1C 2A …</b>`;

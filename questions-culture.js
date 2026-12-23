@@ -316,12 +316,12 @@
       note: T("Which is why roulette is sometimes called the devil's game.", "Därför kallas roulette ibland djävulens spel.", "Por eso a la ruleta a veces la llaman el juego del diablo."),
     },
     {
-      id: "mix-hours",
-      cat: "mixed",
+      id: "geo-sweden-length",
+      cat: "geo",
       type: "estimate",
-      prompt: T("How many hours are there in a (non-leap) year?", "Hur många timmar har ett år (inte skottår)?", "¿Cuántas horas tiene un año (no bisiesto)?"),
-      emoji: "⏳",
-      answer: "8 760",
+      prompt: T("How long is Sweden from north to south, in km?", "Hur långt är Sverige från norr till söder, i km?", "¿Cuánto mide Suecia de norte a sur, en km?"),
+      emoji: "🇸🇪",
+      answer: "≈ 1 570 km",
     },
     {
       id: "mix-inventors-2",

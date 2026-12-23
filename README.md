@@ -92,9 +92,8 @@ and the second batches `questions-songs-2.js`, `questions-years-2.js`, `question
 `questions-faces-2.js`, `questions-numbers-2.js` (higher or lower, timelines, head to head),
 `questions-maps-2.js`, `questions-pictures-2.js` and `questions-countries.js`, which add to the same list.
 
-`questions-years.js` holds the When did it happen? questions. Each one sets its own rule:
-`tol: 0` means only the exact year counts, `tol: N` means within ±N years counts, and no
-`tol` means the closest team wins. Negative years are BC.
+`questions-years.js` holds the When did it happen? questions. The closest team wins,
+so leave out dates most people know exactly. Negative years are BC.
 The comment at the top of `questions.js` describes the eight card-based types;
 `questions-maps.js` describes three map types and `questions-zones.js` the fourth, map
 zones (lettered regions: groups of countries, boxes or circles, named only on reveal).
