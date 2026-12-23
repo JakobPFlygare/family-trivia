@@ -44,7 +44,8 @@ run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand fin
 
 - **Tiebreakers:** when a run or the whole game ends level, the tied teams get one closest-wins
   question. The closest gets 1 point, which also decides the run. Equally close? Ask another.
-- **Countdown:** the host can start a 30-second countdown on any question; it shows on every iPad.
+- **Countdown:** the host can start a 30-second countdown on any question; it shows on every iPad. When it
+  runs out the host's iPad plays Yakety Sax (a gong on music questions, or if the song can't load).
 
 **Free play** is the original mode: one random question after another.
 

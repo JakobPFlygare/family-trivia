@@ -731,7 +731,74 @@
     const btn = app.querySelector(".count-btn");
     if (btn) { const lab = t(on && left > 0 ? UI.countStop : UI.countGo); if (btn.textContent !== lab) btn.textContent = lab; }
   }
-  setInterval(paintCount, 200);
+  setInterval(() => { paintCount(); checkAlarm(); }, 200);
+
+  // When time is up the game master's iPad plays Yakety Sax, faded out after ALARM_SECS. Music
+  // questions get a gong instead, and so does everything else if the song could not be loaded.
+  // Web Audio, because an iPad ignores the volume of an <audio> element; it has to be woken by
+  // a tap, so the tap that starts the countdown does that and loads the song.
+  const ALARM_TRACK = 520657833, ALARM_SECS = 10;
+  let alarmCtx = null, alarmSong = null, armed = 0, ringing = null;
+  function armAlarm(timer) {
+    stopAlarm();
+    armed = timer;
+    if (!timer) return;
+    try {
+      if (navigator.audioSession) navigator.audioSession.type = "playback"; // also in silent mode
+      alarmCtx ??= new (window.AudioContext || window.webkitAudioContext)();
+      alarmCtx.resume().catch(() => {});
+    } catch { return; }
+    if (!alarmSong) lookupTrack(ALARM_TRACK)
+      .then((v) => fetch(v.u)).then((r) => { if (!r.ok) throw new Error("song " + r.status); return r.arrayBuffer(); })
+      .then((b) => new Promise((ok, no) => alarmCtx.decodeAudioData(b, ok, no)))
+      .then((b) => (alarmSong = b)).catch(() => {});
+  }
+  function stopAlarm() {
+    if (!ringing) return;
+    const { out, nodes } = ringing, now = alarmCtx.currentTime;
+    ringing = null;
+    out.gain.cancelScheduledValues(now);
+    out.gain.setTargetAtTime(0, now, 0.05);
+    nodes.forEach((n) => { try { n.stop(now + 0.4); } catch { /* already over */ } });
+  }
+  function ring(q) {
+    const now = alarmCtx.currentTime, out = alarmCtx.createGain(), nodes = [];
+    out.connect(alarmCtx.destination);
+    if (alarmSong && !["tune", "seconds"].includes(q?.type)) {
+      const n = alarmCtx.createBufferSource();
+      n.buffer = alarmSong;
+      n.connect(out);
+      out.gain.setValueAtTime(1, now);
+      out.gain.setValueAtTime(1, now + ALARM_SECS - 2);
+      out.gain.linearRampToValueAtTime(0, now + ALARM_SECS);
+      n.start(now);
+      n.stop(now + ALARM_SECS);
+      nodes.push(n);
+    } else {
+      // A gong: a few clashing tones, the high ones dying out first.
+      out.gain.value = 0.5;
+      [[110, 0.5, 4], [164, 0.35, 3], [221, 0.3, 2.4], [297, 0.22, 1.6], [446, 0.12, 0.9]].forEach(([hz, vol, secs]) => {
+        const o = alarmCtx.createOscillator(), g = alarmCtx.createGain();
+        o.frequency.value = hz;
+        g.gain.setValueAtTime(vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + secs);
+        o.connect(g).connect(out);
+        o.start(now);
+        o.stop(now + secs);
+        nodes.push(o);
+      });
+    }
+    ringing = { out, nodes, timer: armed };
+  }
+  // Only the iPad that started the countdown is armed. Showing the answer, moving on or
+  // restarting the countdown stops the sound.
+  function checkAlarm() {
+    const timer = !S.current || S.current.revealed ? 0 : S.current.timer || 0;
+    if (ringing && timer !== ringing.timer) stopAlarm();
+    if (!armed || Date.now() < armed) return;
+    if (timer === armed && Date.now() - armed < 3000 && alarmCtx) ring(byId(S.current.id));
+    armed = 0;
+  }
 
   // ---------- keep the screen awake while playing ----------
   let wakeLock = null;
@@ -2009,6 +2076,7 @@ ${S.game || S.current ? main : ""}
       case "start": return nextQuestion();
       case "count":
         S.current.timer = S.current.timer > Date.now() ? 0 : Date.now() + COUNT_SECS * 1000;
+        armAlarm(S.current.timer);
         save();
         paintCount();
         if (room?.host) publishSoon();
