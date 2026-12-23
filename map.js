@@ -162,6 +162,8 @@ window.WorldMap = (() => {
   /*
    * opts: view, highlight (array of country names), pins: [{ lat, lon, tag, label, cls }],
    * zones: [{ countries?, within?, add?, drop?, box?: [lonW, latS, lonE, latN], circle?: [lon, lat, km], cls }].
+   * route: [from, to] ({ lat, lon }) draws the shortest way between two places.
+   * head: extra room at the top, as a share of the height, for pins near the edge.
    * tag is drawn inside the pin; label (answer) is drawn beside it. Zone countries get
    * the zone's class (its colour); boxes are drawn as tinted outlines over the land.
    */
@@ -181,8 +183,32 @@ window.WorldMap = (() => {
     return null;
   }
 
-  function svg({ view = [-170, -57, 180, 80], highlight = [], pins = [], zones = [], boxW = 800, boxH = 600 }) {
-    const [vx, vy, vw, vh] = viewBox(view);
+  // The shortest way between two points, about every 25 km, as [lon, lat].
+  function path(a, b) {
+    const rad = Math.PI / 180;
+    const vec = (p) => [Math.cos(p.lat * rad) * Math.cos(p.lon * rad), Math.cos(p.lat * rad) * Math.sin(p.lon * rad), Math.sin(p.lat * rad)];
+    const A = vec(a), B = vec(b), w = Math.acos(A[0] * B[0] + A[1] * B[1] + A[2] * B[2]), n = Math.ceil((w * 6371) / 25);
+    return Array.from({ length: n + 1 }, (_, i) => {
+      const s = Math.sin((1 - i / n) * w) / Math.sin(w), e = Math.sin((i / n) * w) / Math.sin(w);
+      const [x, y, z] = A.map((v, k) => s * v + e * B[k]);
+      return [Math.atan2(y, x) / rad, Math.asin(z) / rad];
+    });
+  }
+  // The countries that path crosses.
+  const crossed = (a, b) => [...new Set(path(a, b).map(([lon, lat]) => countryAt(lon, lat) || countryAt(lon + 360, lat)).filter(Boolean))];
+  // A view that holds the whole path, at least as wide as high.
+  function frame(a, b) {
+    const p = path(a, b), xs = p.map((q) => q[0]), ys = p.map((q) => q[1]);
+    const y0 = Math.min(...ys), y1 = Math.max(...ys), pad = Math.max(5, (y1 - y0) * 0.09);
+    const s = Math.max(-57, y0 - pad), n = Math.min(84, y1 + pad);
+    const mid = (Math.min(...xs) + Math.max(...xs)) / 2, half = Math.max((Math.max(...xs) - Math.min(...xs)) / 2 + 10, (n - s) * 0.5);
+    return [Math.max(-170, mid - half), s, Math.min(180, mid + half), n];
+  }
+
+  function svg({ view = [-170, -57, 180, 80], highlight = [], pins = [], zones = [], route = null, head = 0, boxW = 800, boxH = 600 }) {
+    let [vx, vy, vw, vh] = viewBox(view);
+    vy -= vh * head;
+    vh *= 1 + head;
     const hl = new Set(highlight);
     const span = view[2] - view[0];
     const zoomed = span <= ZOOMED;
@@ -219,6 +245,7 @@ window.WorldMap = (() => {
       .filter((z) => z.box || z.circle)
       .map((z) => `<path class="zbox ${z.cls}" d="${z.box ? boxPath(z.box) : circlePath(z.circle)}"/>`)
       .join("");
+    const way = route ? `<path class="route" d="${line(path(...route))}"/>` : "";
     // Pins are teardrops: the lettered head floats above and the point touches the exact
     // spot, so the place itself stays visible. Zone markers are big round discs.
     const pts = pins.map((p) => {
@@ -261,7 +288,7 @@ window.WorldMap = (() => {
       }
     }
     return `<svg viewBox="${vx} ${vy} ${vw} ${vh}" preserveAspectRatio="xMidYMid meet" role="img">
-      <rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="sea"/><path class="grat" d="${grat}"/>${landPaths}${extra}${boxes}${marks}${labels}</svg>`;
+      <rect x="${vx}" y="${vy}" width="${vw}" height="${vh}" class="sea"/><path class="grat" d="${grat}"/>${landPaths}${extra}${boxes}${way}${marks}${labels}</svg>`;
   }
 
   // Countries as one plain path in any projection: xy([lon, lat]) gives the point to draw.
@@ -272,5 +299,5 @@ window.WorldMap = (() => {
   }
 
   const names = () => (countries || []).map((c) => c.name);
-  return { load, svg, outline, names, members, sources: [SRC, SRC50, DETAIL] };
+  return { load, svg, outline, names, members, crossed, frame, sources: [SRC, SRC50, DETAIL] };
 })();

@@ -40,7 +40,7 @@ run picks the next tile. After 3–6 runs (chosen on the menu) comes a grand fin
   when the question opens.
 - **Grand final:** each team bets 0, ¼, ½ or all of its score on one question. It is always a type a
   team talks through together: put in order, timeline, head to head, match & pair, closest wins,
-  higher or lower, map pins or map zones.
+  higher or lower, map pins, map zones, flight path or could they have met.
 
 - **Tiebreakers:** when a run or the whole game ends level, the tied teams get one closest-wins
   question. The closest gets 1 point, which also decides the run. Equally close? Ask another.
@@ -134,6 +134,13 @@ Observatory / GIBS), public domain.
 clips of 0.75, 2 and 10 seconds from the start of Apple's 30-second preview, or from the question's own
 `from` in seconds when the preview opens with silence or says the title (scored the same way;
 the preview link takes `&secs=0.3,1,3` and `&from=10` or `&from=rand` to try other settings).
+
+`questions-reason.js` has Flight path (which three of six countries lie under the shortest way between
+two cities: a point for each right one; only routes that cross exactly three; `map.js` works out the route) and
+Could they have met? (five pairs of people or things, such as an empire and a
+company: were they around at the same time?).
+`questions-graphs.js` has Mystery graph: a real curve from Our World in Data with only its years, and
+four options. The comment at the top of each file describes the fields.
 
 To check particular questions, open the site with `?q=` and their ids, comma-separated
 (`*` at the end matches a prefix), optionally with `&lang=sv`:

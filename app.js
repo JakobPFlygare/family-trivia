@@ -89,6 +89,13 @@
     writeTimeline: { en: "Write the gap letter for each numbered event, e.g.", sv: "Skriv luckans bokstav för varje numrerad händelse, t.ex.", es: "Escribe la letra del hueco para cada evento numerado, p. ej." },
     writePairs: { en: "Write the winning letter for each duel, e.g.", sv: "Skriv vinnarens bokstav i varje duell, t.ex.", es: "Escribe la letra ganadora de cada duelo, p. ej." },
     writeMatch: { en: "Write number + letter, e.g.", sv: "Skriv siffra + bokstav, t.ex.", es: "Escribe número + letra, p. ej." },
+    writeFlight: { en: "Exactly three countries lie between take-off and landing. Write three letters. The plane takes the shortest way, which can look bent on a map.", sv: "Exakt tre länder ligger mellan start och landning. Skriv tre bokstäver. Planet tar den kortaste vägen, som kan se böjd ut på en karta.", es: "Hay exactamente tres países entre el despegue y el aterrizaje. Escriban tres letras. El avión toma el camino más corto, que puede verse curvo en un mapa." },
+    writeMet: { en: "Write yes or no for each pair, e.g.", sv: "Skriv ja eller nej för varje par, t.ex.", es: "Escriban sí o no para cada pareja, p. ej." },
+    metYes: { en: "Yes", sv: "Ja", es: "Sí" },
+    metNow: { en: "today", sv: "i dag", es: "hoy" },
+    metNo: { en: "No", sv: "Nej", es: "No" },
+    and: { en: "and", sv: "och", es: "y" },
+    writeGraph: { en: "Write the letter of the right answer. The bottom line is zero.", sv: "Skriv bokstaven för rätt svar. Den nedersta linjen är noll.", es: "Escriban la letra de la respuesta correcta. La línea de abajo es cero." },
     writePair: { en: "Write the two letters.", sv: "Skriv de två bokstäverna.", es: "Escribe las dos letras." },
     writeMapName: { en: "Write a name for each number.", sv: "Skriv ett namn för varje siffra.", es: "Escribe un nombre para cada número." },
     writeTuneSong: { en: "2 points for the title, 1 for the artist.", sv: "2 poäng för titeln, 1 för artisten.", es: "2 puntos por el título, 1 por el artista." },
@@ -202,6 +209,9 @@
       seconds: { en: "In seconds", sv: "På sekunder", es: "En segundos" },
       emoji: { en: "Emoji puzzle", sv: "Emojigåta", es: "Acertijo de emojis" },
       hilo: { en: "Higher or lower", sv: "Högre eller lägre", es: "¿Más o menos?" },
+      flight: { en: "Flight path", sv: "Flygrutt", es: "Ruta de vuelo" },
+      met: { en: "Could they have met?", sv: "Kan de ha träffats?", es: "¿Pudieron conocerse?" },
+      graph: { en: "Mystery graph", sv: "Mystisk graf", es: "Gráfica misteriosa" },
     },
     more: { en: "Show more", sv: "Visa mer", es: "Mostrar más" },
     clue: { en: "clue", sv: "ledtråd", es: "pista" },
@@ -229,11 +239,12 @@
     count: 0,
     runs: 4, // board game: runs before the grand final
     extras: { territory: false, cards: false }, // board game: optional rules, chosen on the menu
-    ver: 0, // 2 = Cards start switched off (older saves had them on without anyone choosing it)
+    ver: 0, // 2 = Cards start switched off (older saves had them on without anyone choosing it), 3 = has the types in NEW_TYPES
     game: null, // the board game in progress, see newGame()
     undo: null, // JSON of the state before the last scoring, see undoLast()
     seed: "", // salt for question layouts; new on every game and reset
   };
+  const NEW_TYPES = ["flight", "met", "graph"]; // saves from before these existed get them switched on
   let S = load();
   let showBoard = false;
   if (PREVIEW) {
@@ -252,6 +263,7 @@
         delete s.used;
       }
       if (s.ver < 2) { s.extras = { ...defaults.extras }; s.ver = 2; }
+      if (s.ver < 3) { if (s.types?.length) s.types = [...new Set([...s.types, ...NEW_TYPES])]; s.ver = 3; }
       delete s.cats; // older saves filtered by topic
       if (s.current && !QUESTIONS.some((q) => q.id === s.current.id)) s.current = null;
       if (s.game && !s.game.tiles.every((tl) => tl.qs.every((id) => QUESTIONS.some((q) => q.id === id)))) s.game = null;
@@ -295,6 +307,9 @@
     duel: "M4 4l16 16 M20 4L4 20",
     match: "M10 13a5 5 0 0 0 7.5.5l3-3a5 5 0 0 0-7-7l-1.7 1.7 M14 11a5 5 0 0 0-7.5-.5l-3 3a5 5 0 0 0 7 7l1.7-1.7",
     odd: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0 M12 8v5 M12 16.5h.01",
+    flight: "M22 2L11 13 M22 2l-7 20-4-9-9-4z",
+    met: "M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8z M2 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2 M16 3.2a4 4 0 0 1 0 7.6 M22 21v-2a5 5 0 0 0-3.5-4.8",
+    graph: "M3 3v18h18 M6 16l4-6 4 3 6-8",
     estimate: "M22 12a10 10 0 1 1-20 0a10 10 0 1 1 20 0M18 12a6 6 0 1 1-12 0a6 6 0 1 1 12 0M14 12a2 2 0 1 1-4 0a2 2 0 1 1 4 0",
     pins: "M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12z M14.5 10a2.5 2.5 0 1 1-5 0a2.5 2.5 0 1 1 5 0",
     zones: "M3 3h18v18H3z M12 3v18 M3 12h18",
@@ -363,6 +378,9 @@
         return { n: i + 1, a: { ...a, letter: "A" }, b: { ...b, letter: "B" }, win: better };
       });
       return { duels };
+    }
+    if (q.type === "met") {
+      return { pairs: q.pairs.map(([a, b], i) => ({ n: i + 1, a, b, yes: a.born <= (b.died ?? Infinity) && b.born <= (a.died ?? Infinity) })) };
     }
     if (q.type === "match") {
       const left = shuffle(q.pairs, rnd).map((p, i) => ({ ...p.left, letter: String(i + 1), right: p.right }));
@@ -587,6 +605,7 @@
     group: { en: "2 if one is in the wrong group, 1 if two are", sv: "2 om en är i fel grupp, 1 om två är det", es: "2 si uno está en el grupo equivocado, 1 si dos lo están" },
     oneOfTwo: { en: "1 for one of the two", sv: "1 för en av de två", es: "1 por uno de los dos" },
     allBut1: { en: "2 for all but one, 1 for all but two", sv: "2 för alla utom en, 1 för alla utom två", es: "2 con todos menos uno, 1 con todos menos dos" },
+    each: { en: "1 for each right country", sv: "1 för varje rätt land", es: "1 por cada país correcto" },
     range: { en: "2 for {a} right, 1 for {b}", sv: "2 för {a} rätt, 1 för {b}", es: "2 con {a} aciertos, 1 con {b}" },
   };
   function ruleOf(q) {
@@ -597,7 +616,8 @@
       case "match": case "mapplace": return t(RULES.mixed);
       case "pair": return t(RULES.oneOfTwo);
       case "group": return t(RULES.group);
-      case "duel": return t(RULES.allBut1);
+      case "duel": case "met": return t(RULES.allBut1);
+      case "flight": return t(RULES.each);
       case "mapname": return fill(t(RULES.range), { a: q.pins.length - 1, b: q.pins.length - 2 });
       case "hilo": return fill(t(RULES.range), { a: q.items.length - 2, b: q.items.length - 3 });
       default: return "";
@@ -750,6 +770,12 @@
         for (const z of d.zones || []) {
           const [lon, lat] = z.at || (z.circle ? z.circle.slice(0, 2) : [(z.box[0] + z.box[2]) / 2, (z.box[1] + z.box[3]) / 2]);
           pins.push({ lon, lat, tag: z.letter, label: rev ? t(z.show) : null, cls: `zpin z${z.idx}` });
+        }
+        if (q.type === "flight") {
+          // The two cities by name; the way between them and the countries under it on the reveal.
+          const cities = [q.from, q.to].map((c) => ({ ...c, tag: "", label: t(c.label), cls: "city" }));
+          el.innerHTML = window.WorldMap.svg({ view: window.WorldMap.frame(q.from, q.to), highlight: rev ? q.items.filter((i) => i.over).map((i) => i.country) : [], pins: cities, route: rev ? [q.from, q.to] : null, head: 0.12, boxW: el.clientWidth || 800, boxH: el.closest(".qbody") ? el.clientHeight : window.innerHeight * 0.64 });
+          return;
         }
         const highlight = [...(q.highlight || []), ...(q.pins || []).filter((p) => p.country).map((p) => p.country)];
         el.innerHTML = window.WorldMap.svg({ view: q.view, highlight, pins, zones, boxW: el.clientWidth || 800, boxH: el.closest(".qbody") ? el.clientHeight : window.innerHeight * 0.64 });
@@ -1041,13 +1067,16 @@
     { ik: "timeline", types: ["timeline"], name: { en: "Timelines", sv: "Tidslinjer", es: "Líneas del tiempo" } },
     { ik: "year", types: ["year"], name: UI.types.year },
     { ik: "duel", types: ["duel"], name: UI.types.duel },
+    { ik: "met", types: ["met"], name: UI.types.met },
     { ik: "match", types: ["match", "pair"], name: { en: "Match & pair", sv: "Para ihop", es: "Relaciona" } },
     { ik: "odd", types: ["odd", "group"], name: { en: "Odd ones & groups", sv: "Udda & grupper", es: "Intrusos y grupos" } },
     { ik: "estimate", types: ["estimate"], name: UI.types.estimate },
     { ik: "hilo", types: ["hilo"], name: UI.types.hilo },
+    { ik: "graph", types: ["graph"], name: UI.types.graph },
     { ik: "pins", types: ["mapname", "mapplace"], name: { en: "Map pins", sv: "Kartnålar", es: "Puntos en el mapa" } },
     { ik: "colors", types: ["mapcolor"], name: UI.types.mapcolor },
     { ik: "zones", types: ["mapzones"], name: UI.types.mapzones },
+    { ik: "flight", types: ["flight"], name: UI.types.flight },
     { ik: "tune", types: ["tune"], name: UI.types.tune },
     { ik: "seconds", icon: "tune", types: ["seconds"], name: UI.types.seconds },
     { ik: "zoom", icon: "pics", types: ["zoom"], name: UI.types.zoom },
@@ -1058,9 +1087,9 @@
   ];
   // The groups the home screen lists them in.
   const TYPE_GROUPS = [
-    { key: "talk", color: "#FFC93C", name: { en: "Order & match", sv: "Ordna & para ihop", es: "Ordenar y relacionar" }, of: ["order", "timeline", "match", "odd", "duel"] },
-    { key: "nums", color: "#FF9377", name: { en: "Numbers & years", sv: "Tal & årtal", es: "Números y años" }, of: ["year", "estimate", "hilo"] },
-    { key: "maps", color: "#4DBAF5", name: { en: "Maps & flags", sv: "Kartor & flaggor", es: "Mapas y banderas" }, of: ["pins", "colors", "zones", "sat", "flag"] },
+    { key: "talk", color: "#FFC93C", name: { en: "Order & match", sv: "Ordna & para ihop", es: "Ordenar y relacionar" }, of: ["order", "timeline", "match", "odd", "duel", "met"] },
+    { key: "nums", color: "#FF9377", name: { en: "Numbers & years", sv: "Tal & årtal", es: "Números y años" }, of: ["year", "estimate", "hilo", "graph"] },
+    { key: "maps", color: "#4DBAF5", name: { en: "Maps & flags", sv: "Kartor & flaggor", es: "Mapas y banderas" }, of: ["pins", "colors", "zones", "flight", "sat", "flag"] },
     { key: "music", color: "#FA7CBB", name: { en: "Music", sv: "Musik", es: "Música" }, of: ["tune", "seconds"] },
     { key: "pics", color: "#74D363", name: { en: "Picture puzzles", sv: "Bildgåtor", es: "Acertijos visuales" }, of: ["zoom", "blur", "emoji"] },
   ];
@@ -1081,7 +1110,7 @@
   // it, then one of its freshest questions. `avoid` skips the last type and topic if it can.
   // Types that turn up less often than the rest (emoji puzzles: about a quarter as often).
   // Ordering and geography get the table talking; zoom, blur and emoji come up rarely.
-  const THEME_WEIGHT = { order: 1.5, timeline: 1.5, pins: 1.5, colors: 1.5, zones: 1.5, sat: 1.25, zoom: 0.35, blur: 0.35, emoji: 0.1 };
+  const THEME_WEIGHT = { order: 1.5, timeline: 1.5, pins: 1.5, colors: 1.5, zones: 1.5, flight: 1.5, met: 1.5, graph: 1.5, sat: 1.25, zoom: 0.35, blur: 0.35, emoji: 0.1 };
   function mixPick(list, avoid = {}) {
     const groups = new Map();
     for (const q of list) {
@@ -1334,7 +1363,7 @@
     r.phase = "summary";
   }
 
-  const FINAL_TYPES = ["order", "timeline", "duel", "match", "pair", "estimate", "hilo", "mapname", "mapplace", "mapzones"];
+  const FINAL_TYPES = ["order", "timeline", "duel", "match", "pair", "estimate", "hilo", "mapname", "mapplace", "mapzones", "flight", "met"];
   function startFinal() {
     const g = S.game;
     const onBoard = new Set(g.tiles.flatMap((tl) => tl.qs));
@@ -1908,6 +1937,9 @@ ${S.game || S.current ? main : ""}
       case "year": return t(UI.writeYearClosest);
       case "timeline": return `${t(UI.writeTimeline)} <b>1C 2A</b>`;
       case "duel": return `${t(UI.writePairs)} <b>1A 2B 3B</b>`;
+      case "flight": return t(UI.writeFlight);
+      case "met": return `${t(UI.writeMet)} <b>1 ${t(UI.metYes).toLowerCase()}, 2 ${t(UI.metNo).toLowerCase()} …</b>`;
+      case "graph": return t(UI.writeGraph);
       case "match": return `${t(UI.writeMatch)} <b>1C 2A …</b>`;
       case "pair": return t(UI.writePair);
       case "mapname": return t(UI.writeMapName);
@@ -1929,6 +1961,9 @@ ${S.game || S.current ? main : ""}
       case "timeline": return timelineBlock(d, false);
       case "duel": return duelBlock(d, false);
       case "match": return `<div class="match rows" style="--n: ${d.left.length}">${d.left.map((it, i) => itemCard(it, "compact") + itemCard(d.right[i], "compact")).join("")}</div>`;
+      case "flight": return mapBlock(q, d, false) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>`;
+      case "met": return metBlock(d, false);
+      case "graph": return graphBlock(q, false) + `<div class="items names two">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>`;
       case "mapname": return mapBlock(q, d, false);
       case "mapplace": return mapBlock(q, d, false) + `<div class="items names">${d.names.map((n) => itemCard({ label: n.label, letter: n.letter }, "compact")).join("")}</div>`;
       case "mapcolor": return mapBlock(q, d, false) + (stageOf() > 0 ? `<div class="items names">${d.items.map((it) => itemCard(it, "compact")).join("")}</div>` : "");
@@ -1984,6 +2019,38 @@ ${S.game || S.current ? main : ""}
           ${itemCard(p.a, "compact " + cls("A"), revealed)}<div class="vs">${t(UI.vs)}</div>${itemCard(p.b, "compact " + cls("B"), revealed)}</div>`;
       })
       .join("")}</div>`;
+  }
+
+  // Could they have met: two people or things a row. The answer draws both lives as bars on the same scale.
+  function metBlock(d, revealed) {
+    const yr = (y) => (y < 0 ? fill(t(UI.bc), { y: -y }) : String(y));
+    const end = (p) => p.died ?? new Date().getFullYear();
+    const life = (p) => p.life ? t(p.life) : `${p.circa ? "≈ " : ""}${p.born < 0 && end(p) < 0 ? `${-p.born}–${yr(p.died)}` : `${yr(p.born)}–${p.died == null ? t(UI.metNow) : yr(p.died)}`}`;
+    return `<div class="mets rows" style="--n: ${d.pairs.length}">${d.pairs.map((p) => {
+      if (!revealed) return `<div class="duel"><div class="duel-n">${p.n}</div>${itemCard({ ...p.a, letter: null }, "compact")}<div class="vs">${t(UI.and)}</div>${itemCard({ ...p.b, letter: null }, "compact")}</div>`;
+      const from = Math.min(p.a.born, p.b.born), span = Math.max(end(p.a), end(p.b)) - from;
+      const bar = (x) => `<div class="met-life"><span>${esc(t(x.label))} <b>${esc(life(x))}</b></span><i style="margin-left: ${((x.born - from) / span) * 100}%; width: ${((end(x) - x.born) / span) * 100}%"></i></div>`;
+      return `<div class="met-row ${p.yes ? "yes" : "no"}"><div class="duel-n">${p.n}</div><div class="met-lives">${bar(p.a)}${bar(p.b)}</div><b class="met-v">${t(p.yes ? UI.metYes : UI.metNo)}</b></div>`;
+    }).join("")}</div>`;
+  }
+
+  // Mystery graph: the curve with only its years; the answer adds a few labelled points.
+  function graphBlock(q, revealed) {
+    const W = 900, H = 380, pad = { l: 24, r: 24, t: 44, b: 40 };
+    const xs = q.points.map((p) => p[0]), x0 = xs[0], x1 = xs[xs.length - 1], top = Math.max(...q.points.map((p) => p[1]));
+    const X = (x) => pad.l + ((x - x0) / (x1 - x0)) * (W - pad.l - pad.r), Y = (y) => H - pad.b - (y / top) * (H - pad.t - pad.b);
+    const line = q.points.map(([x, y]) => `${X(x).toFixed(1)},${Y(y).toFixed(1)}`).join("L");
+    const step = [5, 10, 20, 25, 50, 100].find((s) => (x1 - x0) / s <= 8);
+    let ticks = "";
+    for (let x = Math.ceil(x0 / step) * step; x <= x1; x += step)
+      ticks += `<line class="g-tick" x1="${X(x)}" x2="${X(x)}" y1="${pad.t}" y2="${H - pad.b}"/><text class="g-year" x="${Math.min(W - 26, Math.max(26, X(x)))}" y="${H - 10}" text-anchor="middle">${x}</text>`;
+    const marks = revealed ? (q.marks || []).map(([x, text]) => {
+      const cx = X(x), cy = Y(q.points.reduce((a, p) => (Math.abs(p[0] - x) < Math.abs(a[0] - x) ? p : a))[1]);
+      const side = cx < W * 0.2 ? "start" : cx > W * 0.8 ? "end" : "middle";
+      return `<circle class="g-dot" cx="${cx}" cy="${cy}" r="7"/><text class="g-mark" x="${cx + (side === "start" ? 12 : side === "end" ? -12 : 0)}" y="${cy - 16}" text-anchor="${side}">${esc(t(text))}</text>`;
+    }).join("") : "";
+    return `<div class="graph"><svg viewBox="0 0 ${W} ${H}" role="img" preserveAspectRatio="xMidYMid meet">${ticks}
+      <path class="g-area" d="M${X(x0)},${Y(0)}L${line}L${X(x1)},${Y(0)}Z"/><path class="g-line" d="M${line}"/><line class="g-zero" x1="${pad.l}" x2="${W - pad.r}" y1="${Y(0)}" y2="${Y(0)}"/>${marks}</svg></div>`;
   }
 
   function ptsBadge(q, pts, golden, rev) {
@@ -2057,6 +2124,17 @@ ${S.game || S.current ? main : ""}
       body = mapBlock(q, d, true) + `<div class="items names">${d.names
         .map((n) => itemCard({ label: n.label, letter: n.letter, show: `→ ${n.answer}` }, "compact", true))
         .join("")}</div>`;
+    } else if (q.type === "flight") {
+      const right = d.items.filter((i) => i.over);
+      key = right.map((i) => i.letter).join(" · ");
+      body = mapBlock(q, d, true) + `<div class="items names">${d.items.map((it) => itemCard(it, "compact " + (it.over ? "odd" : "dim"))).join("")}</div>`;
+    } else if (q.type === "met") {
+      key = d.pairs.map((p) => `${p.n} ${t(p.yes ? UI.metYes : UI.metNo).toLowerCase()}`).join(" · ");
+      body = metBlock(d, true);
+    } else if (q.type === "graph") {
+      const right = d.items.find((i) => i.odd);
+      key = `${right.letter} · ${esc(t(right.label))}`;
+      body = graphBlock(q, true);
     } else if (q.type === "mapcolor") {
       const right = d.items.find((i) => i.odd);
       key = `${right.letter} · ${esc(t(right.label))}`;
